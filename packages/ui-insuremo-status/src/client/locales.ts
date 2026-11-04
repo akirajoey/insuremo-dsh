@@ -19,6 +19,9 @@ export const zh = {
   "picker.expandSidebar": "请手动展开侧栏后选择 Profile",
   "picker.project": "项目 Profile",
   "picker.global": "全局 Profile",
+  "newSession.titleCheckbox": "命名新会话",
+  "newSession.titlePlaceholder": "标题（留空使用 preset 名称）",
+  "newSession.titleRenameFailed": "会话标题未能应用",
 } as const satisfies Record<string, string>;
 
 export type InsuremoStatusLocaleKey = keyof typeof zh;
@@ -43,4 +46,7 @@ export const en = {
   "picker.expandSidebar": "Expand the sidebar manually to select a Profile",
   "picker.project": "Project Profiles",
   "picker.global": "Global Profiles",
+  "newSession.titleCheckbox": "Name this session",
+  "newSession.titlePlaceholder": "Title (blank uses preset name)",
+  "newSession.titleRenameFailed": "Session title could not be applied",
 } as const satisfies Record<InsuremoStatusLocaleKey, string>;

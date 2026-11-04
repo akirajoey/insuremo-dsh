@@ -29,6 +29,24 @@ declare module "@deepseek-ai/cordis" {
       inject(name: string, callback: () => unknown): unknown;
       register(options: Record<string, unknown>, component: unknown): () => void;
     };
+    sessions: {
+      list: {
+        getSnapshot(): { byId: Readonly<Record<string, {
+          id: string;
+          blank: boolean;
+          projectionValues?: { agentPreset?: string | null };
+        }>> };
+        subscribe(listener: () => void): () => void;
+      };
+      binding(id: string): {
+        session: {
+          rename(title: string): Promise<
+            | { ok: true; value: { title: string } }
+            | { ok: false; error?: { message?: string } }
+          >;
+        };
+      } | undefined;
+    };
     effect(setup: () => void | (() => void), label?: string): unknown;
   }
 }
@@ -89,3 +107,20 @@ declare module "*.png" {
 }
 
 declare module "@deepseek-ai/dsh-client-ui-session/client" {}
+declare module "@deepseek-ai/dsh-api-session-controller/client" {
+  export interface SessionSummary {
+    id: string;
+    blank: boolean;
+    projectionValues?: { agentPreset?: string | null };
+  }
+}
+declare module "@deepseek-ai/dsh-agent-preset-registry/types" {
+  export interface AgentPresetRow {
+    id: string;
+    name?: string;
+    description?: string;
+    isDefault?: boolean;
+    broken?: string;
+  }
+  export interface AgentPresetRoster { presets: readonly AgentPresetRow[] }
+}

@@ -150,7 +150,7 @@ describe("TASK-173 official Picker overlay", () => {
   it("requires a rendered mount acknowledgement; absent overlay gives a manual-expand hint and wide inline remains usable", async () => {
     const { r, footer } = await autoRuntime();
     expect(r.slots.spec("shell.overlay")).toEqual({ kind: "list", scope: "root" });
-    expect(r.slots.entries("shell.overlay").map(entry => entry.options.id)).toEqual(["insuremo-profile-picker"]);
+    expect(r.slots.entries("shell.overlay").map(entry => entry.options.id).filter(id => id !== "insuremo-new-session-title-notice")).toEqual(["insuremo-profile-picker"]);
     const trigger = await activeTrigger(footer.container);
     expect(trigger.getAttribute("title")).toContain(zh["picker.expandSidebar"]);
     const fetchCount = vi.mocked(fetch).mock.calls.length;
@@ -402,7 +402,7 @@ describe("TASK-173 official Picker overlay", () => {
 
     owner = await mountOwner();
     expect(view.getByTestId("foreign")).toBeTruthy();
-    expect(r.slots.entries("shell.overlay")).toHaveLength(2);
+    expect(r.slots.entries("shell.overlay").filter(entry => entry.options.id !== "insuremo-new-session-title-notice")).toHaveLength(2);
     expect(r.slots.entries("shell.overlay").find(entry => entry.options.id === "insuremo-profile-picker")?.component).toBe(component);
     fireEvent.click(await activeTrigger(view.container));
     await vi.waitFor(() => expect(pending).toHaveLength(2));
@@ -462,7 +462,7 @@ describe("TASK-173 official Picker overlay", () => {
     fireEvent.click(view.getByRole("button", { name: "toggle overlay outlet" }));
     expect(signal?.aborted).toBe(true);
     expect(r.slots.spec("shell.overlay")).toEqual({ kind: "list", scope: "root" });
-    expect(r.slots.entries("shell.overlay")).toHaveLength(1);
+    expect(r.slots.entries("shell.overlay").filter(entry => entry.options.id !== "insuremo-new-session-title-notice")).toHaveLength(1);
     expect(document.querySelector("[data-icomposer-picker-panel]")).toBeNull();
     expect(trigger.getAttribute("title")).toContain(zh["picker.expandSidebar"]);
     fireEvent.click(view.getByRole("button", { name: "toggle overlay outlet" }));

@@ -7,6 +7,7 @@ import { WorkspaceHealth } from "./WorkspaceHealth.tsx";
 import { WorkspaceAwareProfilePicker } from "./ProfilePicker.tsx";
 import { PickerOverlayController } from "./PickerOverlayController.ts";
 import { PickerOverlay } from "./PickerOverlay.tsx";
+import { NewSessionTitle, NewSessionTitleController, NewSessionTitleNotice, type NewSessionTitleRoster, type NewSessionTitleSessions } from "./NewSessionTitle.tsx";
 import { BrandSignal, InsuremoBrandMark, InsuremoBrandName, InsuremoHeroBrandMark } from "./InsuremoBrand.tsx";
 import { en, zh, type InsuremoStatusLocaleKey } from "./locales.ts";
 
@@ -34,7 +35,7 @@ declare module "@deepseek-ai/dsh-client-ui-slots" {
 }
 
 /** Services used by the client-side sidebar contribution. */
-export const inject = ["slots", "locale"];
+export const inject = ["slots", "locale", "sessions"];
 
 /** Register the static localized status badge in the sidebar footer. */
 export function apply(ctx: Context): void {
@@ -48,6 +49,18 @@ export function apply(ctx: Context): void {
 	const brandSignal = new BrandSignal();
 	const brandFace = () => ({ brandSignal });
 	ctx.effect(() => () => { brandSignal.dispose(); }, "ui-insuremo-status: brand signal");
+	// One title-stage controller per apply. It observes the public Session list
+	// and applies a staged title only after the host accepted the first turn
+	// (blank -> false); the hero component itself may already be unmounted.
+	const newSessionTitle = new NewSessionTitleController(
+		ctx.sessions as unknown as NewSessionTitleSessions,
+		async (): Promise<NewSessionTitleRoster | undefined> => {
+			const remote = (ctx as unknown as { remote?: { agentPresets?: { list(): Promise<NewSessionTitleRoster> } } }).remote;
+			if (remote?.agentPresets === undefined) return undefined;
+			try { return await remote.agentPresets.list(); } catch { return undefined; }
+		},
+	);
+	ctx.effect(() => () => { newSessionTitle.dispose(); }, "ui-insuremo-status: new session title");
 	ctx.effect(
 		() => ctx.locale.register(NS, { zh, en }),
 		"ui-insuremo-status: dictionaries",
@@ -91,6 +104,28 @@ export function apply(ctx: Context): void {
 				inject: pickerFace,
 			},
 			WorkspaceAwareProfilePicker,
+		),
+	);
+
+	// The official options list sits after the preset chip in the New Session
+	// hero row; this entry adds only the checkbox/input, never the preset slot.
+	ctx.slots.inject("conversation.hero.options", () =>
+		ctx.slots.register(
+			{
+				name: "conversation.hero.options",
+				id: "insuremo-new-session-title",
+				order: 10,
+				locale: NS,
+				inject: () => ({ controller: newSessionTitle }),
+			},
+			NewSessionTitle,
+		),
+	);
+	// Non-blocking rename-failure notice; the original send is never blocked.
+	ctx.slots.inject("shell.overlay", () =>
+		ctx.slots.register(
+			{ name: "shell.overlay", id: "insuremo-new-session-title-notice", locale: NS, inject: () => ({ controller: newSessionTitle }) },
+			NewSessionTitleNotice,
 		),
 	);
 
