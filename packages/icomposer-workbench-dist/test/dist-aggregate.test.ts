@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Context } from "@deepseek-ai/cordis";
 import WorkbenchDistService from "../src/index.ts";
+import { noninteractiveGit } from "../src/release/host.ts";
+import { listBranches } from "../src/release/git.ts";
 
 /**
  * TASK-105 FIX: dist-level aggregate smoke.
@@ -48,6 +50,8 @@ interface FakeResponse {
   body: string;
   destroyed: boolean;
   writableEnded: boolean;
+  on(): void;
+  off(): void;
   writeHead(status: number): void;
   end(body?: string): void;
 }
@@ -63,6 +67,7 @@ function fakeRequest(method: string, url: string, headers: Record<string, string
       "content-length": String(bytes.byteLength),
     },
     on: () => undefined,
+    off: () => undefined,
     async *[Symbol.asyncIterator]() {
       if (bytes.byteLength > 0) yield bytes;
     },
@@ -75,6 +80,8 @@ function fakeResponse(): FakeResponse {
     body: "",
     destroyed: false,
     writableEnded: false,
+    on() {},
+    off() {},
     writeHead(status: number) { response.status = status; },
     end(body?: string) { response.body = body ?? ""; response.writableEnded = true; },
   };
@@ -110,7 +117,8 @@ const isActive = (ctx: Context, name: string): boolean => {
 };
 
 const dispatch = async (routes: RegisteredRoute[], method: string, url: string, headers: Record<string, string> = {}, body?: unknown): Promise<FakeResponse> => {
-  const route = routes.find(candidate => candidate.kind === "prefix" && url.startsWith(candidate.path));
+  const route = routes.find(candidate => candidate.kind === "exact" && candidate.path === url)
+    ?? routes.find(candidate => candidate.kind === "prefix" && url.startsWith(candidate.path));
   assert.ok(route, `no aggregate route covers ${url}`);
   const response = fakeResponse();
   await route.handler(fakeRequest(method, url, headers, body), response);
@@ -131,6 +139,61 @@ test("TASK-105 FIX: the shipped aggregate activates every mounted service, inclu
   } finally {
     await fx.dispose();
   }
+});
+
+test("MBR: the release draft route uses the action gate and rejects an absent workspace", async () => {
+  const fx = await mountAggregate();
+  try {
+    const path = "/api/icomposer-workbench/insuremo/overview/actions/release-draft";
+    const body = { operation: "context", workspaceId: "missing-workspace" };
+    const denied = await dispatch(fx.routes, "POST", path, { host: "localhost" }, body);
+    assert.equal(denied.status, 403);
+    const approved = await dispatch(fx.routes, "POST", path, { host: "localhost", "x-workbench-action": "1" }, body);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(approved.status, 200);
+    assert.deepEqual(JSON.parse(approved.body), { ok: true, result: { eligible: false, previewAvailable: false } });
+  } finally {
+    await fx.dispose();
+  }
+});
+
+test("MBR: managed Git uses argv and in-memory capture and returns only a fixed auth category", async () => {
+  const url = "https://source.example/project.git";
+  const executable = process.platform === "win32" ? "C:/Git/git.exe" : "/usr/bin/git";
+  const records: string[][] = [];
+  let rewritten = false;
+  const runtime: Parameters<typeof noninteractiveGit>[0] = {
+    resolveExecutable: async command => { assert.equal(command, "git"); return executable; },
+    spawn(spec) {
+      const argv = [...spec.argv];
+      records.push(argv);
+      assert.equal(spec.cwd, "/workspace");
+      assert.deepEqual(spec.stdio, { stdin: "ignore", stdout: { maxBytes: 65536 }, stderr: { maxBytes: 16384 } });
+      assert.equal(spec.env?.GIT_TERMINAL_PROMPT, "0");
+      assert.equal(spec.env?.GCM_INTERACTIVE, "Never");
+      const preflight = argv.includes("--get-url");
+      const output = (text: string) => ({ readFrom: () => ({ text, nextOffset: text.length, lossy: false }) });
+      return {
+        collected: {
+          stdout: output(preflight ? (rewritten ? "https://fixture-marker@source.example/project.git" : url) : "fixture-marker"),
+          stderr: output(preflight ? "" : "fatal: Authentication failed for 'https://fixture-marker@source.example/project.git'"),
+        },
+        done: Promise.resolve({ exitCode: preflight ? 0 : 128, signal: null }),
+      };
+    },
+  };
+  const git = noninteractiveGit(runtime, new AbortController().signal);
+  const outcome = await listBranches(git, "/workspace", url);
+  assert.equal(outcome.state, "auth-required");
+  assert.doesNotMatch(JSON.stringify(outcome), /fixture-marker/);
+  assert.deepEqual(records, [[executable, "ls-remote", "--get-url", "--", url],
+    [executable, "ls-remote", "--symref", "--", url, "HEAD", "refs/heads/*"]]);
+  rewritten = true;
+  assert.deepEqual(await listBranches(git, "/workspace", url), { state: "unavailable" });
+  assert.equal(records.length, 3);
+  const shim = noninteractiveGit({ ...runtime, resolveExecutable: async () => "/unsafe/git.cmd" }, new AbortController().signal);
+  assert.deepEqual(await listBranches(shim, "/workspace", url), { state: "unavailable" });
+  assert.equal(records.length, 3);
 });
 
 test("TASK-105 FIX: the aggregate registers the explain route prefix and serves its JSON contract", async () => {

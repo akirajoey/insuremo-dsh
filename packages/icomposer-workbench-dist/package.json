@@ -24,6 +24,7 @@
   },
   "files": [
     "lib",
+    "tools/compare-observed.mjs",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",

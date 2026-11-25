@@ -222,7 +222,7 @@ export async function materializePayload(
 	}
 	await buildDistLib();
 	await mkdir(targetDir, { recursive: true });
-	for (const entry of ["lib", "cordis.patch.yml", "locale", "icon.svg", "README.md"]) {
+	for (const entry of ["lib", "cordis.patch.yml", "locale", "icon.svg", "README.md", "tools"]) {
 		await cp(join(distPackageDir, entry), join(targetDir, entry), {
 			recursive: true,
 		});

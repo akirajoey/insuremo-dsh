@@ -34,6 +34,7 @@ import { ExplainRoutesService } from "../../icomposer-code-intelligence/src/expl
 import * as write from "../../icomposer-write/src/index.ts";
 import { insuremoServiceMount } from "../../insuremo-service/src/index.ts";
 import { unknownConfigKeys, workbenchConfigSchema } from "./config.ts";
+import { ReleaseDraftHost } from "./release/host.ts";
 import { BRAND_ASSET_ROUTE, serveBrandAsset } from "../../ui-insuremo-status/src/brand-assets-server.ts";
 
 /** Loader-facing plugin name (the distributable package identity). */
@@ -107,6 +108,7 @@ export class WorkbenchDistService extends Service {
     await ctx.plugin(insuremoServiceMount as never, this.#config.insuremoService);
     await ctx.plugin(operationLog as never);
     await ctx.plugin(workspaceBinding as never);
+    await ctx.plugin(ReleaseDraftHost as never);
     await ctx.plugin(catalog as never);
     await ctx.plugin(reference as never);
     await ctx.plugin(lifecycle as never, this.#config.lifecycle);
