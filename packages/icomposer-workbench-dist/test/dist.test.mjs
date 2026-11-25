@@ -23,8 +23,9 @@ test("dist package metadata declares the full dsh contract", async () => {
   for (const key of [".", "./client", "./cordis.patch.yml", "./locale/*.json", "./icon", "./package.json"]) {
     assert.ok(manifest.exports[key] !== undefined, `exports missing ${key}`);
   }
-  // files whitelist ships the payload plus official display metadata
-  assert.deepEqual(manifest.files, ["lib", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md"]);
+  // files whitelist ships the payload, official display metadata and the
+  // read-only comparator the Release verification workflow invokes.
+  assert.deepEqual(manifest.files, ["lib", "tools/compare-observed.mjs", "cordis.patch.yml", "locale/*.json", "icon.svg", "README.md"]);
   // peers: harness packages + react, all loose (baseline documented in README)
   for (const peer of ["@deepseek-ai/cordis", "@deepseek-ai/dsh-native-command", "@deepseek-ai/dsh-subprocess", "@deepseek-ai/dsh-storage-domain", "@deepseek-ai/dsh-workspace", "@deepseek-ai/dsh-skill", "@deepseek-ai/dsh-storage", "@deepseek-ai/dsh-tools", "@deepseek-ai/dsh-jobs", "@deepseek-ai/schemastery", "@deepseek-ai/dsh-client-ui-primitives", "react"]) {
     assert.ok(manifest.peerDependencies[peer] !== undefined, `peerDependencies missing ${peer}`);
