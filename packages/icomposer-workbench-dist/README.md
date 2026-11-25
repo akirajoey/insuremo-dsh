@@ -14,6 +14,49 @@ iComposer Workbench —— 以标准 dsh 插件形态分发的 InsureMO 开发�
 （该分支将快进到 0.1.3），或候选 tgz。该根目录就是本包（`lib/`、`cordis.patch.yml`、
 `package.json`）；`main` 保留源码，`git-dist/` 是其中的预构建副本，不作为安装 spec。
 
+### Automatic scope
+
+With every Advanced override empty, **Generate diff** covers each
+`src/dev/<Level>/<Group>/` pair in the pinned branch that holds api, function or
+model files. Each group's module is resolved from the target environment's group
+list, and every resolved scope is loaded in its own scratch project. A group the
+environment does not know, or one that maps to more than one module, becomes a
+single blocked row and never stops the other groups. Filling all three override
+fields narrows the comparison to that one scope.
+
+### Compare observed assets from a scoped download
+
+If Release cannot load a complete environment inventory, compare a pinned local Git ref with a disposable scoped IMO download. The comparison does not require a release inventory manifest. The scope must be the same on both sides. Confirm the module and group codes and their IDs against the selected profile. Stop on an authorization or scope error.
+
+```powershell
+$profile = 'ptdev:gbsbaselineptdev'
+imo.cmd icomposer module list --profile $profile --format json
+if ($LASTEXITCODE) { throw 'Module list failed' }
+imo.cmd icomposer init --list-groups --profile $profile --json
+if ($LASTEXITCODE) { throw 'Group list failed' }
+```
+
+After resolving one module and group, set `$moduleId` and `$groupId` from that result. This example uses tenant-level resources. Match the Git project layout by changing `tenant` and `Tenant` together as appropriate. Run the download from a new empty directory outside your source checkout.
+
+```powershell
+$inventory = (New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ('imo-diff-' + [guid]::NewGuid()))).FullName
+Push-Location $inventory
+try {
+  imo.cmd icomposer init --profile $profile --group-id $groupId --skip-code --skip-sdk --skip-utils --json
+  if ($LASTEXITCODE) { throw 'Scratch workspace initialization failed' }
+  imo.cmd icomposer reload all --profile $profile --module-id $moduleId --group-id $groupId --level tenant --type api,function,model --fail-on-conflict --json
+  if ($LASTEXITCODE) { throw 'Scoped reload failed' }
+} finally { Pop-Location }
+```
+
+Run the following with Node.js 22 or later. Set `$repo` to the local Git checkout, `$ref` to the already available branch or commit, and `$moduleCode` and `$groupCode` to the confirmed codes. Add `--subdirectory <path>` if the project lives below the repository root.
+
+```powershell
+node tools/compare-observed.mjs --repo $repo --ref $ref --inventory $inventory --level Tenant --module $moduleCode --group $groupCode
+```
+
+The report pins the local commit and compares only positively paired assets with matching observed file sets. One-sided assets and incomplete pairs are `unconfirmed`. The module code identifies the scope in the report. The responsibility for matching the module to the Git group belongs to the caller because that module is absent from the source path. Add `--details` to display changed source content locally. Keep the output private if it contains project code.
+
 ### 发布版本（0.1.3）
 
 | 项 | 值 |

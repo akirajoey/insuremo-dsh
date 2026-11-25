@@ -10,6 +10,7 @@ import type { Context } from "@deepseek-ai/cordis";
 import { apply as settingsApply, inject as settingsInject } from "../../../ui-insuremo-settings/src/client/index.ts";
 import { apply as statusApply, inject as statusInject } from "../../../ui-insuremo-status/src/client/index.ts";
 import { apply as jobsApply, inject as jobsInject } from "../../../ui-workbench-jobs/src/client/index.ts";
+import { mountReleaseDraftClient } from "./release-draft.ts";
 
 /**
  * Union of the three sub-plugins' client injects, derived from each
@@ -24,4 +25,5 @@ export function apply(ctx: Context): void {
   settingsApply(ctx);
   statusApply(ctx);
   jobsApply(ctx);
+  mountReleaseDraftClient(ctx);
 }

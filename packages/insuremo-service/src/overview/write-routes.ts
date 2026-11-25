@@ -119,7 +119,7 @@ function clipDetail(value: string): string {
 type Handler = (body: Record<string, unknown>, signal: AbortSignal) => Promise<ActionOutcome<unknown>>;
 
 /** One action route: gate + body + handler with sanitized error mapping. */
-function actionRoute(path: string, handler: Handler): { path: string; handle(req: IncomingMessage, res: ServerResponse): void } {
+export function actionRoute(path: string, handler: Handler): { path: string; handle(req: IncomingMessage, res: ServerResponse): void } {
   return {
     path,
     handle(req, res) {
