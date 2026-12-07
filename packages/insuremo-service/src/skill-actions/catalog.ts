@@ -110,6 +110,12 @@ const EMPTY_DETAIL = "No valid skills found. Skills require a SKILL.md with name
 const MARKER = "Available Skills";
 const MAX_GROUP_LENGTH = 128;
 const MAX_SKILL_NAME_LENGTH = 128;
+// skills-tool 1.2.2 uses formatBytes: integer bytes or one decimal below
+// 100 in larger units (including 100.0 after rounding), and rounded integers above.
+const NPM_SIZE = String.raw`(?:(?:[0-9]{1,3}|10[01][0-9]|102[0-3]) B|(?:[0-9]{1,2}\.[0-9]|100\.0|[1-9][0-9]{2,}) (?:KB|MB|GB))`;
+const NPM_DOWNLOAD = new RegExp(`^Downloading @insuremo/skills from npm registry \\((${NPM_SIZE})(?: / (${NPM_SIZE}))?\\)\\.\\.\\.$`, "u");
+const NPM_FALLBACK = /^Git (?:host unreachable — using|sync failed — falling back to) npm registry \(@insuremo\/skills\)$/u;
+const NPM_RESOLVED = /^Package resolved:\s+@insuremo\/skills@[A-Za-z0-9][A-Za-z0-9._+-]*$/u;
 const PREAMBLE_ALLOWED = [
   /^skills$/u,
   /^Tip: use the --yes \(-y\) and --global \(-g\) flags to install without prompts\.$/u,
@@ -131,7 +137,7 @@ const PREAMBLE_ALLOWED = [
 ];
 
 /**
- * Parse the POC `@insuremo/skills-tool@1.1.2 add -l` stream.
+ * Parse the known `@insuremo/skills-tool add -l` streams (1.1.2 and 1.2.2).
  *
  * `add -l` has no machine-readable mode (the CLI's `list --json` is only the
  * installed inventory), so this parser deliberately accepts one known human
@@ -171,9 +177,16 @@ export function parseSkillCatalogOutput(output: string): CatalogParseResult {
   // Validate the part before the marker as well. In particular, an npm/git
   // log accidentally written to stdout must not be mistaken for a catalog,
   // and the clack ASCII logo is accepted only by its bounded glyph shape.
+  let inNpmFallback = false;
   for (const line of lines.slice(0, markerIndex)) {
     const text = lineText(line);
     if (text.length === 0) continue;
+    if (NPM_FALLBACK.test(text)) inNpmFallback = true;
+    else if (NPM_RESOLVED.test(text) || text === "Discovering skills..." || FOUND.test(text)) inNpmFallback = false;
+    if (text === "Probing npm registry...│" || text === "Probing npm registry..." || NPM_DOWNLOAD.test(text)) {
+      if (!inNpmFallback) return { ok: false, reason: "format" };
+      continue;
+    }
     if (!PREAMBLE_ALLOWED.some(pattern => pattern.test(text)) && !isLogoLine(text)) return { ok: false, reason: "format" };
   }
 

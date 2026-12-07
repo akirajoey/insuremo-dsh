@@ -15,6 +15,8 @@ import { withFixture } from "./support/skill-actions-fixture.ts";
 import { failureDiagnosis } from "../src/diagnosis.ts";
 
 const REGISTRY_FLAG = `--registry=${SKILLS_TOOL_REGISTRY}`;
+const PROGRESS_FIXTURE_PATH = fileURLToPath(new URL("./fixtures/skills-catalog-1.2.2-progress.txt", import.meta.url));
+const PROGRESS_OUTPUT = readFileSync(PROGRESS_FIXTURE_PATH, "utf8");
 
 const CATALOG_OUTPUT = [
   "T  skills",
@@ -72,6 +74,42 @@ test("catalog parser accepts the documented npm fallback status envelope", () =>
     .replace("|    beta-skill\n|      Beta helper\n", "")
     .replace("o  Syncing repository to store...\no  Repository synced", "o  Git host unreachable — using npm registry (@insuremo/skills)\no  Fetching skills from npm registry...\no  Package resolved: @insuremo/skills@1.2.3");
   assert.equal(parseSkillCatalogOutput(fallback).ok, true);
+});
+
+test("1.2.2 npm progress accepts real terminal bytes and rejects unknown or misplaced progress", () => {
+  const parsed = parseSkillCatalogOutput(PROGRESS_OUTPUT);
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) assert.deepEqual(parsed.value.skills.map(skill => skill.name), ["alpha-skill", "beta-skill"]);
+  const line = "Downloading @insuremo/skills from npm registry (14.8 KB / 2.5 MB)...";
+  for (const replacement of [
+    "Downloading @other/skills from npm registry (14.8 KB / 2.5 MB)...",
+    "Downloading @insuremo/skills from npm registry (14.8 XB / 2.5 MB)...",
+    "Downloading @insuremo/skills from npm registry (14.88 KB / 2.5 MB)...",
+    "Downloading @insuremo/skills from npm registry (100.1 KB)...",
+    "Downloading @insuremo/skills from npm registry (1024 B)...",
+    "Downloading @insuremo/skills from npm registry (14.8 KB / 2.5 MB)!!",
+  ]) assert.equal(parseSkillCatalogOutput(PROGRESS_OUTPUT.replace(line, replacement)).ok, false, replacement);
+  for (const size of ["0 B", "1023 B", "1.0 KB", "99.9 KB", "100.0 KB", "100 KB", "1.1 GB"]) {
+    assert.equal(parseSkillCatalogOutput(PROGRESS_OUTPUT.replace(line, `Downloading @insuremo/skills from npm registry (${size})...`)).ok, true, size);
+  }
+  assert.equal(parseSkillCatalogOutput(PROGRESS_OUTPUT.replace("Probing npm registry...", "Probing npm registry....")).ok, false);
+  assert.equal(parseSkillCatalogOutput(PROGRESS_OUTPUT.replace(line, "").replace("Found ", `${line}\nFound `)).ok, false);
+  assert.equal(parseSkillCatalogOutput(PROGRESS_OUTPUT.replace(line, "").replace("Available Skills", `Available Skills\n${line}`)).ok, false);
+  assert.equal(parseSkillCatalogOutput(PROGRESS_OUTPUT + `${line}\n`).ok, false);
+  assert.equal(parseSkillCatalogOutput(PROGRESS_OUTPUT.replace("Git host unreachable — using npm registry (@insuremo/skills)", "Git host unreachable — using npm registry (@other/skills)")).ok, false);
+});
+
+test("1.2.2 progress works through refresh and trusted alias install preview", async () => {
+  await withFixture([], async fx => {
+    fx.state.installPreview = PROGRESS_OUTPUT;
+    const refresh = await fx.actions.refreshCatalog();
+    assert.equal(refresh.ok, true);
+    if (refresh.ok) assert.equal(refresh.value.entries.filter(entry => entry.type === "skill").length, 2);
+    const request = await fx.actions.request({ kind: "skill-install", source: { type: "alias", value: SKILLS_TOOL_SOURCE }, agent: "universal", skills: ["alpha-skill"] });
+    assert.equal(request.ok, true);
+    if (request.ok) assert.deepEqual(request.value.preview.candidateNames, ["alpha-skill", "beta-skill"]);
+    assert.equal(fx.state.invocations.filter(args => args.includes(SKILLS_TOOL_PACKAGE) && args.includes("-l")).length, 2);
+  });
 });
 
 test("catalog parser accepts grouped and General rows, but not unknown heading syntax", () => {
