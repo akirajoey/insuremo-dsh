@@ -6,22 +6,22 @@ import { ReleasePreviewService } from "../src/release/service.ts";
 // The exact shape IMO 0.2.39 returns for `auth profile list --format json` on this host:
 // a full environment id in `env`, no `env_id`, plus tenant, gateway and valid.
 const cliRow = { profileName: "ptdev:gbsbaselineptdev", env: "imo_kic_insuremo_ptdev",
-  tenantCode: "gbsbaselineptdev", gateway: "https://ptdev-gw.example", valid: true };
+  scope: "global", tenantCode: "gbsbaselineptdev", gateway: "https://ptdev-gw.example", valid: true };
 
 test("a CLI profile with env but no env_id resolves the exact Release target", () => {
   assert.equal(environmentIdOf(cliRow), "imo_kic_insuremo_ptdev");
   const resolved = targetFromProfile(cliRow, 3);
   assert.equal(resolved.ok, true);
   assert.deepEqual(resolved.target, { profile: "ptdev:gbsbaselineptdev", revision: 3,
-    environment: "imo_kic_insuremo_ptdev", tenant: "gbsbaselineptdev", gateway: "https://ptdev-gw.example" });
+    environment: "imo_kic_insuremo_ptdev", tenant: "gbsbaselineptdev", gateway: "https://ptdev-gw.example", credentialScope: "global" });
 });
 
-test("env_id wins when the CLI emits both, and a portal alias never names a runtime environment", () => {
+test("env_id wins when the CLI emits both, and an explicit portal environment is accepted as reported", () => {
   assert.equal(environmentIdOf({ ...cliRow, envId: "aws_sg_insuremo_ptdev" }), "aws_sg_insuremo_ptdev");
-  assert.equal(environmentIdOf({ ...cliRow, env: "portal" }), undefined);
+  assert.equal(environmentIdOf({ ...cliRow, env: "portal" }), "portal", "no artificial environment limit");
   const portal = targetFromProfile({ ...cliRow, env: "portal" }, 1);
-  assert.equal(portal.ok, false);
-  assert.equal(portal.issue.code, "profile-env-missing");
+  assert.equal(portal.ok, true);
+  assert.equal(portal.target.environment, "portal", "the trusted metadata is passed through as reported");
 });
 
 test("each broken metadata field fails closed with its own actionable reason", () => {

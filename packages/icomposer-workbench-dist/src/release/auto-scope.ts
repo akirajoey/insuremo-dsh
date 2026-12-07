@@ -1,47 +1,45 @@
-import type { AutoSource, ScopeBucket } from "./plan.ts";
-import type { prepareGitTree } from "./git.ts";
-
-/** Record usage levels the repository may use, in the repository's own casing. */
-export const sourceLevels = ["Platform", "BusinessCore", "BusinessRegion", "Tenant"] as const;
-const assetKinds = new Set(["api", "function", "model"]);
-const segment = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/;
+import { attestedPaths, type AutoSource, type ScopeBucket } from "./plan.ts";
+import type { fetchGitTree } from "./git.ts";
+import { parseCodePath } from "./paths.ts";
 
 /**
- * Enumerate every `src/dev/<Level>/<Group>/` bucket holding api, function or model
- * files. Batch and hook assets stay out of scope, as in the single-scope path, and
- * the module stays empty until the target environment resolves it.
+ * Enumerate every `src/dev/<Level>/<Group>/` bucket the fetched branch holds for
+ * the kinds the Release scope owns. Paths only: buckets carry path lists, so a
+ * group's environment download is compared path for path. A layout this
+ * contract cannot read completely fails the preview; it never narrows silently.
  */
-export function enumerateSourceScopes(content: Readonly<Record<string, string>>): ScopeBucket[] {
-  const buckets = new Map<string, { scope: { recordUsage: string; module: string; group: string }; assets: Map<string, { kind: string; name: string; files: Map<string, string> }> }>();
-  for (const [path, text] of Object.entries(content)) {
+export function enumerateSourcePathScopes(paths: readonly string[]): ScopeBucket[] {
+  const buckets = new Map<string, { scope: { recordUsage: string; module: string; group: string }; paths: string[] }>();
+  for (const path of paths) {
     if (!path.startsWith("src/dev/")) continue;
-    const parts = path.split("/");
-    // src/dev/<Level>/<Group>/<kind>/<Name>/<file…>
-    if (parts.length < 7) continue;
-    const [level, group, kind, name, ...rest] = parts.slice(2);
-    if (!sourceLevels.includes(level as typeof sourceLevels[number]) || !assetKinds.has(kind)) continue;
-    if (!segment.test(group) || !segment.test(name) || !rest.length || rest.some(part => !segment.test(part) && !/^[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:groovy|json)$/.test(part))) {
-      throw new Error("Source scope is unproven. Check the src/dev asset layout in the pinned branch.");
+    const parsed = parseCodePath(path);
+    // Kinds outside the Release scope (batch, hook, anything else) are not part
+    // of the comparison; an unreadable src/dev layout is, and it fails closed.
+    if ("reason" in parsed) {
+      if (parsed.reason === "unsupported-kind") continue;
+      if (parsed.reason === "unknown-level") continue;
+      throw new Error("Source scope is unproven. Check the src/dev asset layout in the fetched branch.");
     }
-    const bucketKey = `${level}/${group}`;
+    const bucketKey = `${parsed.recordUsage}/${parsed.group}`;
     let bucket = buckets.get(bucketKey);
-    if (!bucket) { bucket = { scope: { recordUsage: level, module: "", group }, assets: new Map() }; buckets.set(bucketKey, bucket); }
-    const assetKey = `${kind}/${name}`;
-    let asset = bucket.assets.get(assetKey);
-    if (!asset) { asset = { kind, name, files: new Map() }; bucket.assets.set(assetKey, asset); }
-    asset.files.set(rest.join("/"), text);
+    if (!bucket) {
+      bucket = { scope: { recordUsage: parsed.recordUsage, module: "", group: parsed.group }, paths: [] };
+      buckets.set(bucketKey, bucket);
+    }
+    bucket.paths.push(parsed.path);
   }
   return [...buckets.values()]
     .sort((left, right) => left.scope.recordUsage.localeCompare(right.scope.recordUsage) || left.scope.group.localeCompare(right.scope.group))
-    .map(({ scope, assets }) => ({
-      scope,
-      assets: [...assets.values()]
-        .sort((left, right) => left.kind.localeCompare(right.kind) || left.name.localeCompare(right.name))
-        .map(({ kind, name, files }) => ({ ...scope, kind, name, files: Object.fromEntries(files) })),
-    }));
+    .map(({ scope, paths: bucketPaths }) => ({ scope, paths: attestedPaths(bucketPaths, true).paths }));
 }
 
-/** Build the automatic source view of one pinned Git commit. */
-export function sourceAuto(tree: Awaited<ReturnType<typeof prepareGitTree>>): AutoSource {
-  return { commit: tree.commit, digest: tree.digest, buckets: enumerateSourceScopes(tree.content) };
+/** Build the automatic source view of one fresh fetch. */
+export function sourcePathAuto(tree: Awaited<ReturnType<typeof fetchGitTree>>): AutoSource {
+  return {
+    provenance: {
+      repository: tree.repository, branch: tree.branch, commit: tree.commit,
+      subdirectory: tree.subdirectory, fetchedAt: tree.fetchedAt,
+    },
+    buckets: enumerateSourcePathScopes(tree.paths),
+  };
 }

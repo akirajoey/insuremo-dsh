@@ -5,6 +5,7 @@ import type {} from "@deepseek-ai/dsh-client-ui-layout/client";
 import type {} from "@deepseek-ai/dsh-client-ui-slots";
 import { WorkspaceHealth } from "./WorkspaceHealth.tsx";
 import { WorkspaceAwareProfilePicker } from "./ProfilePicker.tsx";
+import { CurrentWorkspaceSource, type OnScreenSession } from "./current-workspace.ts";
 import { PickerOverlayController } from "./PickerOverlayController.ts";
 import { PickerOverlay } from "./PickerOverlay.tsx";
 import { NewSessionTitle, NewSessionTitleController, NewSessionTitleNotice, type NewSessionTitleRoster, type NewSessionTitleSessions } from "./NewSessionTitle.tsx";
@@ -22,7 +23,12 @@ export {
 	parseWorkspaceHealthRows,
 } from "./WorkspaceHealth.tsx";
 export { ProfilePicker, ProfilePickerPanel, WorkspaceAwareProfilePicker, resolveProfileTarget } from "./ProfilePicker.tsx";
-export type { ProfilePickerTarget } from "./ProfilePicker.tsx";
+export {
+	CurrentWorkspaceSource,
+	resolveCurrentSession,
+	resolveCurrentWorkspace,
+} from "./current-workspace.ts";
+export type { CurrentWorkspace, OnScreenSession, ProfilePickerTarget } from "./current-workspace.ts";
 export type { InsuremoStatusLocaleKey } from "./locales.ts";
 
 /** Locale namespace contributed by the InsureMO sidebar status. */
@@ -37,13 +43,34 @@ declare module "@deepseek-ai/dsh-client-ui-slots" {
 /** Services used by the client-side sidebar contribution. */
 export const inject = ["slots", "locale", "sessions"];
 
+/** The right sidebar's on-screen Session face; absent on hosts without that seat. */
+type SidebarRightSeat = { readonly mounted?: OnScreenSession };
+/** Optional service injection: a host without the right sidebar keeps the fallback. */
+type OptionalInjectContext = { inject?(keys: string[], apply: (ctx: Context) => void): unknown };
+/** The cordis service reader, narrowed to the one face this contribution follows. */
+type ServiceReader = { get<T>(name: string): T | undefined };
+
 /** Register the static localized status badge in the sidebar footer. */
 export function apply(ctx: Context): void {
 	// One controller per plugin fiber, delivered through the actual slot inject
 	// faces. No global singleton or dynamically recreated Component identity.
 	const pickerOverlay = new PickerOverlayController();
-	const pickerFace = () => ({ pickerOverlay });
+	// The Release pane resolves its workspace from the right sidebar's on-screen
+	// Session. The Picker follows the same seat so its selection key and the
+	// Release read key are one identity; a host without that seat keeps the
+	// main-view fallback instead of inventing a workspace.
+	const currentWorkspace = new CurrentWorkspaceSource();
+	const pickerFace = () => ({ pickerOverlay, currentWorkspace });
 	ctx.effect(() => () => { pickerOverlay.dispose(); }, "ui-insuremo-status: picker controller");
+	ctx.effect(() => () => { currentWorkspace.dispose(); }, "ui-insuremo-status: current workspace source");
+	const optionalInject = (ctx as unknown as OptionalInjectContext).inject;
+	if (typeof optionalInject === "function") {
+		optionalInject.call(ctx, ["sidebarRight"], child => {
+			const seat = (child as unknown as ServiceReader).get<SidebarRightSeat>("sidebarRight");
+			currentWorkspace.follow(seat?.mounted);
+			child.effect(() => () => { currentWorkspace.follow(undefined); }, "ui-insuremo-status: current workspace seat");
+		});
+	}
 	// One brand signal per apply, shared by the two real brand-slot inject
 	// faces. The name occupant suppresses the mark only within this apply.
 	const brandSignal = new BrandSignal();

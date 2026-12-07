@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { test } from "node:test";
 import { canonicalizeCssSourceRegions, repoRoot } from "../scripts/dist-payload.mjs";
 
@@ -41,7 +41,20 @@ test("successful git-dist refreshes leave no backup or staging directories", () 
       assert.deepEqual(temporaryNames(join(root, "git-dist")), []);
     }
     const target = join(root, "git-dist", "icomposer-workbench");
-    assert.equal(payloadFiles(target).length, 11, "expected two entry bundles, three assets, locale/icon, and package metadata");
+    assert.deepEqual(payloadFiles(target).map(file => relative(target, file).split(sep).join("/")).sort(), [
+      "README.md",
+      "cordis.patch.yml",
+      "icon.svg",
+      "lib/assets/insuremo-globe.png",
+      "lib/assets/insuremo-wordmark-dark.png",
+      "lib/assets/insuremo-wordmark-light.png",
+      "lib/client.js",
+      "lib/index.js",
+      "locale/en.json",
+      "locale/zh.json",
+      "package.json",
+      "tools/compare-observed.mjs",
+    ]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

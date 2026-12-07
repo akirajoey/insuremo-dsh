@@ -46,6 +46,7 @@ async function mount(directory: string, workspacePath: string) {
     service: ctx.get("imoActiveProfile" as never) as unknown as ImoActiveProfileService,
     fiber,
     calls,
+    profiles,
     setWorkspacePath: (path: string) => { currentWorkspacePath = path; },
   };
 }
@@ -92,4 +93,22 @@ test("workspace Active Profile keys are isolated and global-source rows do not c
     await rm(storageRoot, { recursive: true, force: true });
     await rm(workspacePath, { recursive: true, force: true });
   }
+});
+
+test("a selected workspace credential never switches to a same-name global credential", async () => {
+  const storageRoot = await mkdtemp(join(tmpdir(), "active-profile-origin-store-"));
+  const workspacePath = await mkdtemp(join(tmpdir(), "active-profile-origin-workspace-"));
+  try {
+    const fx = await mount(storageRoot, workspacePath);
+    try {
+      fx.profiles.unshift({ profileName: "same", scope: "workspace" });
+      fx.profiles.push({ profileName: "same", scope: "global" });
+      const selected = await fx.service.select("same", undefined, "workspace-a");
+      assert.equal(selected.ok && selected.value.profile?.scope, "workspace");
+      fx.profiles.splice(0, 1);
+      const after = await fx.service.get(undefined, "workspace-a");
+      assert.equal(after.ok && after.value.status, "missing");
+      assert.equal(after.ok && after.value.storedCredentialScope, "workspace");
+    } finally { await fx.fiber.dispose(); }
+  } finally { await rm(storageRoot, { recursive: true, force: true }); await rm(workspacePath, { recursive: true, force: true }); }
 });

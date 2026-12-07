@@ -6,7 +6,8 @@ import { join } from "node:path";
 import test from "node:test";
 import { ExecutorStore } from "../src/release/executor-store.ts";
 import { executionBinding, FixtureReleaseExecutor } from "../src/release/executor.ts";
-import { fingerprint, makePlan } from "../src/release/plan.ts";
+import { fingerprint } from "../src/release/plan.ts";
+import { makePlan } from "../src/release/plan-inventory.ts";
 
 const scope = { recordUsage: "Business", module: "Core", group: "Managed" };
 const target = { profile: "fixture:alpha", revision: 1, environment: "sandbox", gateway: "gateway-A", tenant: "tenant-A" };

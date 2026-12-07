@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import test from "node:test";
-import { mountReleaseDraftClient } from "../src/client/release-draft.ts";
+
+/** CSS Modules are a build-time concern: the pane's stylesheet resolves to its class names here. */
+const cssStub = "data:text/javascript,export%20default%20new%20Proxy(%7B%7D%2C%20%7B%20get%3A%20(_%2C%20key)%20%3D%3E%20String(key)%20%7D)";
+registerHooks({ resolve(name, context, next) { return name.endsWith(".css") ? { shortCircuit: true, url: cssStub } : next(name, context); } });
+const { mountReleaseDraftClient } = await import("../src/client/release-draft.ts");
 
 function signal(value) {
   const listeners = new Set();

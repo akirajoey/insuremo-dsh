@@ -540,49 +540,49 @@ window.__ModuleLoader__.load({
 		}
 		//#endregion
 		//#region \0dsh-css:asset
-		const css$9 = ".gvNigW_card{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);border-radius:12px;flex-direction:column;font-size:13px;transition:border-color .16s,background .16s;display:flex}.gvNigW_card:hover{border-color:var(--dsw-alias-label-dimmed)}.gvNigW_cardOpen{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-label-dimmed)}.gvNigW_header{appearance:none;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;background:0 0;border:0;border-radius:12px;align-items:center;gap:12px;padding:14px 16px;display:flex}.gvNigW_header:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px}.gvNigW_headText{flex-direction:column;flex:1;gap:4px;min-width:0;display:flex}.gvNigW_name{color:var(--dsw-alias-label-primary);font-size:15px;font-weight:600;line-height:1.4}.gvNigW_description{color:var(--dsw-alias-label-tertiary);font-size:13px;line-height:1.5}.gvNigW_chevron{color:var(--dsw-alias-label-tertiary);flex:none;transition:transform .16s}.gvNigW_chevronOpen{transform:rotate(180deg)}.gvNigW_pending{white-space:nowrap;background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-secondary);border-radius:999px;flex:none;padding:1px 8px;font-size:11px;font-weight:500;line-height:17px}.gvNigW_body{border-top:1px solid var(--dsw-alias-border-l2);flex-direction:column;gap:14px;margin:0 16px;padding:14px 0 8px;display:flex}.gvNigW_footer{justify-content:flex-end;align-items:center;gap:8px;padding:4px 0;display:flex}.gvNigW_refresh,.gvNigW_action{appearance:none;border:1px solid var(--dsw-alias-border-l2);font:inherit;color:var(--dsw-alias-label-secondary);cursor:pointer;background:0 0;border-radius:8px;padding:5px 14px;font-size:13px;line-height:1.5}.gvNigW_refresh:hover,.gvNigW_action:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-dimmed)}.gvNigW_refresh:focus-visible,.gvNigW_action:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}.gvNigW_action:disabled{cursor:not-allowed;opacity:.55}.gvNigW_controls{flex-wrap:wrap;align-items:center;gap:8px;margin:0;display:flex}.gvNigW_catalog{flex-direction:column;gap:6px;display:flex}.gvNigW_catalogTools{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.gvNigW_catalogSearch{align-items:center;gap:4px;min-width:min(100%,340px);display:inline-flex}.gvNigW_catalogInput{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);min-width:150px;height:32px;font:inherit;color:var(--dsw-alias-label-primary);border-radius:8px;flex:220px;padding:0 10px;font-size:13px}.gvNigW_catalogInput:focus-visible{border-color:var(--dsw-alias-brand-primary);outline:none}.gvNigW_catalogList{flex-direction:column;gap:4px;max-height:300px;margin:0;padding:0;display:flex;overflow-y:auto}.gvNigW_catalogOption{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);width:100%;min-width:0;font:inherit;color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer;border-radius:8px;align-items:center;gap:8px;padding:6px 10px;display:flex}.gvNigW_catalogOption:hover,.gvNigW_catalogOptionSelected{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}.gvNigW_catalogOption:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}.gvNigW_catalogOption:disabled{cursor:not-allowed;opacity:.55}.gvNigW_catalogOptionTop{flex-wrap:wrap;flex:auto;align-items:baseline;gap:2px 8px;min-width:0;display:flex}.gvNigW_catalogOptionTop code{overflow-wrap:anywhere;min-width:0}.gvNigW_select{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);min-width:220px;height:32px;font:inherit;color:var(--dsw-alias-label-primary);border-radius:8px;padding:0 10px;font-size:13px}.gvNigW_select:focus-visible{border-color:var(--dsw-alias-brand-primary);outline:none}.gvNigW_select:disabled{cursor:not-allowed;opacity:.55}.gvNigW_region{flex-direction:column;gap:6px;display:flex}.gvNigW_region h4{color:var(--dsw-alias-label-secondary);margin:0;font-size:13px;font-weight:600}.gvNigW_list{flex-direction:column;gap:4px;margin:0;padding:0;list-style:none;display:flex}.gvNigW_list li{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.gvNigW_toggle{appearance:none;color:inherit;cursor:pointer;background:0 0;border:0;border-radius:999px;flex:none;align-items:center;padding:2px 0;display:inline-flex}.gvNigW_toggle:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.gvNigW_toggle:disabled{cursor:not-allowed;opacity:.55}.gvNigW_controlTrack{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);width:30px;height:18px;transition:background .12s var(--ds-ease-in-out), border-color .12s var(--ds-ease-in-out);border-radius:999px;align-items:center;display:inline-flex}.gvNigW_toggle[aria-checked=true] .gvNigW_controlTrack{border-color:var(--dsw-alias-state-business-primary);background:var(--dsw-alias-state-business-primary)}.gvNigW_controlThumb{background:var(--dsw-alias-bg-layer-1);width:14px;height:14px;transition:transform .12s var(--ds-ease-in-out);border-radius:50%;margin-left:1px;transform:translate(0)}.gvNigW_toggle[aria-checked=true] .gvNigW_controlThumb{transform:translate(12px)}.gvNigW_meta{color:var(--dsw-alias-label-tertiary);font-size:12px}.gvNigW_hint{color:var(--dsw-alias-label-tertiary);margin:0;font-size:12px}.gvNigW_error{color:var(--dsw-alias-state-error-primary);font-size:12px}.gvNigW_diagnostic{color:var(--dsw-alias-state-error-primary);overflow-wrap:anywhere;flex:100%;font-size:12px;line-height:1.45}.gvNigW_small{color:var(--dsw-alias-label-tertiary);cursor:pointer;background:0 0;border:0;padding:0 2px;font-size:13px}.gvNigW_small:hover{color:var(--dsw-alias-state-error-primary)}";
-		const tagId$9 = "@icomposer/workbench/InsuremoCard.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$9) + "]") === null) {
+		const css$11 = ".hLDpQa_card{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);border-radius:12px;flex-direction:column;font-size:13px;transition:border-color .16s,background .16s;display:flex}.hLDpQa_card:hover{border-color:var(--dsw-alias-label-dimmed)}.hLDpQa_cardOpen{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-label-dimmed)}.hLDpQa_header{appearance:none;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;background:0 0;border:0;border-radius:12px;align-items:center;gap:12px;padding:14px 16px;display:flex}.hLDpQa_header:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-2px}.hLDpQa_headText{flex-direction:column;flex:1;gap:4px;min-width:0;display:flex}.hLDpQa_name{color:var(--dsw-alias-label-primary);font-size:15px;font-weight:600;line-height:1.4}.hLDpQa_description{color:var(--dsw-alias-label-tertiary);font-size:13px;line-height:1.5}.hLDpQa_chevron{color:var(--dsw-alias-label-tertiary);flex:none;transition:transform .16s}.hLDpQa_chevronOpen{transform:rotate(180deg)}.hLDpQa_pending{white-space:nowrap;background:var(--dsw-alias-bg-module-platform);color:var(--dsw-alias-label-secondary);border-radius:999px;flex:none;padding:1px 8px;font-size:11px;font-weight:500;line-height:17px}.hLDpQa_body{border-top:1px solid var(--dsw-alias-border-l2);flex-direction:column;gap:14px;margin:0 16px;padding:14px 0 8px;display:flex}.hLDpQa_footer{justify-content:flex-end;align-items:center;gap:8px;padding:4px 0;display:flex}.hLDpQa_refresh,.hLDpQa_action{appearance:none;border:1px solid var(--dsw-alias-border-l2);font:inherit;color:var(--dsw-alias-label-secondary);cursor:pointer;background:0 0;border-radius:8px;padding:5px 14px;font-size:13px;line-height:1.5}.hLDpQa_refresh:hover,.hLDpQa_action:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-dimmed)}.hLDpQa_refresh:focus-visible,.hLDpQa_action:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}.hLDpQa_action:disabled{cursor:not-allowed;opacity:.55}.hLDpQa_controls{flex-wrap:wrap;align-items:center;gap:8px;margin:0;display:flex}.hLDpQa_catalog{flex-direction:column;gap:6px;display:flex}.hLDpQa_catalogTools{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.hLDpQa_catalogSearch{align-items:center;gap:4px;min-width:min(100%,340px);display:inline-flex}.hLDpQa_catalogInput{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);min-width:150px;height:32px;font:inherit;color:var(--dsw-alias-label-primary);border-radius:8px;flex:220px;padding:0 10px;font-size:13px}.hLDpQa_catalogInput:focus-visible{border-color:var(--dsw-alias-brand-primary);outline:none}.hLDpQa_catalogList{flex-direction:column;gap:4px;max-height:300px;margin:0;padding:0;display:flex;overflow-y:auto}.hLDpQa_catalogOption{appearance:none;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);width:100%;min-width:0;font:inherit;color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer;border-radius:8px;align-items:center;gap:8px;padding:6px 10px;display:flex}.hLDpQa_catalogOption:hover,.hLDpQa_catalogOptionSelected{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}.hLDpQa_catalogOption:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}.hLDpQa_catalogOption:disabled{cursor:not-allowed;opacity:.55}.hLDpQa_catalogOptionTop{flex-wrap:wrap;flex:auto;align-items:baseline;gap:2px 8px;min-width:0;display:flex}.hLDpQa_catalogOptionTop code{overflow-wrap:anywhere;min-width:0}.hLDpQa_select{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);min-width:220px;height:32px;font:inherit;color:var(--dsw-alias-label-primary);border-radius:8px;padding:0 10px;font-size:13px}.hLDpQa_select:focus-visible{border-color:var(--dsw-alias-brand-primary);outline:none}.hLDpQa_select:disabled{cursor:not-allowed;opacity:.55}.hLDpQa_region{flex-direction:column;gap:6px;display:flex}.hLDpQa_region h4{color:var(--dsw-alias-label-secondary);margin:0;font-size:13px;font-weight:600}.hLDpQa_list{flex-direction:column;gap:4px;margin:0;padding:0;list-style:none;display:flex}.hLDpQa_list li{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.hLDpQa_toggle{appearance:none;color:inherit;cursor:pointer;background:0 0;border:0;border-radius:999px;flex:none;align-items:center;padding:2px 0;display:inline-flex}.hLDpQa_toggle:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.hLDpQa_toggle:disabled{cursor:not-allowed;opacity:.55}.hLDpQa_controlTrack{border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);width:30px;height:18px;transition:background .12s var(--ds-ease-in-out), border-color .12s var(--ds-ease-in-out);border-radius:999px;align-items:center;display:inline-flex}.hLDpQa_toggle[aria-checked=true] .hLDpQa_controlTrack{border-color:var(--dsw-alias-state-business-primary);background:var(--dsw-alias-state-business-primary)}.hLDpQa_controlThumb{background:var(--dsw-alias-bg-layer-1);width:14px;height:14px;transition:transform .12s var(--ds-ease-in-out);border-radius:50%;margin-left:1px;transform:translate(0)}.hLDpQa_toggle[aria-checked=true] .hLDpQa_controlThumb{transform:translate(12px)}.hLDpQa_meta{color:var(--dsw-alias-label-tertiary);font-size:12px}.hLDpQa_hint{color:var(--dsw-alias-label-tertiary);margin:0;font-size:12px}.hLDpQa_error{color:var(--dsw-alias-state-error-primary);font-size:12px}.hLDpQa_diagnostic{color:var(--dsw-alias-state-error-primary);overflow-wrap:anywhere;flex:100%;font-size:12px;line-height:1.45}.hLDpQa_small{color:var(--dsw-alias-label-tertiary);cursor:pointer;background:0 0;border:0;padding:0 2px;font-size:13px}.hLDpQa_small:hover{color:var(--dsw-alias-state-error-primary)}";
+		const tagId$11 = "@icomposer/workbench/InsuremoCard.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$11) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId$9;
-			tag.textContent = css$9;
+			tag.dataset.pluginCss = tagId$11;
+			tag.textContent = css$11;
 			document.head.appendChild(tag);
 		}
 		var InsuremoCard_module_css_default = {
-			"action": "gvNigW_action",
-			"body": "gvNigW_body",
-			"card": "gvNigW_card",
-			"cardOpen": "gvNigW_cardOpen",
-			"catalog": "gvNigW_catalog",
-			"catalogInput": "gvNigW_catalogInput",
-			"catalogList": "gvNigW_catalogList",
-			"catalogOption": "gvNigW_catalogOption",
-			"catalogOptionSelected": "gvNigW_catalogOptionSelected",
-			"catalogOptionTop": "gvNigW_catalogOptionTop",
-			"catalogSearch": "gvNigW_catalogSearch",
-			"catalogTools": "gvNigW_catalogTools",
-			"chevron": "gvNigW_chevron",
-			"chevronOpen": "gvNigW_chevronOpen",
-			"controlThumb": "gvNigW_controlThumb",
-			"controlTrack": "gvNigW_controlTrack",
-			"controls": "gvNigW_controls",
-			"description": "gvNigW_description",
-			"diagnostic": "gvNigW_diagnostic",
-			"error": "gvNigW_error",
-			"footer": "gvNigW_footer",
-			"headText": "gvNigW_headText",
-			"header": "gvNigW_header",
-			"hint": "gvNigW_hint",
-			"list": "gvNigW_list",
-			"meta": "gvNigW_meta",
-			"name": "gvNigW_name",
-			"pending": "gvNigW_pending",
-			"refresh": "gvNigW_refresh",
-			"region": "gvNigW_region",
-			"select": "gvNigW_select",
-			"small": "gvNigW_small",
-			"toggle": "gvNigW_toggle"
+			"action": "hLDpQa_action",
+			"body": "hLDpQa_body",
+			"card": "hLDpQa_card",
+			"cardOpen": "hLDpQa_cardOpen",
+			"catalog": "hLDpQa_catalog",
+			"catalogInput": "hLDpQa_catalogInput",
+			"catalogList": "hLDpQa_catalogList",
+			"catalogOption": "hLDpQa_catalogOption",
+			"catalogOptionSelected": "hLDpQa_catalogOptionSelected",
+			"catalogOptionTop": "hLDpQa_catalogOptionTop",
+			"catalogSearch": "hLDpQa_catalogSearch",
+			"catalogTools": "hLDpQa_catalogTools",
+			"chevron": "hLDpQa_chevron",
+			"chevronOpen": "hLDpQa_chevronOpen",
+			"controlThumb": "hLDpQa_controlThumb",
+			"controlTrack": "hLDpQa_controlTrack",
+			"controls": "hLDpQa_controls",
+			"description": "hLDpQa_description",
+			"diagnostic": "hLDpQa_diagnostic",
+			"error": "hLDpQa_error",
+			"footer": "hLDpQa_footer",
+			"headText": "hLDpQa_headText",
+			"header": "hLDpQa_header",
+			"hint": "hLDpQa_hint",
+			"list": "hLDpQa_list",
+			"meta": "hLDpQa_meta",
+			"name": "hLDpQa_name",
+			"pending": "hLDpQa_pending",
+			"refresh": "hLDpQa_refresh",
+			"region": "hLDpQa_region",
+			"select": "hLDpQa_select",
+			"small": "hLDpQa_small",
+			"toggle": "hLDpQa_toggle"
 		};
 		//#endregion
 		//#region ../ui-insuremo-settings/src/client/InsuremoCard.tsx
@@ -2138,16 +2138,16 @@ window.__ModuleLoader__.load({
 		}
 		//#endregion
 		//#region \0dsh-css:asset
-		const css$8 = ".kIzxwa_bubble{z-index:60;background:var(--dsw-alias-bg-elevated,#1f2328);max-width:min(320px,100vw - 24px);color:var(--dsw-alias-label-primary,#fff);border:1px solid var(--dsw-alias-border-secondary,#ffffff29);pointer-events:none;white-space:normal;overflow-wrap:anywhere;border-radius:6px;padding:4px 8px;font-size:12px;line-height:1.35;position:fixed;box-shadow:0 4px 12px #0000003d}";
-		const tagId$8 = "@icomposer/workbench/Tooltip.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$8) + "]") === null) {
+		const css$10 = ".v-pSSq_bubble{z-index:60;background:var(--dsw-alias-bg-elevated,#1f2328);max-width:min(320px,100vw - 24px);color:var(--dsw-alias-label-primary,#fff);border:1px solid var(--dsw-alias-border-secondary,#ffffff29);pointer-events:none;white-space:normal;overflow-wrap:anywhere;border-radius:6px;padding:4px 8px;font-size:12px;line-height:1.35;position:fixed;box-shadow:0 4px 12px #0000003d}";
+		const tagId$10 = "@icomposer/workbench/Tooltip.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$10) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId$8;
-			tag.textContent = css$8;
+			tag.dataset.pluginCss = tagId$10;
+			tag.textContent = css$10;
 			document.head.appendChild(tag);
 		}
-		var Tooltip_module_css_default = { "bubble": "kIzxwa_bubble" };
+		var Tooltip_module_css_default = { "bubble": "v-pSSq_bubble" };
 		//#endregion
 		//#region ../ui-insuremo-status/src/client/primitives/Tooltip.tsx
 		/**
@@ -2372,19 +2372,19 @@ window.__ModuleLoader__.load({
 		}
 		//#endregion
 		//#region \0dsh-css:asset
-		const css$7 = ".wmQOWW_driver{display:none}.wmQOWW_rowIcons{flex:none;align-items:center;gap:4px;margin-left:auto;display:inline-flex}.wmQOWW_rowIcons .wmQOWW_icon{width:16px;height:16px;color:var(--dsw-alias-label-tertiary);border-radius:4px;flex:none;justify-content:center;align-items:center;display:inline-flex;position:relative}.wmQOWW_rowIcons .wmQOWW_icon svg{display:block}.wmQOWW_rowIcons .wmQOWW_icon:focus-visible{outline:2px solid var(--dsw-alias-label-primary);outline-offset:2px}.wmQOWW_rowIcons .wmQOWW_icon[data-state=detected]{color:var(--dsw-alias-brand-primary);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent)}.wmQOWW_rowIcons .wmQOWW_icon[data-state=on]{color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent)}.wmQOWW_rowIcons .wmQOWW_icon[data-state=off]{color:var(--dsw-alias-label-tertiary);opacity:.32}";
-		const tagId$7 = "@icomposer/workbench/WorkspaceHealth.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$7) + "]") === null) {
+		const css$9 = ".NzCjtG_driver{display:none}.NzCjtG_rowIcons{flex:none;align-items:center;gap:4px;margin-left:auto;display:inline-flex}.NzCjtG_rowIcons .NzCjtG_icon{width:16px;height:16px;color:var(--dsw-alias-label-tertiary);border-radius:4px;flex:none;justify-content:center;align-items:center;display:inline-flex;position:relative}.NzCjtG_rowIcons .NzCjtG_icon svg{display:block}.NzCjtG_rowIcons .NzCjtG_icon:focus-visible{outline:2px solid var(--dsw-alias-label-primary);outline-offset:2px}.NzCjtG_rowIcons .NzCjtG_icon[data-state=detected]{color:var(--dsw-alias-brand-primary);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent)}.NzCjtG_rowIcons .NzCjtG_icon[data-state=on]{color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent)}.NzCjtG_rowIcons .NzCjtG_icon[data-state=off]{color:var(--dsw-alias-label-tertiary);opacity:.32}";
+		const tagId$9 = "@icomposer/workbench/WorkspaceHealth.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$9) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId$7;
-			tag.textContent = css$7;
+			tag.dataset.pluginCss = tagId$9;
+			tag.textContent = css$9;
 			document.head.appendChild(tag);
 		}
 		var WorkspaceHealth_module_css_default = {
-			"driver": "wmQOWW_driver",
-			"icon": "wmQOWW_icon",
-			"rowIcons": "wmQOWW_rowIcons"
+			"driver": "NzCjtG_driver",
+			"icon": "NzCjtG_icon",
+			"rowIcons": "NzCjtG_rowIcons"
 		};
 		//#endregion
 		//#region ../ui-insuremo-status/src/client/WorkspaceHealth.tsx
@@ -2606,24 +2606,24 @@ window.__ModuleLoader__.load({
 		};
 		//#endregion
 		//#region \0dsh-css:asset
-		const css$6 = ".P44coq_button{font:inherit;cursor:pointer;color:var(--dsw-alias-label-primary,inherit);background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:6px;transition:background-color .12s,border-color .12s;display:inline-flex}.P44coq_button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#6b6ff0);outline-offset:2px}.P44coq_button:disabled{cursor:not-allowed;opacity:.55}.P44coq_md{border-radius:12px;height:36px;padding:0 12px}.P44coq_sm{height:28px;padding:0 8px}.P44coq_ghost:hover:not(:disabled){background:var(--dsw-alias-bg-hover,#7f7f7f1f)}.P44coq_outline{border-color:var(--dsw-alias-border-secondary,#7f7f7f4d)}.P44coq_outline:hover:not(:disabled){background:var(--dsw-alias-bg-hover,#7f7f7f1f)}.P44coq_primary{background:var(--dsw-alias-button-primary-fill,#4f55d8);color:var(--dsw-alias-button-primary-label,#fff)}.P44coq_toolbar{border-radius:6px}.P44coq_icon{align-items:center;display:inline-flex}";
-		const tagId$6 = "@icomposer/workbench/Button.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$6) + "]") === null) {
+		const css$8 = ".KV1jOa_button{font:inherit;cursor:pointer;color:var(--dsw-alias-label-primary,inherit);background:0 0;border:1px solid #0000;border-radius:8px;justify-content:center;align-items:center;gap:6px;transition:background-color .12s,border-color .12s;display:inline-flex}.KV1jOa_button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#6b6ff0);outline-offset:2px}.KV1jOa_button:disabled{cursor:not-allowed;opacity:.55}.KV1jOa_md{border-radius:12px;height:36px;padding:0 12px}.KV1jOa_sm{height:28px;padding:0 8px}.KV1jOa_ghost:hover:not(:disabled){background:var(--dsw-alias-bg-hover,#7f7f7f1f)}.KV1jOa_outline{border-color:var(--dsw-alias-border-secondary,#7f7f7f4d)}.KV1jOa_outline:hover:not(:disabled){background:var(--dsw-alias-bg-hover,#7f7f7f1f)}.KV1jOa_primary{background:var(--dsw-alias-button-primary-fill,#4f55d8);color:var(--dsw-alias-button-primary-label,#fff)}.KV1jOa_toolbar{border-radius:6px}.KV1jOa_icon{align-items:center;display:inline-flex}";
+		const tagId$8 = "@icomposer/workbench/Button.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$8) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId$6;
-			tag.textContent = css$6;
+			tag.dataset.pluginCss = tagId$8;
+			tag.textContent = css$8;
 			document.head.appendChild(tag);
 		}
 		var Button_module_css_default = {
-			"button": "P44coq_button",
-			"ghost": "P44coq_ghost",
-			"icon": "P44coq_icon",
-			"md": "P44coq_md",
-			"outline": "P44coq_outline",
-			"primary": "P44coq_primary",
-			"sm": "P44coq_sm",
-			"toolbar": "P44coq_toolbar"
+			"button": "KV1jOa_button",
+			"ghost": "KV1jOa_ghost",
+			"icon": "KV1jOa_icon",
+			"md": "KV1jOa_md",
+			"outline": "KV1jOa_outline",
+			"primary": "KV1jOa_primary",
+			"sm": "KV1jOa_sm",
+			"toolbar": "KV1jOa_toolbar"
 		};
 		//#endregion
 		//#region ../ui-insuremo-status/src/client/primitives/Button.tsx
@@ -2706,34 +2706,115 @@ window.__ModuleLoader__.load({
 			}
 		}
 		//#endregion
+		//#region ../ui-insuremo-status/src/client/current-workspace.ts
+		/**
+		* Pick the Session whose workspace is current: the on-screen Session when the
+		* right sidebar names one, otherwise the main-view selection.
+		*/
+		function resolveCurrentSession(onScreen, sessions) {
+			if (onScreen !== void 0) return onScreen;
+			if (sessions === void 0) return void 0;
+			for (const [key, row] of Object.entries(sessions.byId)) if ((row.retainedBy?.mainView ?? 0) > 0) return row.id ?? key;
+		}
+		/**
+		* Resolve the current workspace, or the reason there is not one yet. A Session
+		* outside every workspace stays `global` — the deliberately ungrouped key.
+		*/
+		function resolveCurrentWorkspace(onScreen, sessions, workspaces) {
+			const sessionId = resolveCurrentSession(onScreen, sessions);
+			if (sessionId === void 0) return { kind: "global" };
+			if (workspaces.phase !== "ready") return { kind: "unavailable" };
+			const item = workspaces.items.find((row) => row.sessionIds.includes(sessionId));
+			if (item === void 0) return { kind: "global" };
+			return {
+				kind: "workspace",
+				sessionId,
+				workspaceId: item.workspaceId,
+				canonicalPath: item.path
+			};
+		}
+		/**
+		* Derive the Picker's auth target. `onScreen` is the right sidebar's on-screen
+		* Session, optional so legacy hosts and direct callers keep the main-view rule.
+		*/
+		function resolveProfileTarget(sessions, workspaces, onScreen) {
+			const current = resolveCurrentWorkspace(onScreen, sessions, workspaces);
+			if (current.kind !== "workspace") return { kind: current.kind };
+			return {
+				kind: "workspace",
+				workspaceId: current.workspaceId,
+				canonicalPath: current.canonicalPath
+			};
+		}
+		/**
+		* Mirror of the right sidebar's on-screen Session, delivered to the Picker
+		* through its slot inject face. One per plugin fiber; `follow` swaps the seat
+		* when the service appears and `dispose` restores the fallback.
+		*/
+		var CurrentWorkspaceSource = class {
+			#session;
+			#listeners = /* @__PURE__ */ new Set();
+			#detach;
+			subscribe = (listener) => {
+				this.#listeners.add(listener);
+				return () => {
+					this.#listeners.delete(listener);
+				};
+			};
+			getSnapshot = () => this.#session;
+			/** Follow one seat snapshot; `undefined` clears it back to the fallback. */
+			follow(source) {
+				this.#detach?.();
+				this.#detach = void 0;
+				if (source === void 0) {
+					this.#publish(void 0);
+					return;
+				}
+				this.#detach = source.subscribe(() => {
+					this.#publish(source.getSnapshot());
+				});
+				this.#publish(source.getSnapshot());
+			}
+			dispose() {
+				this.#detach?.();
+				this.#detach = void 0;
+				this.#listeners.clear();
+			}
+			#publish(next) {
+				if (this.#session === next) return;
+				this.#session = next;
+				for (const listener of this.#listeners) listener();
+			}
+		};
+		//#endregion
 		//#region \0dsh-css:asset
-		const css$5 = ".qpu5lG_trigger{width:100%;min-width:0;overflow:hidden}.qpu5lG_trigger[data-wide=false]{border-radius:var(--dsw-radius-md);width:36px;height:36px;padding:0}.qpu5lG_triggerContent{flex:auto;align-items:center;gap:7px;min-width:0;display:inline-flex;overflow:hidden}.qpu5lG_trigger[data-wide=false] .qpu5lG_triggerContent{flex:none;justify-content:center}.qpu5lG_dot{background:var(--dsw-alias-state-warn-primary);border-radius:50%;flex:none;width:7px;height:7px}.qpu5lG_label{text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}.qpu5lG_picker{flex-direction:column;flex:auto;gap:1px;min-width:0;padding:2px 0;display:flex}.qpu5lG_overlayFrame{pointer-events:none;position:absolute;inset:0}.qpu5lG_railPanel{pointer-events:auto;z-index:100;box-sizing:border-box;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);width:260px;max-width:calc(100% - 24px);max-height:min(420px,100% - 24px);box-shadow:var(--dsw-elevation-prominent);flex-direction:column;gap:1px;padding:4px;display:flex;position:absolute;overflow:auto}.qpu5lG_railPanel:focus-visible{outline:var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}.qpu5lG_expandSidebarNotice{overflow-wrap:anywhere;width:36px;color:var(--dsw-alias-label-secondary);font-size:10px;line-height:12px;display:block}.qpu5lG_pickerHeader{width:100%;min-width:0;overflow:hidden}.qpu5lG_closeMark{color:var(--dsw-alias-label-tertiary);flex:none;margin-left:auto;padding-left:6px}.qpu5lG_list{flex-direction:column;gap:1px;margin:0;padding:0;list-style:none;display:flex}.qpu5lG_groupLabel{color:var(--dsw-alias-label-tertiary);padding:6px 8px 3px;font-size:11px;line-height:15px;display:block}.qpu5lG_row{box-sizing:border-box;border-radius:var(--dsw-radius-md);width:100%;min-height:30px;color:var(--dsw-alias-label-secondary);text-align:left;cursor:pointer;background:0 0;border:none;align-items:center;gap:6px;padding:4px 8px;font-size:13px;line-height:20px;display:flex;overflow:hidden}.qpu5lG_row:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}.qpu5lG_row:active:not(:disabled){background:var(--dsw-alias-interactive-bg-active)}.qpu5lG_row:focus-visible{outline:var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}.qpu5lG_row:disabled{cursor:not-allowed;opacity:.4}.qpu5lG_row[data-active=\"1\"]{color:var(--dsw-alias-label-primary)}.qpu5lG_rowName{text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}.qpu5lG_rowMark{color:var(--dsw-alias-state-success-primary);flex:none;margin-left:auto}.qpu5lG_hint{color:var(--dsw-alias-label-tertiary);margin:0;padding:4px 8px;font-size:12px;line-height:18px}.qpu5lG_error{color:var(--dsw-alias-state-error-primary);padding:4px 8px;font-size:12px;line-height:18px}";
-		const tagId$5 = "@icomposer/workbench/ProfilePicker.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$5) + "]") === null) {
+		const css$7 = ".C0Hq4G_trigger{width:100%;min-width:0;overflow:hidden}.C0Hq4G_trigger[data-wide=false]{border-radius:var(--dsw-radius-md);width:36px;height:36px;padding:0}.C0Hq4G_triggerContent{flex:auto;align-items:center;gap:7px;min-width:0;display:inline-flex;overflow:hidden}.C0Hq4G_trigger[data-wide=false] .C0Hq4G_triggerContent{flex:none;justify-content:center}.C0Hq4G_dot{background:var(--dsw-alias-state-warn-primary);border-radius:50%;flex:none;width:7px;height:7px}.C0Hq4G_label{text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}.C0Hq4G_picker{flex-direction:column;flex:auto;gap:1px;min-width:0;padding:2px 0;display:flex}.C0Hq4G_overlayFrame{pointer-events:none;position:absolute;inset:0}.C0Hq4G_railPanel{pointer-events:auto;z-index:100;box-sizing:border-box;--dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);--dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);width:260px;max-width:calc(100% - 24px);max-height:min(420px,100% - 24px);box-shadow:var(--dsw-elevation-prominent);flex-direction:column;gap:1px;padding:4px;display:flex;position:absolute;overflow:auto}.C0Hq4G_railPanel:focus-visible{outline:var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}.C0Hq4G_expandSidebarNotice{overflow-wrap:anywhere;width:36px;color:var(--dsw-alias-label-secondary);font-size:10px;line-height:12px;display:block}.C0Hq4G_pickerHeader{width:100%;min-width:0;overflow:hidden}.C0Hq4G_closeMark{color:var(--dsw-alias-label-tertiary);flex:none;margin-left:auto;padding-left:6px}.C0Hq4G_list{flex-direction:column;gap:1px;margin:0;padding:0;list-style:none;display:flex}.C0Hq4G_groupLabel{color:var(--dsw-alias-label-tertiary);padding:6px 8px 3px;font-size:11px;line-height:15px;display:block}.C0Hq4G_row{box-sizing:border-box;border-radius:var(--dsw-radius-md);width:100%;min-height:30px;color:var(--dsw-alias-label-secondary);text-align:left;cursor:pointer;background:0 0;border:none;align-items:center;gap:6px;padding:4px 8px;font-size:13px;line-height:20px;display:flex;overflow:hidden}.C0Hq4G_row:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}.C0Hq4G_row:active:not(:disabled){background:var(--dsw-alias-interactive-bg-active)}.C0Hq4G_row:focus-visible{outline:var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-2px}.C0Hq4G_row:disabled{cursor:not-allowed;opacity:.4}.C0Hq4G_row[data-active=\"1\"]{color:var(--dsw-alias-label-primary)}.C0Hq4G_rowName{text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}.C0Hq4G_rowMark{color:var(--dsw-alias-state-success-primary);flex:none;margin-left:auto}.C0Hq4G_hint{color:var(--dsw-alias-label-tertiary);margin:0;padding:4px 8px;font-size:12px;line-height:18px}.C0Hq4G_error{color:var(--dsw-alias-state-error-primary);padding:4px 8px;font-size:12px;line-height:18px}";
+		const tagId$7 = "@icomposer/workbench/ProfilePicker.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$7) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId$5;
-			tag.textContent = css$5;
+			tag.dataset.pluginCss = tagId$7;
+			tag.textContent = css$7;
 			document.head.appendChild(tag);
 		}
 		var ProfilePicker_module_css_default = {
-			"closeMark": "qpu5lG_closeMark",
-			"dot": "qpu5lG_dot",
-			"error": "qpu5lG_error",
-			"expandSidebarNotice": "qpu5lG_expandSidebarNotice",
-			"groupLabel": "qpu5lG_groupLabel",
-			"hint": "qpu5lG_hint",
-			"label": "qpu5lG_label",
-			"list": "qpu5lG_list",
-			"overlayFrame": "qpu5lG_overlayFrame",
-			"picker": "qpu5lG_picker",
-			"pickerHeader": "qpu5lG_pickerHeader",
-			"railPanel": "qpu5lG_railPanel",
-			"row": "qpu5lG_row",
-			"rowMark": "qpu5lG_rowMark",
-			"rowName": "qpu5lG_rowName",
-			"trigger": "qpu5lG_trigger",
-			"triggerContent": "qpu5lG_triggerContent"
+			"closeMark": "C0Hq4G_closeMark",
+			"dot": "C0Hq4G_dot",
+			"error": "C0Hq4G_error",
+			"expandSidebarNotice": "C0Hq4G_expandSidebarNotice",
+			"groupLabel": "C0Hq4G_groupLabel",
+			"hint": "C0Hq4G_hint",
+			"label": "C0Hq4G_label",
+			"list": "C0Hq4G_list",
+			"overlayFrame": "C0Hq4G_overlayFrame",
+			"picker": "C0Hq4G_picker",
+			"pickerHeader": "C0Hq4G_pickerHeader",
+			"railPanel": "C0Hq4G_railPanel",
+			"row": "C0Hq4G_row",
+			"rowMark": "C0Hq4G_rowMark",
+			"rowName": "C0Hq4G_rowName",
+			"trigger": "C0Hq4G_trigger",
+			"triggerContent": "C0Hq4G_triggerContent"
 		};
 		//#endregion
 		//#region ../ui-insuremo-status/src/client/ProfilePicker.tsx
@@ -2756,23 +2837,6 @@ window.__ModuleLoader__.load({
 				profile.tenantCode,
 				profile.account
 			].filter((part) => typeof part === "string" && part.length > 0).join(" · ");
-		}
-		/**
-		* Derive the current auth target from the renderer's authoritative session and
-		* workspace feeds. Workspace path is retained only to invalidate a stale
-		* response if a registry row is replaced; the browser sends the id only.
-		*/
-		function resolveProfileTarget(sessions, workspaces) {
-			const current = Object.values(sessions.byId).find((row) => (row.retainedBy.mainView ?? 0) > 0)?.id;
-			if (current === void 0) return { kind: "global" };
-			if (workspaces.phase !== "ready") return { kind: "unavailable" };
-			const workspace = workspaces.items.find((item) => item.sessionIds.includes(current));
-			if (workspace === void 0) return { kind: "global" };
-			return {
-				kind: "workspace",
-				workspaceId: String(workspace.workspaceId),
-				canonicalPath: workspace.path
-			};
 		}
 		function targetKey(target) {
 			if (target.kind === "workspace") return `workspace:${target.workspaceId ?? ""}:${target.canonicalPath ?? ""}`;
@@ -2799,19 +2863,26 @@ window.__ModuleLoader__.load({
 		}
 		const noOverlaySubscription = (_listener) => () => {};
 		const noOverlaySnapshot = () => false;
+		const noSessionSnapshot = () => void 0;
 		/**
 		* Global slot wrapper: hooks are consumed here, while the stateful panel below
 		* remains a class so the existing picker interaction and DOM stay stable.
 		* Legacy direct callers without the injected face get the same safe fallback.
+		*
+		* `currentWorkspace` mirrors the right sidebar's on-screen Session, the same
+		* identity the Release pane resolves, so a Picker selection lands on the key
+		* Release reads. Without that face (a host with no right sidebar seat) the
+		* wrapper keeps the main-view rule.
 		*/
 		function WorkspaceAwareProfilePicker(props) {
 			const sessions = props.useSessions((state) => state);
 			const workspaces = props.useWorkspaces((state) => state);
 			const overlayAvailable = (0, react.useSyncExternalStore)(props.pickerOverlay?.subscribeAvailability ?? noOverlaySubscription, props.pickerOverlay?.getAvailable ?? noOverlaySnapshot, props.pickerOverlay?.getAvailable ?? noOverlaySnapshot);
+			const onScreen = (0, react.useSyncExternalStore)(props.currentWorkspace?.subscribe ?? noOverlaySubscription, props.currentWorkspace?.getSnapshot ?? noSessionSnapshot, props.currentWorkspace?.getSnapshot ?? noSessionSnapshot);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProfilePicker, {
 				...props,
 				overlayAvailable,
-				target: resolveProfileTarget(sessions, workspaces)
+				target: resolveProfileTarget(sessions, workspaces, onScreen)
 			});
 		}
 		/** Sidebar Active Profile selector with workspace-scoped reads and selection. */
@@ -3319,18 +3390,18 @@ window.__ModuleLoader__.load({
 		};
 		//#endregion
 		//#region \0dsh-css:asset
-		const css$4 = "._1SvMjq_surface{border:1px solid var(--dsw-alias-border-secondary,#7f7f7f47);background:var(--dsw-alias-bg-elevated,#fff);max-height:min(420px,100vh - 48px);color:var(--dsw-alias-label-primary,inherit);border-radius:10px;flex-direction:column;display:flex;overflow:auto;box-shadow:0 10px 30px #0003}._1SvMjq_compact{border-radius:8px}";
-		const tagId$4 = "@icomposer/workbench/MenuSurface.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$4) + "]") === null) {
+		const css$6 = ".vU0AOq_surface{border:1px solid var(--dsw-alias-border-secondary,#7f7f7f47);background:var(--dsw-alias-bg-elevated,#fff);max-height:min(420px,100vh - 48px);color:var(--dsw-alias-label-primary,inherit);border-radius:10px;flex-direction:column;display:flex;overflow:auto;box-shadow:0 10px 30px #0003}.vU0AOq_compact{border-radius:8px}";
+		const tagId$6 = "@icomposer/workbench/MenuSurface.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$6) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId$4;
-			tag.textContent = css$4;
+			tag.dataset.pluginCss = tagId$6;
+			tag.textContent = css$6;
 			document.head.appendChild(tag);
 		}
 		var MenuSurface_module_css_default = {
-			"compact": "_1SvMjq_compact",
-			"surface": "_1SvMjq_surface"
+			"compact": "vU0AOq_compact",
+			"surface": "vU0AOq_surface"
 		};
 		//#endregion
 		//#region ../ui-insuremo-status/src/client/primitives/MenuSurface.tsx
@@ -3550,6 +3621,229 @@ window.__ModuleLoader__.load({
 			});
 		}
 		//#endregion
+		//#region \0dsh-css:asset
+		const css$5 = ".d_oizW_root{align-items:center;gap:8px;min-width:0;display:inline-flex}.d_oizW_check{color:var(--dsw-alias-label-secondary);white-space:nowrap;align-items:center;gap:4px;font-size:12px;line-height:18px;display:inline-flex}.d_oizW_check input{margin:0}.d_oizW_input{box-sizing:border-box;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-base);width:180px;max-width:min(180px,30vw);height:26px;color:var(--dsw-alias-label-primary);font:inherit;padding:2px 8px;font-size:12px}.d_oizW_input:focus-visible{outline:var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:-1px}.d_oizW_notice{border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-elevated);max-width:min(420px,100vw - 32px);color:var(--dsw-alias-state-error-primary);pointer-events:auto;box-shadow:var(--dsw-elevation-prominent);padding:8px 12px;font-size:12px;line-height:18px;position:absolute;bottom:16px;right:16px}";
+		const tagId$5 = "@icomposer/workbench/NewSessionTitle.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$5) + "]") === null) {
+			const tag = document.createElement("style");
+			tag.dataset.plugin = "@icomposer/workbench";
+			tag.dataset.pluginCss = tagId$5;
+			tag.textContent = css$5;
+			document.head.appendChild(tag);
+		}
+		var NewSessionTitle_module_css_default = {
+			"check": "d_oizW_check",
+			"input": "d_oizW_input",
+			"notice": "d_oizW_notice",
+			"root": "d_oizW_root"
+		};
+		//#endregion
+		//#region ../ui-insuremo-status/src/client/NewSessionTitle.tsx
+		/**
+		* Per-apply staging controller. The hero component only stages a title while
+		* the Session is blank; the controller applies it once the public Session list
+		* reports blank=false (host accepted the first turn). It never renames on
+		* component unmount, per keystroke, or after a failed prompt.
+		*/
+		var NewSessionTitleController = class {
+			sessions;
+			readRoster;
+			#pending = /* @__PURE__ */ new Map();
+			#applied = /* @__PURE__ */ new Set();
+			#names = /* @__PURE__ */ new Map();
+			#version = 0;
+			#listeners = /* @__PURE__ */ new Set();
+			#notice = null;
+			#noticeSeq = 0;
+			#noticeListeners = /* @__PURE__ */ new Set();
+			#noticeTimer;
+			#disposed = false;
+			#unsubscribe;
+			constructor(sessions, readRoster) {
+				this.sessions = sessions;
+				this.readRoster = readRoster;
+				this.#unsubscribe = sessions.list.subscribe(() => {
+					this.#apply();
+				});
+				this.#loadRoster();
+			}
+			/** Roster revision; the component subscribes so late names re-render. */
+			getVersion = () => this.#version;
+			subscribe = (listener) => {
+				this.#listeners.add(listener);
+				return () => {
+					this.#listeners.delete(listener);
+				};
+			};
+			/** Current failure notice, or null. */
+			getNotice = () => this.#notice;
+			subscribeNotice = (listener) => {
+				this.#noticeListeners.add(listener);
+				return () => {
+					this.#noticeListeners.delete(listener);
+				};
+			};
+			/** Public roster display name, falling back to the public preset id. */
+			presetName(id) {
+				return this.#names.get(id) ?? id;
+			}
+			/** Stage a title for this Session; an empty title clears the stage. */
+			stage(sessionId, title) {
+				if (this.#disposed) return;
+				const trimmed = title.trim();
+				if (trimmed.length === 0) {
+					this.#pending.delete(sessionId);
+					return;
+				}
+				if (this.#applied.has(sessionId)) return;
+				this.#pending.set(sessionId, trimmed);
+				this.#apply();
+			}
+			/** Explicit pre-send cancellation; no rename has happened at this point. */
+			clear(sessionId) {
+				this.#pending.delete(sessionId);
+			}
+			/** Remove one displayed notice after its timer or an explicit dismissal. */
+			dismissNotice(seq) {
+				if (this.#notice?.seq !== seq) return;
+				this.#notice = null;
+				if (this.#noticeTimer !== void 0) clearTimeout(this.#noticeTimer);
+				this.#noticeTimer = void 0;
+				this.#notifyNotice();
+			}
+			dispose() {
+				if (this.#disposed) return;
+				this.#disposed = true;
+				this.#unsubscribe?.();
+				this.#unsubscribe = void 0;
+				if (this.#noticeTimer !== void 0) clearTimeout(this.#noticeTimer);
+				this.#noticeTimer = void 0;
+				this.#pending.clear();
+				this.#listeners.clear();
+				this.#noticeListeners.clear();
+			}
+			async #loadRoster() {
+				if (this.readRoster === void 0) return;
+				try {
+					const roster = await this.readRoster();
+					if (this.#disposed || roster === void 0 || !roster.ok) return;
+					for (const preset of roster.value.presets) this.#names.set(preset.id, preset.name ?? preset.id);
+					this.#version += 1;
+					for (const listener of [...this.#listeners]) listener();
+				} catch {}
+			}
+			#apply() {
+				if (this.#disposed) return;
+				const byId = this.sessions.list.getSnapshot().byId;
+				for (const sessionId of [...this.#applied]) if (byId[sessionId] === void 0) this.#applied.delete(sessionId);
+				for (const [sessionId, title] of [...this.#pending]) {
+					const summary = byId[sessionId];
+					if (summary === void 0) {
+						this.#pending.delete(sessionId);
+						this.#applied.delete(sessionId);
+						continue;
+					}
+					if (summary === void 0 || summary.blank !== false) continue;
+					if (this.#applied.has(sessionId)) {
+						this.#pending.delete(sessionId);
+						continue;
+					}
+					const binding = this.sessions.binding(sessionId);
+					if (binding === void 0) continue;
+					this.#pending.delete(sessionId);
+					this.#applied.add(sessionId);
+					binding.session.rename(title).then((result) => {
+						if (!result.ok) this.#showNotice(result.error?.message ?? "rename failed");
+					}).catch((error) => {
+						this.#showNotice(error instanceof Error ? error.message : String(error));
+					});
+				}
+			}
+			#showNotice(message) {
+				if (this.#disposed) return;
+				this.#notice = {
+					message,
+					seq: ++this.#noticeSeq
+				};
+				if (this.#noticeTimer !== void 0) clearTimeout(this.#noticeTimer);
+				this.#noticeTimer = setTimeout(() => {
+					if (this.#notice !== null) this.dismissNotice(this.#notice.seq);
+				}, 6e3);
+				this.#notifyNotice();
+			}
+			#notifyNotice() {
+				for (const listener of [...this.#noticeListeners]) listener();
+			}
+		};
+		/** Checkbox + title input in the official New Session options row. */
+		function NewSessionTitle({ sessionId, useSessions, controller, t }) {
+			(0, react.useSyncExternalStore)(controller.subscribe, controller.getVersion, controller.getVersion);
+			const presetId = useSessions((state) => state.byId[sessionId]?.projectionValues?.agentPreset);
+			const presetName = typeof presetId === "string" && presetId.length > 0 ? controller.presetName(presetId) : void 0;
+			const [checked, setChecked] = (0, react.useState)(false);
+			const [draft, setDraft] = (0, react.useState)("");
+			const effective = draft.trim().length > 0 ? draft.trim() : presetName;
+			(0, react.useEffect)(() => {
+				if (!checked) {
+					controller.clear(sessionId);
+					return;
+				}
+				controller.stage(sessionId, effective ?? "");
+			}, [
+				checked,
+				effective,
+				sessionId,
+				controller
+			]);
+			const toggle = (next) => {
+				setChecked(next);
+				if (!next) controller.clear(sessionId);
+				else controller.stage(sessionId, effective ?? "");
+			};
+			const change = (value) => {
+				setDraft(value);
+				const next = value.trim().length > 0 ? value.trim() : presetName;
+				if (checked) controller.stage(sessionId, next ?? "");
+			};
+			const label = t?.("newSession.titleCheckbox") ?? "Name this session";
+			const placeholder = t?.("newSession.titlePlaceholder") ?? "Title (blank uses preset name)";
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+				className: NewSessionTitle_module_css_default.root,
+				"data-icomposer-new-session-title": "",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+					className: NewSessionTitle_module_css_default.check,
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+						type: "checkbox",
+						checked,
+						onChange: (event) => {
+							toggle(event.target.checked);
+						},
+						"aria-label": label
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: label })]
+				}), checked ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+					className: NewSessionTitle_module_css_default.input,
+					type: "text",
+					value: draft,
+					placeholder: presetName ?? placeholder,
+					"aria-label": label,
+					onChange: (event) => {
+						change(event.target.value);
+					}
+				}) : null]
+			});
+		}
+		/** Non-blocking failure notice; the original send is never intercepted. */
+		function NewSessionTitleNotice({ controller, t }) {
+			const notice = (0, react.useSyncExternalStore)(controller.subscribeNotice, controller.getNotice, controller.getNotice);
+			if (notice === null) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: NewSessionTitle_module_css_default.notice,
+				role: "alert",
+				"data-icomposer-new-session-title-notice": "",
+				children: [t?.("newSession.titleRenameFailed") ?? "Session title could not be applied", notice.message.length > 0 ? `: ${notice.message}` : ""]
+			});
+		}
+		//#endregion
 		//#region ../ui-insuremo-status/assets/insuremo-globe.png
 		var insuremo_globe_default = "./assets/insuremo-globe.png";
 		//#endregion
@@ -3560,19 +3854,19 @@ window.__ModuleLoader__.load({
 		var insuremo_wordmark_light_default = "./assets/insuremo-wordmark-light.png";
 		//#endregion
 		//#region \0dsh-css:asset
-		const css$3 = ".jSBUeq_wordmark{flex:none;width:99px;height:24px;display:block}.jSBUeq_wordmark img{object-fit:contain;image-rendering:auto;width:99px;height:24px;display:block}.jSBUeq_wordmarkDark{display:none!important}body[data-ds-dark-theme] .jSBUeq_wordmarkLight{display:none!important}body[data-ds-dark-theme] .jSBUeq_wordmarkDark{display:block!important}";
-		const tagId$3 = "@icomposer/workbench/InsuremoBrand.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$3) + "]") === null) {
+		const css$4 = ".uF5hCW_wordmark{flex:none;width:99px;height:24px;display:block}.uF5hCW_wordmark img{object-fit:contain;image-rendering:auto;width:99px;height:24px;display:block}.uF5hCW_wordmarkDark{display:none!important}body[data-ds-dark-theme] .uF5hCW_wordmarkLight{display:none!important}body[data-ds-dark-theme] .uF5hCW_wordmarkDark{display:block!important}";
+		const tagId$4 = "@icomposer/workbench/InsuremoBrand.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$4) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId$3;
-			tag.textContent = css$3;
+			tag.dataset.pluginCss = tagId$4;
+			tag.textContent = css$4;
 			document.head.appendChild(tag);
 		}
 		var InsuremoBrand_module_css_default = {
-			"wordmark": "jSBUeq_wordmark",
-			"wordmarkDark": "jSBUeq_wordmarkDark",
-			"wordmarkLight": "jSBUeq_wordmarkLight"
+			"wordmark": "uF5hCW_wordmark",
+			"wordmarkDark": "uF5hCW_wordmarkDark",
+			"wordmarkLight": "uF5hCW_wordmarkLight"
 		};
 		//#endregion
 		//#region ../ui-insuremo-status/src/client/InsuremoBrand.tsx
@@ -3718,7 +4012,10 @@ window.__ModuleLoader__.load({
 			"picker.workspaceUnavailable": "当前工作区不可用",
 			"picker.expandSidebar": "请手动展开侧栏后选择 Profile",
 			"picker.project": "项目 Profile",
-			"picker.global": "全局 Profile"
+			"picker.global": "全局 Profile",
+			"newSession.titleCheckbox": "命名新会话",
+			"newSession.titlePlaceholder": "标题（留空使用 preset 名称）",
+			"newSession.titleRenameFailed": "会话标题未能应用"
 		};
 		const en$1 = {
 			label: "InsureMO · Not configured",
@@ -3739,26 +4036,60 @@ window.__ModuleLoader__.load({
 			"picker.workspaceUnavailable": "Workspace unavailable",
 			"picker.expandSidebar": "Expand the sidebar manually to select a Profile",
 			"picker.project": "Project Profiles",
-			"picker.global": "Global Profiles"
+			"picker.global": "Global Profiles",
+			"newSession.titleCheckbox": "Name this session",
+			"newSession.titlePlaceholder": "Title (blank uses preset name)",
+			"newSession.titleRenameFailed": "Session title could not be applied"
 		};
 		//#endregion
 		//#region ../ui-insuremo-status/src/client/index.ts
 		/** Locale namespace contributed by the InsureMO sidebar status. */
 		const NS$1 = "sidebar.insuremo";
 		/** Services used by the client-side sidebar contribution. */
-		const inject$2 = ["slots", "locale"];
+		const inject$2 = [
+			"slots",
+			"locale",
+			"sessions"
+		];
 		/** Register the static localized status badge in the sidebar footer. */
 		function apply$2(ctx) {
 			const pickerOverlay = new PickerOverlayController();
-			const pickerFace = () => ({ pickerOverlay });
+			const currentWorkspace = new CurrentWorkspaceSource();
+			const pickerFace = () => ({
+				pickerOverlay,
+				currentWorkspace
+			});
 			ctx.effect(() => () => {
 				pickerOverlay.dispose();
 			}, "ui-insuremo-status: picker controller");
+			ctx.effect(() => () => {
+				currentWorkspace.dispose();
+			}, "ui-insuremo-status: current workspace source");
+			const optionalInject = ctx.inject;
+			if (typeof optionalInject === "function") optionalInject.call(ctx, ["sidebarRight"], (child) => {
+				const seat = child.get("sidebarRight");
+				currentWorkspace.follow(seat?.mounted);
+				child.effect(() => () => {
+					currentWorkspace.follow(void 0);
+				}, "ui-insuremo-status: current workspace seat");
+			});
 			const brandSignal = new BrandSignal();
 			const brandFace = () => ({ brandSignal });
 			ctx.effect(() => () => {
 				brandSignal.dispose();
 			}, "ui-insuremo-status: brand signal");
+			const newSessionTitle = new NewSessionTitleController(ctx.sessions, async () => {
+				const remote = ctx.remote;
+				if (remote?.agentPresets === void 0) return void 0;
+				try {
+					return await remote.agentPresets.list();
+				} catch {
+					return;
+				}
+			});
+			ctx.effect(() => () => {
+				newSessionTitle.dispose();
+			}, "ui-insuremo-status: new session title");
 			ctx.effect(() => ctx.locale.register(NS$1, {
 				zh: zh$1,
 				en: en$1
@@ -3788,6 +4119,19 @@ window.__ModuleLoader__.load({
 				label: () => t("label"),
 				inject: pickerFace
 			}, WorkspaceAwareProfilePicker));
+			ctx.slots.inject("conversation.hero.options", () => ctx.slots.register({
+				name: "conversation.hero.options",
+				id: "insuremo-new-session-title",
+				order: 10,
+				locale: NS$1,
+				inject: () => ({ controller: newSessionTitle })
+			}, NewSessionTitle));
+			ctx.slots.inject("shell.overlay", () => ctx.slots.register({
+				name: "shell.overlay",
+				id: "insuremo-new-session-title-notice",
+				locale: NS$1,
+				inject: () => ({ controller: newSessionTitle })
+			}, NewSessionTitleNotice));
 			ctx.slots.inject("shell.overlay", () => {
 				const releaseDeclaration = pickerOverlay.declare();
 				try {
@@ -3839,21 +4183,21 @@ window.__ModuleLoader__.load({
 		}
 		//#endregion
 		//#region \0dsh-css:asset
-		const css$2 = ".lrNoAW_dot{background:var(--dsw-alias-label-tertiary,#8a8f98);border-radius:50%;flex:none;display:inline-block}.lrNoAW_dot[data-state=done]{background:var(--dsw-alias-state-success-primary,#2f9e44)}.lrNoAW_dot[data-state=warning]{background:var(--dsw-alias-state-warning-primary,#e8a33d)}.lrNoAW_dot[data-state=error]{background:var(--dsw-alias-state-error-primary,#d64545)}.lrNoAW_dot[data-state=idle]{background:var(--dsw-alias-label-tertiary,#8a8f98)}.lrNoAW_spinner{flex:none;display:inline-block}.lrNoAW_spinnerTrack{fill:none;stroke:var(--dsw-alias-border-secondary,#7f7f7f59);stroke-width:2.5px}.lrNoAW_spinnerArc{fill:none;stroke:var(--dsw-alias-label-secondary,#6b7280);stroke-width:2.5px;stroke-linecap:round;stroke-dasharray:16 44;transform-origin:12px 12px;animation:1s linear infinite lrNoAW_spin}@keyframes lrNoAW_spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.lrNoAW_spinnerArc{animation:none}}";
-		const tagId$2 = "@icomposer/workbench/StateDot.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$2) + "]") === null) {
+		const css$3 = ".CRHfKq_dot{background:var(--dsw-alias-label-tertiary,#8a8f98);border-radius:50%;flex:none;display:inline-block}.CRHfKq_dot[data-state=done]{background:var(--dsw-alias-state-success-primary,#2f9e44)}.CRHfKq_dot[data-state=warning]{background:var(--dsw-alias-state-warning-primary,#e8a33d)}.CRHfKq_dot[data-state=error]{background:var(--dsw-alias-state-error-primary,#d64545)}.CRHfKq_dot[data-state=idle]{background:var(--dsw-alias-label-tertiary,#8a8f98)}.CRHfKq_spinner{flex:none;display:inline-block}.CRHfKq_spinnerTrack{fill:none;stroke:var(--dsw-alias-border-secondary,#7f7f7f59);stroke-width:2.5px}.CRHfKq_spinnerArc{fill:none;stroke:var(--dsw-alias-label-secondary,#6b7280);stroke-width:2.5px;stroke-linecap:round;stroke-dasharray:16 44;transform-origin:12px 12px;animation:1s linear infinite CRHfKq_spin}@keyframes CRHfKq_spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.CRHfKq_spinnerArc{animation:none}}";
+		const tagId$3 = "@icomposer/workbench/StateDot.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$3) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId$2;
-			tag.textContent = css$2;
+			tag.dataset.pluginCss = tagId$3;
+			tag.textContent = css$3;
 			document.head.appendChild(tag);
 		}
 		var StateDot_module_css_default = {
-			"dot": "lrNoAW_dot",
-			"spin": "lrNoAW_spin",
-			"spinner": "lrNoAW_spinner",
-			"spinnerArc": "lrNoAW_spinnerArc",
-			"spinnerTrack": "lrNoAW_spinnerTrack"
+			"dot": "CRHfKq_dot",
+			"spin": "CRHfKq_spin",
+			"spinner": "CRHfKq_spinner",
+			"spinnerArc": "CRHfKq_spinnerArc",
+			"spinnerTrack": "CRHfKq_spinnerTrack"
 		};
 		//#endregion
 		//#region ../ui-workbench-jobs/src/client/primitives/StateDot.tsx
@@ -3896,21 +4240,21 @@ window.__ModuleLoader__.load({
 		}
 		//#endregion
 		//#region \0dsh-css:asset
-		const css$1 = ".OTf_CG_row{box-sizing:border-box;width:100%;min-height:36px;color:var(--dsw-alias-label-primary);border-radius:8px;align-items:center;gap:8px;padding:7px 12px;font-size:13px;line-height:20px;display:flex}.OTf_CG_row:hover{background:var(--dsw-alias-interactive-bg-hover)}.OTf_CG_icon{color:var(--dsw-alias-label-secondary);flex:none}.OTf_CG_kind{min-width:0;color:var(--dsw-alias-label-primary);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.OTf_CG_status{border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);white-space:nowrap;border-radius:999px;flex:none;margin-left:auto;padding:1px 6px;font-size:11px;line-height:16px}.OTf_CG_digest{max-width:180px;color:var(--dsw-alias-label-tertiary);text-overflow:ellipsis;white-space:nowrap;flex:none;overflow:hidden}";
-		const tagId$1 = "@icomposer/workbench/JobNode.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$1) + "]") === null) {
+		const css$2 = ".ScmNCq_row{box-sizing:border-box;width:100%;min-height:36px;color:var(--dsw-alias-label-primary);border-radius:8px;align-items:center;gap:8px;padding:7px 12px;font-size:13px;line-height:20px;display:flex}.ScmNCq_row:hover{background:var(--dsw-alias-interactive-bg-hover)}.ScmNCq_icon{color:var(--dsw-alias-label-secondary);flex:none}.ScmNCq_kind{min-width:0;color:var(--dsw-alias-label-primary);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.ScmNCq_status{border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);white-space:nowrap;border-radius:999px;flex:none;margin-left:auto;padding:1px 6px;font-size:11px;line-height:16px}.ScmNCq_digest{max-width:180px;color:var(--dsw-alias-label-tertiary);text-overflow:ellipsis;white-space:nowrap;flex:none;overflow:hidden}";
+		const tagId$2 = "@icomposer/workbench/JobNode.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$2) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId$1;
-			tag.textContent = css$1;
+			tag.dataset.pluginCss = tagId$2;
+			tag.textContent = css$2;
 			document.head.appendChild(tag);
 		}
 		var JobNode_module_css_default = {
-			"digest": "OTf_CG_digest",
-			"icon": "OTf_CG_icon",
-			"kind": "OTf_CG_kind",
-			"row": "OTf_CG_row",
-			"status": "OTf_CG_status"
+			"digest": "ScmNCq_digest",
+			"icon": "ScmNCq_icon",
+			"kind": "ScmNCq_kind",
+			"row": "ScmNCq_row",
+			"status": "ScmNCq_status"
 		};
 		//#endregion
 		//#region ../ui-workbench-jobs/src/client/JobNode.tsx
@@ -3955,42 +4299,42 @@ window.__ModuleLoader__.load({
 		}
 		//#endregion
 		//#region \0dsh-css:asset
-		const css = ".hnTdtG_card{box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);width:100%;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-3);border-radius:10px;padding:12px;font-size:13px}.hnTdtG_header{align-items:center;gap:8px;min-height:24px;display:flex}.hnTdtG_status{color:var(--dsw-alias-label-secondary);margin-left:auto;font-size:12px}.hnTdtG_summary,.hnTdtG_hint,.hnTdtG_consent,.hnTdtG_progress,.hnTdtG_done,.hnTdtG_error{margin:8px 0}.hnTdtG_hint{color:var(--dsw-alias-label-tertiary)}.hnTdtG_consent{color:var(--dsw-alias-label-secondary)}.hnTdtG_fieldset{border:1px solid var(--dsw-alias-border-l2);border-radius:6px;gap:6px;margin:8px 0;padding:8px;display:grid}.hnTdtG_fieldset legend{color:var(--dsw-alias-label-secondary)}.hnTdtG_selectedReference{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;margin:0}.hnTdtG_referenceActions{flex-wrap:wrap;gap:8px;display:flex}.hnTdtG_field{align-items:center;gap:8px;margin:8px 0;display:flex}.hnTdtG_field span{min-width:76px;color:var(--dsw-alias-label-secondary)}.hnTdtG_field select{min-width:150px;max-width:100%}.hnTdtG_actions{gap:8px;margin-top:10px;display:flex}.hnTdtG_actions button,.hnTdtG_referenceActions button,.hnTdtG_card>button{border:1px solid var(--dsw-alias-border-l2);min-height:28px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2);cursor:pointer;border-radius:6px;padding:4px 12px}.hnTdtG_actions button:first-child{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-active)}button:disabled,select:disabled,input:disabled{cursor:not-allowed;opacity:.55}.hnTdtG_error,.hnTdtG_errorText{color:var(--dsw-alias-state-error-primary)}.hnTdtG_done{color:var(--dsw-alias-state-success-primary);overflow-wrap:anywhere}.hnTdtG_runMeta{color:var(--dsw-alias-label-tertiary);margin:4px 0;font-size:12px}.hnTdtG_session{cursor:pointer;user-select:all}.hnTdtG_batchJobRow{overflow-wrap:anywhere;margin:4px 0}.hnTdtG_scheduler{border:1px solid var(--dsw-alias-border-l2);border-radius:6px;gap:4px;margin:8px 0;padding:8px;display:grid}.hnTdtG_scheduler .hnTdtG_field{margin:0}.hnTdtG_scheduler input[type=number]{width:5.5em;min-width:0}.hnTdtG_jobLine{overflow-wrap:anywhere;flex-wrap:wrap;align-items:baseline;gap:4px;display:flex}.hnTdtG_jobName{overflow-wrap:anywhere;word-break:break-word}.hnTdtG_detailsToggle{border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);cursor:pointer;background:0 0;border-radius:4px;margin-left:6px;padding:0 6px;font-size:12px}.hnTdtG_detailsBody{border-left:2px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;margin:4px 0 6px 12px;padding:4px 8px;font-size:12px}.hnTdtG_detailsBody p{overflow-wrap:anywhere;word-break:break-word;margin:2px 0}.hnTdtG_path{overflow-wrap:anywhere;word-break:break-word}.hnTdtG_pagination{align-items:center;gap:8px;margin:6px 0;display:flex}.hnTdtG_pagination button{border:1px solid var(--dsw-alias-border-l2);min-height:24px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2);cursor:pointer;border-radius:6px;padding:2px 10px}.hnTdtG_pagination span{color:var(--dsw-alias-label-tertiary);font-size:12px}.hnTdtG_batchStats{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;margin:4px 0;font-size:12px}";
-		const tagId = "@icomposer/workbench/IciExplainToolview.module.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
+		const css$1 = ".SUCU3W_card{box-sizing:border-box;border:1px solid var(--dsw-alias-border-l2);width:100%;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-3);border-radius:10px;padding:12px;font-size:13px}.SUCU3W_header{align-items:center;gap:8px;min-height:24px;display:flex}.SUCU3W_status{color:var(--dsw-alias-label-secondary);margin-left:auto;font-size:12px}.SUCU3W_summary,.SUCU3W_hint,.SUCU3W_consent,.SUCU3W_progress,.SUCU3W_done,.SUCU3W_error{margin:8px 0}.SUCU3W_hint{color:var(--dsw-alias-label-tertiary)}.SUCU3W_consent{color:var(--dsw-alias-label-secondary)}.SUCU3W_fieldset{border:1px solid var(--dsw-alias-border-l2);border-radius:6px;gap:6px;margin:8px 0;padding:8px;display:grid}.SUCU3W_fieldset legend{color:var(--dsw-alias-label-secondary)}.SUCU3W_selectedReference{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;margin:0}.SUCU3W_referenceActions{flex-wrap:wrap;gap:8px;display:flex}.SUCU3W_field{align-items:center;gap:8px;margin:8px 0;display:flex}.SUCU3W_field span{min-width:76px;color:var(--dsw-alias-label-secondary)}.SUCU3W_field select{min-width:150px;max-width:100%}.SUCU3W_actions{gap:8px;margin-top:10px;display:flex}.SUCU3W_actions button,.SUCU3W_referenceActions button,.SUCU3W_card>button{border:1px solid var(--dsw-alias-border-l2);min-height:28px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2);cursor:pointer;border-radius:6px;padding:4px 12px}.SUCU3W_actions button:first-child{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-active)}button:disabled,select:disabled,input:disabled{cursor:not-allowed;opacity:.55}.SUCU3W_error,.SUCU3W_errorText{color:var(--dsw-alias-state-error-primary)}.SUCU3W_done{color:var(--dsw-alias-state-success-primary);overflow-wrap:anywhere}.SUCU3W_runMeta{color:var(--dsw-alias-label-tertiary);margin:4px 0;font-size:12px}.SUCU3W_session{cursor:pointer;user-select:all}.SUCU3W_batchJobRow{overflow-wrap:anywhere;margin:4px 0}.SUCU3W_scheduler{border:1px solid var(--dsw-alias-border-l2);border-radius:6px;gap:4px;margin:8px 0;padding:8px;display:grid}.SUCU3W_scheduler .SUCU3W_field{margin:0}.SUCU3W_scheduler input[type=number]{width:5.5em;min-width:0}.SUCU3W_jobLine{overflow-wrap:anywhere;flex-wrap:wrap;align-items:baseline;gap:4px;display:flex}.SUCU3W_jobName{overflow-wrap:anywhere;word-break:break-word}.SUCU3W_detailsToggle{border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);cursor:pointer;background:0 0;border-radius:4px;margin-left:6px;padding:0 6px;font-size:12px}.SUCU3W_detailsBody{border-left:2px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;margin:4px 0 6px 12px;padding:4px 8px;font-size:12px}.SUCU3W_detailsBody p{overflow-wrap:anywhere;word-break:break-word;margin:2px 0}.SUCU3W_path{overflow-wrap:anywhere;word-break:break-word}.SUCU3W_pagination{align-items:center;gap:8px;margin:6px 0;display:flex}.SUCU3W_pagination button{border:1px solid var(--dsw-alias-border-l2);min-height:24px;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2);cursor:pointer;border-radius:6px;padding:2px 10px}.SUCU3W_pagination span{color:var(--dsw-alias-label-tertiary);font-size:12px}.SUCU3W_batchStats{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;margin:4px 0;font-size:12px}";
+		const tagId$1 = "@icomposer/workbench/IciExplainToolview.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$1) + "]") === null) {
 			const tag = document.createElement("style");
 			tag.dataset.plugin = "@icomposer/workbench";
-			tag.dataset.pluginCss = tagId;
-			tag.textContent = css;
+			tag.dataset.pluginCss = tagId$1;
+			tag.textContent = css$1;
 			document.head.appendChild(tag);
 		}
 		var IciExplainToolview_module_css_default = {
-			"actions": "hnTdtG_actions",
-			"batchJobRow": "hnTdtG_batchJobRow",
-			"batchStats": "hnTdtG_batchStats",
-			"card": "hnTdtG_card",
-			"consent": "hnTdtG_consent",
-			"detailsBody": "hnTdtG_detailsBody",
-			"detailsToggle": "hnTdtG_detailsToggle",
-			"done": "hnTdtG_done",
-			"error": "hnTdtG_error",
-			"errorText": "hnTdtG_errorText",
-			"field": "hnTdtG_field",
-			"fieldset": "hnTdtG_fieldset",
-			"header": "hnTdtG_header",
-			"hint": "hnTdtG_hint",
-			"jobLine": "hnTdtG_jobLine",
-			"jobName": "hnTdtG_jobName",
-			"pagination": "hnTdtG_pagination",
-			"path": "hnTdtG_path",
-			"progress": "hnTdtG_progress",
-			"referenceActions": "hnTdtG_referenceActions",
-			"runMeta": "hnTdtG_runMeta",
-			"scheduler": "hnTdtG_scheduler",
-			"selectedReference": "hnTdtG_selectedReference",
-			"session": "hnTdtG_session",
-			"status": "hnTdtG_status",
-			"summary": "hnTdtG_summary"
+			"actions": "SUCU3W_actions",
+			"batchJobRow": "SUCU3W_batchJobRow",
+			"batchStats": "SUCU3W_batchStats",
+			"card": "SUCU3W_card",
+			"consent": "SUCU3W_consent",
+			"detailsBody": "SUCU3W_detailsBody",
+			"detailsToggle": "SUCU3W_detailsToggle",
+			"done": "SUCU3W_done",
+			"error": "SUCU3W_error",
+			"errorText": "SUCU3W_errorText",
+			"field": "SUCU3W_field",
+			"fieldset": "SUCU3W_fieldset",
+			"header": "SUCU3W_header",
+			"hint": "SUCU3W_hint",
+			"jobLine": "SUCU3W_jobLine",
+			"jobName": "SUCU3W_jobName",
+			"pagination": "SUCU3W_pagination",
+			"path": "SUCU3W_path",
+			"progress": "SUCU3W_progress",
+			"referenceActions": "SUCU3W_referenceActions",
+			"runMeta": "SUCU3W_runMeta",
+			"scheduler": "SUCU3W_scheduler",
+			"selectedReference": "SUCU3W_selectedReference",
+			"session": "SUCU3W_session",
+			"status": "SUCU3W_status",
+			"summary": "SUCU3W_summary"
 		};
 		//#endregion
 		//#region ../ui-workbench-jobs/src/client/IciExplainToolview.tsx
@@ -6271,6 +6615,1638 @@ window.__ModuleLoader__.load({
 			}, IciExplainToolview));
 		}
 		//#endregion
+		//#region src/client/sync-status.ts
+		/**
+		* App-owned Sync run controller and its in-conversation status surfaces.
+		*
+		* The controller is created once per client plugin (inside `mountSyncStatusClient`),
+		* not at module scope: it owns every timer and listener for the plugin's lifetime
+		* and stops them on disposal. The Release pane only *hands a confirmed start to
+		* the controller before it awaits the Host*; from then on the controller, not the
+		* pane, keeps the run and its originating conversation. Switching chats, closing
+		* the sidebar or losing the start response therefore cannot lose the run.
+		*
+		* The Host remains the only executor and status authority: the controller never
+		* starts, retries or replays a run, and it only ever reads `sync-status`.
+		*/
+		const terminalPhase = (phase) => phase === "finished" || phase === "blocked";
+		/** Stable snapshot object so a store read never allocates during render. */
+		const EMPTY = { entries: [] };
+		var SyncRunController = class {
+			runs = /* @__PURE__ */ new Map();
+			snapshot = EMPTY;
+			listeners = /* @__PURE__ */ new Set();
+			pending = /* @__PURE__ */ new Map();
+			failures = /* @__PURE__ */ new Map();
+			disposed = false;
+			timers = /* @__PURE__ */ new Set();
+			read;
+			intervalMs;
+			maxPolls;
+			constructor(read, intervalMs = 700, maxPolls = 900) {
+				this.read = read;
+				this.intervalMs = intervalMs;
+				this.maxPolls = maxPolls;
+			}
+			/** Reference-stable while nothing changed. */
+			getSnapshot = () => this.snapshot;
+			subscribe = (listener) => {
+				this.listeners.add(listener);
+				return () => {
+					this.listeners.delete(listener);
+				};
+			};
+			/**
+			* Hand a confirmed start to the controller. Synchronous and idempotent per
+			* `(workspaceId, planId)`: the first caller owns the run and its origin, so a
+			* remount, a second click or a different chat can never replace them.
+			*/
+			track(input) {
+				if (this.disposed) return;
+				const key = `${input.workspaceId}:${input.planId}`;
+				const existing = this.runs.get(key);
+				if (existing !== void 0) {
+					if (input.status !== void 0 && input.status !== null && !existing.terminal) this.apply(key, input.status);
+					return;
+				}
+				const settled = input.status !== void 0 && input.status !== null && terminalPhase(input.status.phase);
+				this.commit({
+					runId: input.planId,
+					planId: input.planId,
+					workspaceId: input.workspaceId,
+					originSessionId: input.originSessionId === "" ? null : input.originSessionId,
+					status: input.status ?? null,
+					terminal: settled,
+					degraded: false,
+					noticeDismissed: false
+				});
+				if (settled) {
+					this.settle(key);
+					return;
+				}
+				this.schedule(key);
+			}
+			/**
+			* Adopt a run the Host already holds (fresh client, remount, reload). The
+			* origin must come from the Host, never from the mounted chat; `null` keeps the
+			* run visible in Release without attributing it to any conversation.
+			*/
+			adopt(input) {
+				if (this.disposed) return;
+				const key = `${input.workspaceId}:${input.planId}`;
+				if (this.runs.has(key)) return;
+				this.track({
+					workspaceId: input.workspaceId,
+					planId: input.planId,
+					originSessionId: input.originSessionId ?? "",
+					status: input.status
+				});
+			}
+			/** The start response arrived late; only the status is adopted, never a new run. */
+			applyStartStatus(workspaceId, planId, status) {
+				if (this.disposed) return;
+				const key = `${workspaceId}:${planId}`;
+				if (!this.runs.has(key)) return;
+				this.apply(key, status);
+			}
+			/** Restart status reads for a degraded run; never touches the Host write path. */
+			retry(workspaceId, planId) {
+				if (this.disposed) return;
+				const key = `${workspaceId}:${planId}`;
+				const entry = this.runs.get(key);
+				if (entry === void 0 || entry.terminal) return;
+				this.failures.set(key, 0);
+				this.commit({
+					...entry,
+					degraded: false
+				});
+				this.schedule(key);
+			}
+			/** Forget a run whose start was refused, so no card claims a run that never began. */
+			drop(workspaceId, planId) {
+				const key = `${workspaceId}:${planId}`;
+				if (!this.runs.delete(key)) return;
+				this.pending.delete(key);
+				this.failures.delete(key);
+				this.snapshot = { entries: [...this.runs.values()] };
+				for (const listener of [...this.listeners]) listener();
+			}
+			/** Close the app notice only: the originating conversation keeps its card. */
+			dismiss(workspaceId, planId) {
+				const key = `${workspaceId}:${planId}`;
+				const entry = this.runs.get(key);
+				if (entry === void 0) return;
+				this.commit({
+					...entry,
+					noticeDismissed: true
+				});
+			}
+			/** Runs visible in one conversation: only those that started there. */
+			forSession(sessionId) {
+				return this.snapshot.entries.filter((entry) => entry.originSessionId === sessionId);
+			}
+			/** Undismissed terminal runs, oldest first: the app notice reads this. */
+			terminal() {
+				return this.snapshot.entries.filter((entry) => entry.terminal && !entry.noticeDismissed);
+			}
+			entry(workspaceId, planId) {
+				return this.runs.get(`${workspaceId}:${planId}`);
+			}
+			/** Stop every timer and ignore late replies; used by plugin disposal. */
+			dispose() {
+				this.disposed = true;
+				for (const timer of this.timers) clearTimeout(timer);
+				this.timers.clear();
+				this.pending.clear();
+				this.listeners.clear();
+			}
+			commit(entry) {
+				this.runs.set(`${entry.workspaceId}:${entry.planId}`, entry);
+				this.snapshot = { entries: [...this.runs.values()] };
+				for (const listener of [...this.listeners]) listener();
+			}
+			apply(key, status) {
+				const entry = this.runs.get(key);
+				if (entry === void 0 || entry.terminal) return;
+				const terminal = terminalPhase(status.phase);
+				this.commit({
+					...entry,
+					status,
+					terminal,
+					degraded: false
+				});
+				if (terminal) this.settle(key);
+			}
+			settle(key) {
+				const pending = this.pending.get(key);
+				this.pending.delete(key);
+				pending?.catch(() => void 0);
+				this.failures.delete(key);
+			}
+			/** One in-flight read loop per run; repeated calls never start a second. */
+			schedule(key) {
+				if (this.disposed || this.pending.has(key)) return;
+				const task = this.loop(key).finally(() => {
+					this.pending.delete(key);
+				});
+				this.pending.set(key, task);
+			}
+			async loop(key) {
+				if (this.runs.get(key) === void 0) return;
+				for (let poll = 0; poll < this.maxPolls; poll += 1) {
+					await new Promise((resolve) => {
+						const handle = setTimeout(() => {
+							this.timers.delete(handle);
+							resolve();
+						}, this.intervalMs);
+						this.timers.add(handle);
+					});
+					if (this.disposed) return;
+					const current = this.runs.get(key);
+					if (current === void 0 || current.terminal) return;
+					const read = await this.read(current.workspaceId, current.planId).catch(() => void 0);
+					if (this.disposed) return;
+					if (read === void 0 || read.status === null) {
+						const misses = (this.failures.get(key) ?? 0) + 1;
+						this.failures.set(key, misses);
+						if (misses >= 5 && !current.degraded) this.commit({
+							...current,
+							degraded: true
+						});
+						continue;
+					}
+					this.failures.set(key, 0);
+					this.apply(key, read.status);
+					if (this.runs.get(key)?.terminal === true) return;
+				}
+				const last = this.runs.get(key);
+				if (last !== void 0 && !last.terminal && !last.degraded) this.commit({
+					...last,
+					degraded: true
+				});
+			}
+		};
+		/** Human-readable line shared by the card, the notice and the pane. */
+		function describeSyncStatus(entry) {
+			const status = entry.status;
+			if (status === null) return entry.degraded ? "status unavailable — retry read" : "starting";
+			const counts = `${status.succeeded} succeeded, ${status.failed} failed, ${status.unknown} unknown, ${status.skipped} skipped`;
+			return `${status.phase} · batch ${status.batch}/${status.batches} · ${status.processed}/${status.pushTotal} files · ${counts}${status.message ? ` · ${status.message}` : ""}`;
+		}
+		/** Full-width card above the composer of the originating conversation. */
+		function SyncStatusDock({ sessionId, controller }) {
+			const entries = (0, react.useSyncExternalStore)(controller.subscribe, controller.getSnapshot, () => EMPTY).entries.filter((entry) => entry.originSessionId === sessionId);
+			if (entries.length === 0) return null;
+			return (0, react.createElement)("div", {
+				role: "status",
+				"aria-label": "Release Sync status"
+			}, ...entries.map((entry) => (0, react.createElement)("div", {
+				key: entry.runId,
+				"data-run": entry.runId
+			}, (0, react.createElement)("strong", null, entry.terminal ? `Sync ${entry.status?.phase === "finished" ? "finished" : "stopped"} · run ${entry.runId.slice(0, 8)}` : `Sync ${entry.status?.phase ?? "running"} · run ${entry.runId.slice(0, 8)}`), (0, react.createElement)("p", null, describeSyncStatus(entry)), entry.degraded && !entry.terminal ? (0, react.createElement)("button", {
+				type: "button",
+				onClick: () => controller.retry(entry.workspaceId, entry.planId)
+			}, "Retry status read") : null)));
+		}
+		/** One dismissible terminal notice per run; it never steals focus by itself. */
+		function SyncStatusNotice({ controller, onOpenSession }) {
+			const latest = (0, react.useSyncExternalStore)(controller.subscribe, controller.getSnapshot, () => EMPTY).entries.filter((entry) => entry.terminal && !entry.noticeDismissed).at(-1);
+			if (latest === void 0) return null;
+			const succeeded = latest.status?.phase === "finished";
+			return (0, react.createElement)("div", {
+				role: "status",
+				"aria-label": "Release Sync finished",
+				"data-run": latest.runId
+			}, (0, react.createElement)("p", null, succeeded ? `Release Sync finished: ${latest.status?.succeeded ?? 0} of ${latest.status?.pushTotal ?? 0} files.` : `Release Sync stopped: ${latest.status?.failed ?? 0} failed, ${latest.status?.unknown ?? 0} unknown, ${latest.status?.skipped ?? 0} skipped.`), onOpenSession !== void 0 ? (0, react.createElement)("button", {
+				type: "button",
+				onClick: () => onOpenSession(latest.originSessionId)
+			}, "View in chat") : null, (0, react.createElement)("button", {
+				type: "button",
+				onClick: () => controller.dismiss(latest.workspaceId, latest.planId)
+			}, "Dismiss"));
+		}
+		/**
+		* Register the controller, the session-scoped card and the single app notice.
+		* `read` is the Host status read; nothing here can execute a Sync.
+		*/
+		function mountSyncStatusClient(ctx, read) {
+			const controller = new SyncRunController(read);
+			const openSession = (sessionId) => {
+				(ctx.get?.("uiWorkspace"))?.openSession?.(sessionId);
+			};
+			ctx.slots.inject("conversation.input.dock", () => ctx.slots.register({
+				name: "conversation.input.dock",
+				id: "workbench-sync-status",
+				order: 30,
+				inject: (sessionId) => ({
+					sessionId,
+					controller
+				})
+			}, SyncStatusDock));
+			ctx.slots.inject("shell.overlay", () => ctx.slots.register({
+				name: "shell.overlay",
+				id: "workbench-sync-notice",
+				inject: () => ({
+					controller,
+					onOpenSession: openSession
+				})
+			}, SyncStatusNotice));
+			ctx.effect(() => () => {
+				controller.dispose();
+			}, "workbench-sync-status: controller disposal");
+			return controller;
+		}
+		/** Transport ambiguity is not a refusal: the Host may have accepted the start. */
+		function definitiveRefusal(code) {
+			return /^(sync-busy|sync-not-held|sync-expired|sync-review-mismatch|sync-digest-mismatch|invalid-release-draft|profile-required|release-workspace-unavailable)$/u.test(code);
+		}
+		//#endregion
+		//#region src/release/repository-address.ts
+		/** Shared by the pane and Host so credential-bearing input is rejected before a request. */
+		function repositoryAddress(value) {
+			if (value.length > 2048 || /[\x00-\x20\x7f]/.test(value) || !/^(?:https:\/\/|ssh:\/\/(?:git@)?)(?:[A-Za-z0-9.-]+|\[[A-Fa-f0-9:]+\])(?::[0-9]+)?\/[A-Za-z0-9._~/-]+$/i.test(value)) return null;
+			try {
+				const url = new URL(value);
+				return url.pathname === "/" ? null : url.toString();
+			} catch {
+				return null;
+			}
+		}
+		//#endregion
+		//#region \0dsh-css:asset
+		const css = "._a2L8a_root{scrollbar-gutter:stable;overscroll-behavior:contain;min-width:0;min-height:0;color:var(--dsw-alias-label-primary);flex:auto;gap:14px;margin-right:2px;padding:12px 12px 20px;font-size:13px;line-height:18px;display:grid;overflow:hidden auto}._a2L8a_root::-webkit-scrollbar-track{margin:2px}._a2L8a_target{gap:3px;min-width:0;display:grid}._a2L8a_targetRow{grid-template-columns:minmax(64px,max-content) minmax(0,1fr);align-items:baseline;gap:10px;min-width:0;display:grid}._a2L8a_targetLabel{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:16px}._a2L8a_targetValue{overflow-wrap:anywhere;min-width:0}._a2L8a_section{gap:8px;min-width:0;display:grid}._a2L8a_sectionTitle{color:var(--dsw-alias-label-secondary);margin:0;font-size:12px;font-weight:500;line-height:16px}._a2L8a_field{gap:4px;min-width:0;display:grid}._a2L8a_fieldLabel{color:var(--dsw-alias-label-secondary);font-size:12px;line-height:16px}._a2L8a_control{box-sizing:border-box;border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-base);width:100%;min-width:0;height:28px;color:var(--dsw-alias-label-primary);font:inherit;padding:0 8px;font-size:12px;line-height:18px}select._a2L8a_control{padding-right:4px}._a2L8a_control:focus-visible{outline-offset:1px}._a2L8a_control:disabled{cursor:not-allowed;opacity:.4}._a2L8a_advanced{min-width:0}._a2L8a_advancedSummary{min-height:24px;color:var(--dsw-alias-label-secondary);cursor:pointer;align-items:center;gap:6px;font-size:12px;line-height:16px;list-style:none;display:flex}._a2L8a_advancedSummary::-webkit-details-marker{display:none}._a2L8a_advancedSummary:before{content:\"\";width:5px;height:5px;transition:transform var(--ds-transition-duration-fast) var(--ds-ease-in-out,ease);border-bottom:1px solid;border-right:1px solid;transform:rotate(-45deg)}._a2L8a_advanced[open]>._a2L8a_advancedSummary:before{transform:rotate(45deg)}._a2L8a_advancedSummary:focus-visible{outline-offset:2px;border-radius:var(--dsw-radius-sm)}._a2L8a_advancedBody{gap:8px;padding:8px 0 0 11px;display:grid}._a2L8a_scopeBadge{border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);white-space:nowrap;margin-left:auto;padding:0 6px;font-size:12px;line-height:18px}._a2L8a_pickerGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;min-width:0;display:grid}._a2L8a_groupList,._a2L8a_selectedList{gap:1px;min-width:0;margin:0;padding:0;list-style:none;display:grid}._a2L8a_groupRow{min-width:0}._a2L8a_groupLabel{border-radius:var(--dsw-radius-sm);cursor:pointer;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:2px 8px;min-height:24px;padding:2px 4px;display:grid}._a2L8a_groupLabel:hover{background:var(--dsw-alias-interactive-bg-hover)}._a2L8a_groupLabel input{grid-row:1/span 2;margin:3px 0 0}._a2L8a_groupLabel[data-ambiguous=true]{cursor:not-allowed}._a2L8a_groupName{overflow-wrap:anywhere;min-width:0}._a2L8a_groupModule{min-width:0;max-width:100%;color:var(--dsw-alias-label-secondary);font-family:var(--ds-font-family-code);text-align:left;overflow-wrap:anywhere;grid-area:2/2;font-size:12px;line-height:16px}._a2L8a_selectedRow{border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:2px 8px;min-width:0;padding:6px 4px;display:grid}._a2L8a_selectedLabel{overflow-wrap:anywhere;grid-area:1/1;min-width:0;font-size:12px;line-height:16px}._a2L8a_selectedIssue{min-width:0;color:var(--dsw-alias-state-warn-label,var(--dsw-alias-state-warn-primary));overflow-wrap:anywhere;grid-area:2/1;font-size:12px;line-height:16px}._a2L8a_selectedRow>button{grid-area:1/2/span 2;align-self:center}._a2L8a_actions{gap:8px;min-width:0;display:grid}._a2L8a_action{box-sizing:border-box;border-radius:var(--dsw-radius-sm);width:100%;height:28px;color:var(--dsw-alias-label-primary);font:inherit;cursor:pointer;background:0 0;border:none;justify-content:center;align-items:center;padding:0 12px;font-size:12px;font-weight:500;line-height:18px;display:inline-flex}._a2L8a_action:disabled{cursor:not-allowed;opacity:.4}._a2L8a_actionPrimary{background:var(--dsw-alias-button-primary-fill);color:var(--dsw-alias-label-primary-foreground)}._a2L8a_actionPrimary:hover:not(:disabled){background:var(--dsw-alias-button-primary-hover)}._a2L8a_actionQuiet{border:.5px solid var(--dsw-alias-border-l3)}._a2L8a_actionInline{flex:none;width:auto}._a2L8a_actionQuiet:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}._a2L8a_status{color:var(--dsw-alias-label-secondary);margin:0;font-size:12px;line-height:16px}._a2L8a_notice{border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);box-shadow:inset 1px 0 0 var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;gap:2px;margin:0;padding:7px 10px;font-size:12px;line-height:16px;display:grid}._a2L8a_alertNotice{box-shadow:inset 1px 0 0 var(--dsw-alias-state-error-primary)}._a2L8a_result{gap:10px;min-width:0;display:grid}._a2L8a_provenance{flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;font-size:12px;line-height:16px;display:flex}._a2L8a_branchChip{border:.5px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);min-width:0;max-width:100%;color:var(--dsw-alias-label-secondary);text-overflow:ellipsis;white-space:nowrap;align-items:center;padding:0 6px;display:inline-flex;overflow:hidden}._a2L8a_sha{color:var(--dsw-alias-label-secondary);font-family:var(--ds-font-family-code);font-size:12px}._a2L8a_fetched{color:var(--dsw-alias-label-secondary)}._a2L8a_counts{flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;display:flex}._a2L8a_count{border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);min-width:0;color:var(--dsw-alias-label-secondary);align-items:center;gap:6px;padding:1px 8px;font-size:12px;line-height:18px;display:inline-flex}._a2L8a_countValue{color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums;font-weight:500}._a2L8a_dot{corner-shape:round;border-radius:50%;flex:none;width:7px;height:7px}._a2L8a_dot[data-tone=added]{background:var(--dsw-alias-state-success-primary)}._a2L8a_dot[data-tone=deleted]{background:var(--dsw-alias-state-error-primary)}._a2L8a_dot[data-tone=unconfirmed]{background:var(--dsw-alias-state-warn-primary)}._a2L8a_dot[data-tone=neutral]{background:var(--dsw-alias-state-idle-primary)}._a2L8a_meta{min-width:0}._a2L8a_metaSummary{min-height:24px;color:var(--dsw-alias-label-secondary);cursor:pointer;align-items:center;gap:6px;font-size:12px;line-height:16px;list-style:none;display:flex}._a2L8a_metaSummary::-webkit-details-marker{display:none}._a2L8a_metaSummary:focus-visible{outline-offset:2px;border-radius:var(--dsw-radius-sm)}._a2L8a_metaList{grid-template-columns:minmax(64px,max-content) minmax(0,1fr);gap:3px 10px;margin:4px 0 0;font-size:12px;line-height:16px;display:grid}._a2L8a_metaTerm{color:var(--dsw-alias-label-secondary)}._a2L8a_metaValue{min-width:0;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;margin:0}._a2L8a_metaValue code{font-family:var(--ds-font-family-code)}._a2L8a_confirm{border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);gap:8px;min-width:0;padding:8px;display:grid}._a2L8a_deletionControls{flex-wrap:wrap;align-items:center;gap:6px;min-width:0;display:flex}._a2L8a_selectionCount{color:var(--dsw-alias-label-secondary);margin-right:auto;font-size:12px}._a2L8a_deletionCheckbox{accent-color:var(--dsw-alias-brand-primary);margin:3px 0 0}._a2L8a_deletionCheckbox:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:2px}._a2L8a_rows{min-width:0;margin:0;padding:0;list-style:none;display:grid}._a2L8a_row{border-radius:var(--dsw-radius-sm);grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:8px;min-width:0;padding:6px 8px;display:grid}._a2L8a_row+._a2L8a_row{box-shadow:inset 0 .5px 0 var(--dsw-alias-border-l1)}._a2L8a_row:hover{background:var(--dsw-alias-interactive-bg-hover)}._a2L8a_row ._a2L8a_dot{margin-top:5px}._a2L8a_rowBody{gap:1px;min-width:0;display:grid}._a2L8a_rowName{min-width:0;color:var(--dsw-alias-label-primary);text-overflow:ellipsis;white-space:nowrap;overflow:hidden}._a2L8a_rowPath{color:var(--dsw-alias-label-secondary);font-family:var(--ds-font-family-code);overflow-wrap:anywhere;font-size:12px;line-height:16px}._a2L8a_rowTag{color:var(--dsw-alias-label-secondary);white-space:nowrap;font-size:12px;line-height:16px}._a2L8a_empty{color:var(--dsw-alias-label-secondary);margin:0;font-size:12px;line-height:16px}._a2L8a_pager{justify-content:space-between;align-items:center;gap:8px;min-width:0;display:flex}._a2L8a_pagerInfo{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;font-size:12px;line-height:16px}._a2L8a_pagerActions{gap:6px;display:flex}@media (prefers-reduced-motion:reduce){._a2L8a_advancedSummary:before{transition:none}}";
+		const tagId = "@icomposer/workbench/release-draft.module.css";
+		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
+			const tag = document.createElement("style");
+			tag.dataset.plugin = "@icomposer/workbench";
+			tag.dataset.pluginCss = tagId;
+			tag.textContent = css;
+			document.head.appendChild(tag);
+		}
+		var release_draft_module_css_default = {
+			"action": "_a2L8a_action",
+			"actionInline": "_a2L8a_actionInline",
+			"actionPrimary": "_a2L8a_actionPrimary",
+			"actionQuiet": "_a2L8a_actionQuiet",
+			"actions": "_a2L8a_actions",
+			"advanced": "_a2L8a_advanced",
+			"advancedBody": "_a2L8a_advancedBody",
+			"advancedSummary": "_a2L8a_advancedSummary",
+			"alertNotice": "_a2L8a_alertNotice",
+			"branchChip": "_a2L8a_branchChip",
+			"confirm": "_a2L8a_confirm",
+			"control": "_a2L8a_control",
+			"count": "_a2L8a_count",
+			"countValue": "_a2L8a_countValue",
+			"counts": "_a2L8a_counts",
+			"deletionCheckbox": "_a2L8a_deletionCheckbox",
+			"deletionControls": "_a2L8a_deletionControls",
+			"dot": "_a2L8a_dot",
+			"empty": "_a2L8a_empty",
+			"fetched": "_a2L8a_fetched",
+			"field": "_a2L8a_field",
+			"fieldLabel": "_a2L8a_fieldLabel",
+			"groupLabel": "_a2L8a_groupLabel",
+			"groupList": "_a2L8a_groupList",
+			"groupModule": "_a2L8a_groupModule",
+			"groupName": "_a2L8a_groupName",
+			"groupRow": "_a2L8a_groupRow",
+			"meta": "_a2L8a_meta",
+			"metaList": "_a2L8a_metaList",
+			"metaSummary": "_a2L8a_metaSummary",
+			"metaTerm": "_a2L8a_metaTerm",
+			"metaValue": "_a2L8a_metaValue",
+			"notice": "_a2L8a_notice",
+			"pager": "_a2L8a_pager",
+			"pagerActions": "_a2L8a_pagerActions",
+			"pagerInfo": "_a2L8a_pagerInfo",
+			"pickerGrid": "_a2L8a_pickerGrid",
+			"provenance": "_a2L8a_provenance",
+			"result": "_a2L8a_result",
+			"root": "_a2L8a_root",
+			"row": "_a2L8a_row",
+			"rowBody": "_a2L8a_rowBody",
+			"rowName": "_a2L8a_rowName",
+			"rowPath": "_a2L8a_rowPath",
+			"rowTag": "_a2L8a_rowTag",
+			"rows": "_a2L8a_rows",
+			"scopeBadge": "_a2L8a_scopeBadge",
+			"section": "_a2L8a_section",
+			"sectionTitle": "_a2L8a_sectionTitle",
+			"selectedIssue": "_a2L8a_selectedIssue",
+			"selectedLabel": "_a2L8a_selectedLabel",
+			"selectedList": "_a2L8a_selectedList",
+			"selectedRow": "_a2L8a_selectedRow",
+			"selectionCount": "_a2L8a_selectionCount",
+			"sha": "_a2L8a_sha",
+			"status": "_a2L8a_status",
+			"target": "_a2L8a_target",
+			"targetLabel": "_a2L8a_targetLabel",
+			"targetRow": "_a2L8a_targetRow",
+			"targetValue": "_a2L8a_targetValue"
+		};
+		//#endregion
+		//#region src/client/release-draft.ts
+		const SOURCE_LEVELS = [
+			"Platform",
+			"BusinessCore",
+			"BusinessRegion",
+			"Tenant"
+		];
+		const scopeKeyOf = (entry) => JSON.stringify([
+			entry.recordUsage,
+			entry.module,
+			entry.group
+		]);
+		const optionLabel = (entry) => `${entry.recordUsage} / ${entry.module} / ${entry.group}`;
+		/** Presentation helpers for the pane; no data shape changes. */
+		const fileNameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
+		const commitLabel = (commit) => commit.slice(0, 8);
+		const fetchedLabel = (iso) => {
+			const at = new Date(iso);
+			return Number.isNaN(at.getTime()) ? iso : `${at.toISOString().slice(11, 19)} UTC`;
+		};
+		/** Same order as the Advanced overrides form and the draft payload: usage / module / group. */
+		const scopeLabel = (entry) => [
+			entry.recordUsage,
+			entry.module,
+			entry.group
+		].filter((part) => typeof part === "string" && part.length > 0).join(" / ");
+		const categoryLabel = (category) => category === "unconfirmed" ? "unconfirmed" : category;
+		/** The server resolves the selection against its own current plan rows. */
+		const selectionPayload = (current) => current.all ? {
+			kind: "all",
+			exceptions: [...current.keys]
+		} : {
+			kind: "keys",
+			keys: [...current.keys]
+		};
+		/**
+		* Read-only path-membership result. The list holds added and deleted
+		* project-relative paths and their counts; there is no changed/unchanged
+		* category and no code pane, because file contents are never compared.
+		* Diagnostics (an incomplete scoped download, an ambiguous group) stay visible
+		* above the path list so a missing deletion can never look like agreement, and
+		* an empty list never claims more than the wider state proves.
+		*/
+		function DiffPreview({ context, workspaceId, draft, originSessionId, controller, branchReady = true, connecting = false }) {
+			const [summary, setSummary] = (0, react.useState)(null);
+			const [page, setPage] = (0, react.useState)(null);
+			const [offset, setOffset] = (0, react.useState)(0);
+			const [busy, setBusy] = (0, react.useState)(false);
+			const [error, setError] = (0, react.useState)("");
+			const [syncPreview, setSyncPreview] = (0, react.useState)(null);
+			const [syncRun, setSyncRun] = (0, react.useState)(null);
+			const [selection, setSelection] = (0, react.useState)(null);
+			const [confirmState, setConfirmState] = (0, react.useState)(null);
+			const [deleteRepository, setDeleteRepository] = (0, react.useState)("");
+			const [deleteBranches, setDeleteBranches] = (0, react.useState)({
+				state: "idle",
+				identity: ""
+			});
+			const [deleteBranch, setDeleteBranch] = (0, react.useState)("");
+			const [deleteMessage, setDeleteMessage] = (0, react.useState)("");
+			const [deleting, setDeleting] = (0, react.useState)(false);
+			const [deleteError, setDeleteError] = (0, react.useState)("");
+			const request = (0, react.useRef)(null);
+			(0, react.useEffect)(() => () => request.current?.abort(), []);
+			const step = 100;
+			const run = async (operation) => {
+				if (request.current) return;
+				const abort = new AbortController();
+				request.current = abort;
+				setError("");
+				setBusy(true);
+				try {
+					await operation(abort.signal);
+				} finally {
+					request.current = null;
+					if (!abort.signal.aborted) setBusy(false);
+				}
+			};
+			const readPage = async (planId, next, signal) => {
+				const result = await postAction("release-draft", {
+					operation: "page",
+					workspaceId,
+					planId,
+					offset: next,
+					limit: step
+				}, signal);
+				if (signal.aborted) return;
+				if (result.ok) {
+					setPage(result.result);
+					setOffset(next);
+				} else {
+					if (result.error.code === "stale-preview") {
+						setSummary(null);
+						setPage(null);
+						setSelection(null);
+						setConfirmState(null);
+					}
+					setError(result.error.message);
+				}
+			};
+			const generate = () => {
+				if (connecting) return;
+				run(async (signal) => {
+					setSummary(null);
+					setPage(null);
+					setSelection(null);
+					setConfirmState(null);
+					const result = await postAction("release-draft", {
+						operation: "prepare",
+						workspaceId,
+						target: context.target,
+						revision: draft.revision
+					}, signal);
+					if (signal.aborted) return;
+					if (!result.ok) {
+						setError(result.error.message);
+						return;
+					}
+					setSummary(result.result);
+					await readPage(result.result.id, 0, signal);
+				});
+			};
+			const tracked = (0, react.useSyncExternalStore)(controller.subscribe, controller.getSnapshot, () => ({ entries: [] })).entries.find((entry) => entry.workspaceId === workspaceId && entry.planId === syncPreview?.planId) ?? null;
+			(0, react.useEffect)(() => {
+				if (tracked?.status) setSyncRun(tracked.status);
+			}, [tracked?.status]);
+			(0, react.useEffect)(() => {
+				const status = context.syncStatus;
+				if (!status) return;
+				setSyncRun(status);
+				const verified = context.syncOrigin;
+				controller.adopt({
+					workspaceId,
+					planId: status.planId,
+					originSessionId: verified !== void 0 && "sessionId" in verified ? verified.sessionId : null,
+					status
+				});
+			}, [workspaceId, context.syncStatus?.planId]);
+			const startSync = () => void run(async () => {
+				if (!syncPreview?.planId || !syncPreview.digest || !syncPreview.reviewKey) return;
+				const planId = syncPreview.planId;
+				controller.track({
+					workspaceId,
+					planId,
+					originSessionId: originSessionId ?? "",
+					status: null
+				});
+				const started = await postAction("release-draft", {
+					operation: "sync-execute",
+					workspaceId,
+					planId,
+					digest: syncPreview.digest,
+					reviewKey: syncPreview.reviewKey,
+					revision: draft.revision,
+					target: context.target,
+					...originSessionId ? { originSessionId } : {}
+				});
+				if (!started.ok) {
+					if (definitiveRefusal(started.error.code)) controller.drop(workspaceId, planId);
+					setError(started.error.message);
+					return;
+				}
+				controller.applyStartStatus(workspaceId, planId, started.result);
+				setSyncRun(started.result);
+			});
+			const prepareSync = () => void run(async (signal) => {
+				setSyncPreview(null);
+				setSyncRun(null);
+				const response = await postAction("release-draft", {
+					operation: "sync-prepare",
+					workspaceId,
+					revision: draft.revision,
+					target: context.target
+				}, signal);
+				if (signal.aborted) return;
+				if (!response.ok) {
+					setError(response.error.message);
+					return;
+				}
+				setSyncPreview(response.result);
+			});
+			const changePage = (next) => void run(async (signal) => {
+				if (!summary) return;
+				await readPage(summary.id, next, signal);
+			});
+			/**
+			* Confirm-time deletion. Until the user presses the final confirm button this
+			* only reads the asset mapping and the repository/branch lists; no deletion
+			* request exists in the flow before that.
+			*/
+			const beginRemoval = async () => {
+				if (!summary || !activeSelection || busy || reason) return;
+				const planId = summary.id;
+				const digest = summary.digest;
+				setConfirmState({
+					step: "loading",
+					planId
+				});
+				const mapped = await postAction("release-draft", {
+					operation: "delete-context",
+					workspaceId,
+					planId,
+					digest,
+					selection: selectionPayload(activeSelection)
+				});
+				if (!mapped.ok) {
+					setConfirmState({
+						step: "failed",
+						planId,
+						message: mapped.error.message
+					});
+					return;
+				}
+				if (mapped.result.repositoryIssue !== void 0) {
+					setConfirmState({
+						step: "failed",
+						planId,
+						message: mapped.result.repositoryIssue,
+						context: mapped.result
+					});
+					return;
+				}
+				setDeleteMessage(`Delete ${mapped.result.assets} selected iComposer asset${mapped.result.assets === 1 ? "" : "s"} via Workbench`);
+				setConfirmState({
+					step: "ready",
+					planId,
+					context: mapped.result,
+					repositories: mapped.result.repositories
+				});
+			};
+			const readyConfirm = confirmState?.step === "ready" ? confirmState : null;
+			(0, react.useEffect)(() => {
+				if (!readyConfirm || !deleteRepository) return;
+				const controller = new AbortController();
+				setDeleteBranches({
+					state: "loading",
+					identity: deleteRepository
+				});
+				postAction("release-draft", {
+					operation: "delete-branches",
+					workspaceId,
+					repository: deleteRepository
+				}, controller.signal).then((result) => {
+					if (controller.signal.aborted) return;
+					if (!result.ok) {
+						setDeleteBranches({
+							state: "failed",
+							identity: deleteRepository,
+							message: result.error.message
+						});
+						return;
+					}
+					setDeleteBranches({
+						state: "ready",
+						identity: deleteRepository,
+						value: result.result.branches
+					});
+					setDeleteBranch((current) => result.result.branches.includes(current) ? current : result.result.branches[0] ?? "");
+				});
+				return () => controller.abort();
+			}, [
+				readyConfirm?.planId,
+				deleteRepository,
+				workspaceId
+			]);
+			const confirmDeletion = async () => {
+				const ready = readyConfirm;
+				if (!ready || deleting || !deleteRepository || !deleteBranch || !deleteMessage.trim()) return;
+				if (!summary || !activeSelection) return;
+				setDeleting(true);
+				setDeleteError("");
+				try {
+					const outcome = await postAction("release-draft", {
+						operation: "delete-execute",
+						workspaceId,
+						planId: ready.planId,
+						digest: summary.digest,
+						selection: selectionPayload(activeSelection),
+						repository: deleteRepository,
+						branch: deleteBranch,
+						commitMessage: deleteMessage.trim()
+					});
+					if (!outcome.ok) {
+						setDeleteError(outcome.error.message);
+						return;
+					}
+					finishRemoval(ready.planId, outcome.result);
+					setDeleteRepository("");
+					setDeleteBranches({
+						state: "idle",
+						identity: ""
+					});
+					setDeleteBranch("");
+					setDeleteError("");
+				} finally {
+					setDeleting(false);
+				}
+			};
+			const finishRemoval = (planId, run) => {
+				setConfirmState({
+					step: "done",
+					planId,
+					run
+				});
+				setSelection(null);
+			};
+			const stored = context.draft;
+			const scopeList = draft.scopes ?? [];
+			const storedScopes = stored.scopes ?? [];
+			const sameScopes = scopeList.length === storedScopes.length && scopeList.every((entry, index) => scopeKeyOf(entry) === scopeKeyOf(storedScopes[index]));
+			const saved = draft.revision > 0 && draft.revision === stored.revision && draft.repository === stored.repository && draft.branch === stored.branch && draft.subdirectory === stored.subdirectory && sameScopes && draft.legacyScope === void 0 && stored.legacyScope === void 0;
+			/**
+			* The first failing precondition, in the order the Release pane asks for it.
+			* While a branch lookup is in flight the branch is undecided, not unconnected,
+			* so the player is told to wait rather than to connect again.
+			*/
+			const reason = !context.target ? context.targetIssue?.message ?? "Select a Profile in the Profile Picker." : draft.legacyScope ? "Repair the saved Advanced overrides: select complete scopes or clear them." : !saved ? "Save the draft to compare the fetched branch." : !connecting && (!branchReady || !draft.branch || !draft.repository) ? "Connect the repository and choose a branch." : connecting ? "Waiting for the branch check to finish." : "";
+			const emptyText = summary && page && page.matched === 0 ? summary.totals.unconfirmed > 0 ? `No confirmed differences. ${summary.totals.unconfirmed} path${summary.totals.unconfirmed === 1 ? " is an unconfirmed addition" : "s are unconfirmed additions"}.` : summary.diagnostics.length > 0 ? "No differences were found among the paths this read covered." : "No added or deleted paths in this scope." : "";
+			const shown = page ? `${offset + 1}–${offset + page.items.length} of ${page.matched}` : "";
+			const activeSelection = summary && selection?.planId === summary.id ? selection : null;
+			const selectedCount = !summary || !activeSelection ? 0 : activeSelection.all ? Math.max(0, summary.totals.deleted - activeSelection.keys.size) : activeSelection.keys.size;
+			const toggleDeleted = (key) => {
+				if (!summary || busy || reason) return;
+				setSelection((previous) => {
+					const current = previous?.planId === summary.id ? previous : {
+						planId: summary.id,
+						all: false,
+						keys: /* @__PURE__ */ new Set()
+					};
+					const keys = new Set(current.keys);
+					if (keys.has(key)) keys.delete(key);
+					else keys.add(key);
+					return {
+						...current,
+						keys
+					};
+				});
+				setConfirmState(null);
+			};
+			return (0, react.createElement)("section", {
+				className: release_draft_module_css_default.result,
+				"aria-label": "Release comparison"
+			}, (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionPrimary}`,
+				disabled: busy || reason !== "",
+				"aria-busy": busy ? "true" : void 0,
+				onClick: generate
+			}, busy ? "Loading…" : error ? "Retry diff" : "Generate diff"), (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				disabled: busy || reason !== "",
+				onClick: prepareSync
+			}, "Prepare Sync")), syncPreview ? (0, react.createElement)("div", {
+				className: release_draft_module_css_default.section,
+				role: "region",
+				"aria-label": "Sync preview"
+			}, (0, react.createElement)("p", { className: release_draft_module_css_default.sectionTitle }, syncPreview.executable ? "Sync preview · ready to confirm" : "Sync preview · execution unavailable"), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, `Commit ${syncPreview.commit}; ${syncPreview.profile} / ${syncPreview.tenant}`), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, `Scope: ${syncPreview.scopes.length ? syncPreview.scopes.map(scopeLabel).join("; ") : "All eligible non-Platform scopes"}. Platform excluded.`), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, "Native push metadata stays in the temporary project and is not copied to this workspace."), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, `${syncPreview.selectedFiles} Git files; ${syncPreview.replaceLocal} existing local paths to replace; ${syncPreview.removeLocal} local-only paths; ${syncPreview.batches} planned batches. Unselected local groups were not scanned.`), syncPreview.changedRoots !== void 0 ? (0, react.createElement)("p", { className: release_draft_module_css_default.status }, `${syncPreview.changedRoots} groups to replace; ${syncPreview.unchangedRoots ?? 0} identical groups kept in place. All eligible Git files remain in the remote plan.`) : null, syncPreview.remote ? (0, react.createElement)("div", { "aria-label": "Remote classification" }, (0, react.createElement)("p", { className: release_draft_module_css_default.status }, `Create in ${syncPreview.tenant}: ${syncPreview.remote.create.length} (creation unavailable); Update existing: ${syncPreview.remote.update.length}; Unconfirmed: ${syncPreview.remote.unconfirmed.length}.`), ...syncPreview.remote.update.map((path) => (0, react.createElement)("p", {
+				key: `update:${path}`,
+				className: release_draft_module_css_default.status
+			}, `Update existing: ${path}`)), ...syncPreview.remote.unconfirmed.map((item) => (0, react.createElement)("p", {
+				key: `unconfirmed:${item.path}`,
+				className: release_draft_module_css_default.status
+			}, `Unconfirmed: ${item.path} — ${item.reason}`))) : null, syncPreview.creation ? (0, react.createElement)("div", { "aria-label": "Creation metadata" }, (0, react.createElement)("p", { className: release_draft_module_css_default.status }, `Committed creation metadata: ${syncPreview.creation.metadata} (${syncPreview.creation.tracked} tracked). Missing required fields: ${syncPreview.creation.missing.length ? syncPreview.creation.missing.join(", ") : "none"}.`), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, syncPreview.creation.blocked), ...syncPreview.creation.issues.map((item) => (0, react.createElement)("p", {
+				key: `metadata:${item.path}`,
+				className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`
+			}, `${item.path}: ${item.reason}`))) : null, ...syncPreview.issues.map((issue, index) => (0, react.createElement)("p", {
+				key: index,
+				className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`
+			}, `${issue.path ? issue.path + ": " : ""}${issue.reason}`)), syncPreview.executable ? (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionPrimary}`,
+				disabled: busy || syncRun !== null && !["finished", "blocked"].includes(syncRun.phase),
+				onClick: startSync
+			}, "Sync now")) : (0, react.createElement)("p", { className: release_draft_module_css_default.status }, syncPreview.blockedReason ?? "Resolve the listed blockers before Sync can run.")) : null, syncRun ? (0, react.createElement)("div", {
+				className: release_draft_module_css_default.section,
+				role: "status",
+				"aria-label": "Sync progress"
+			}, (0, react.createElement)("p", { className: release_draft_module_css_default.sectionTitle }, `Sync ${syncRun.phase}`), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, `${syncRun.replaced}/${syncRun.replaceTotal} scope groups switched; batch ${syncRun.batch}/${syncRun.batches}; ${syncRun.processed}/${syncRun.pushTotal} files; ${Math.round(syncRun.elapsedMs / 1e3)}s`), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, `${syncRun.succeeded} succeeded, ${syncRun.failed} failed, ${syncRun.unknown} unknown, ${syncRun.skipped} skipped`), syncRun.conflicts.length ? (0, react.createElement)("p", {
+				className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`,
+				role: "alert"
+			}, `${syncRun.conflicts.length} file(s) need a conflict strategy: ${syncRun.conflicts.slice(0, 5).join(", ")}${syncRun.conflicts.length > 5 ? " …" : ""}`) : null, syncRun.message ? (0, react.createElement)("p", {
+				className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`,
+				role: "alert"
+			}, syncRun.message) : null, (0, react.createElement)("p", { className: release_draft_module_css_default.status }, "API and Function push results require explicit save and compile evidence. Other unverified outcomes are reported as unknown."), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, syncRun.origin && "sessionId" in syncRun.origin ? "Start and outcome were recorded in this chat's session." : `Chat status was not recorded (${syncRun.origin?.reason ?? "no originating session"}).`)) : null, reason ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, reason) : null, error ? (0, react.createElement)("p", {
+				className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`,
+				role: "alert"
+			}, error) : null, summary ? (0, react.createElement)("div", { className: release_draft_module_css_default.result }, (0, react.createElement)("div", { className: release_draft_module_css_default.provenance }, (0, react.createElement)("span", {
+				className: release_draft_module_css_default.branchChip,
+				title: summary.source.repository
+			}, summary.source.branch), (0, react.createElement)("code", {
+				className: release_draft_module_css_default.sha,
+				title: summary.source.commit
+			}, commitLabel(summary.source.commit)), summary.source.fetchedAt ? (0, react.createElement)("span", { className: release_draft_module_css_default.fetched }, `fetched ${fetchedLabel(summary.source.fetchedAt)}`) : null), (0, react.createElement)("ul", {
+				className: release_draft_module_css_default.counts,
+				"aria-label": "Path totals"
+			}, (0, react.createElement)("li", {
+				className: release_draft_module_css_default.count,
+				key: "added"
+			}, (0, react.createElement)("span", {
+				className: release_draft_module_css_default.dot,
+				"data-tone": "added",
+				"aria-hidden": "true"
+			}), (0, react.createElement)("span", null, "added: "), (0, react.createElement)("span", { className: release_draft_module_css_default.countValue }, String(summary.totals.added))), (0, react.createElement)("li", {
+				className: release_draft_module_css_default.count,
+				key: "deleted"
+			}, (0, react.createElement)("span", {
+				className: release_draft_module_css_default.dot,
+				"data-tone": "deleted",
+				"aria-hidden": "true"
+			}), (0, react.createElement)("span", null, "deleted: "), (0, react.createElement)("span", { className: release_draft_module_css_default.countValue }, String(summary.totals.deleted))), summary.totals.unconfirmed > 0 ? (0, react.createElement)("li", {
+				className: release_draft_module_css_default.count,
+				key: "unconfirmed"
+			}, (0, react.createElement)("span", {
+				className: release_draft_module_css_default.dot,
+				"data-tone": "unconfirmed",
+				"aria-hidden": "true"
+			}), (0, react.createElement)("span", null, "unconfirmed additions: "), (0, react.createElement)("span", { className: release_draft_module_css_default.countValue }, String(summary.totals.unconfirmed))) : null), summary.diagnostics.length ? (0, react.createElement)("ul", {
+				className: release_draft_module_css_default.rows,
+				"aria-label": "Diagnostics"
+			}, ...summary.diagnostics.map((entry, index) => (0, react.createElement)("li", {
+				key: `${entry.reason}-${index}`,
+				className: release_draft_module_css_default.notice
+			}, (0, react.createElement)("span", null, scopeLabel(entry.scope)), (0, react.createElement)("span", null, entry.reason)))) : null, (0, react.createElement)("details", { className: release_draft_module_css_default.meta }, (0, react.createElement)("summary", { className: release_draft_module_css_default.metaSummary }, "Details"), (0, react.createElement)("dl", { className: release_draft_module_css_default.metaList }, (0, react.createElement)("dt", { className: release_draft_module_css_default.metaTerm }, "Repository"), (0, react.createElement)("dd", { className: release_draft_module_css_default.metaValue }, (0, react.createElement)("code", null, summary.source.repository)), (0, react.createElement)("dt", { className: release_draft_module_css_default.metaTerm }, "Branch"), (0, react.createElement)("dd", { className: release_draft_module_css_default.metaValue }, summary.source.branch), (0, react.createElement)("dt", { className: release_draft_module_css_default.metaTerm }, "Commit"), (0, react.createElement)("dd", { className: release_draft_module_css_default.metaValue }, (0, react.createElement)("code", null, summary.source.commit)), summary.source.subdirectory ? (0, react.createElement)("dt", { className: release_draft_module_css_default.metaTerm }, "Subdirectory") : null, summary.source.subdirectory ? (0, react.createElement)("dd", { className: release_draft_module_css_default.metaValue }, summary.source.subdirectory) : null, (0, react.createElement)("dt", { className: release_draft_module_css_default.metaTerm }, "Fetched"), (0, react.createElement)("dd", { className: release_draft_module_css_default.metaValue }, summary.source.fetchedAt), (0, react.createElement)("dt", { className: release_draft_module_css_default.metaTerm }, "Scope"), (0, react.createElement)("dd", { className: release_draft_module_css_default.metaValue }, "scopes" in summary ? summary.scopes.map((entry) => `${scopeLabel(entry)}${entry.reason ? ` — ${entry.reason}` : ""}`).join("; ") : scopeLabel(summary.scope)))), emptyText ? (0, react.createElement)("p", { className: release_draft_module_css_default.empty }, emptyText) : null, summary.totals.deleted > 0 ? (0, react.createElement)("div", {
+				className: release_draft_module_css_default.deletionControls,
+				role: "group",
+				"aria-label": "Deletion selection"
+			}, (0, react.createElement)("span", {
+				className: release_draft_module_css_default.selectionCount,
+				role: "status"
+			}, `${selectedCount} selected`), (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet} ${release_draft_module_css_default.actionInline}`,
+				disabled: busy || !!reason || confirmState !== null,
+				onClick: () => {
+					setSelection({
+						planId: summary.id,
+						all: true,
+						keys: /* @__PURE__ */ new Set()
+					});
+					setConfirmState(null);
+				}
+			}, "Select all"), (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet} ${release_draft_module_css_default.actionInline}`,
+				disabled: busy || !!reason || selectedCount === 0 || confirmState !== null,
+				onClick: () => {
+					setSelection(null);
+					setConfirmState(null);
+				}
+			}, "Clear selection"), (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet} ${release_draft_module_css_default.actionInline}`,
+				disabled: busy || !!reason || selectedCount === 0 || confirmState !== null,
+				onClick: () => void beginRemoval()
+			}, "Remove")) : null, confirmState === null ? null : confirmState.step === "loading" ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "Reading assets, repositories and branches…") : confirmState.step === "failed" ? (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("p", {
+				className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`,
+				role: "alert"
+			}, confirmState.message), (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				onClick: () => setConfirmState(null)
+			}, "Close")) : confirmState.step === "ready" ? (() => {
+				const ready = confirmState;
+				const context2 = ready.context;
+				const ineligible = context2.units.filter((unit) => unit.blocked !== void 0);
+				const blocked = context2.rejected.length > 0 || ineligible.length > 0 || context2.assets === 0;
+				return (0, react.createElement)("div", {
+					className: release_draft_module_css_default.confirm,
+					role: "group",
+					"aria-label": "Confirm deletion"
+				}, (0, react.createElement)("h4", { className: release_draft_module_css_default.sectionTitle }, `${context2.assets} asset${context2.assets === 1 ? "" : "s"} will be deleted from ${context2.environment} / ${context2.tenant}`), (0, react.createElement)("ul", {
+					className: release_draft_module_css_default.rows,
+					"aria-label": "Assets to delete"
+				}, ...context2.units.map((unit) => (0, react.createElement)("li", {
+					key: `${unit.icmpGroup}/${unit.name}`,
+					className: release_draft_module_css_default.row,
+					title: unit.path
+				}, (0, react.createElement)("span", {
+					className: release_draft_module_css_default.dot,
+					"data-tone": "deleted",
+					"aria-hidden": "true"
+				}), (0, react.createElement)("span", { className: release_draft_module_css_default.rowBody }, (0, react.createElement)("span", { className: release_draft_module_css_default.rowName }, unit.name), (0, react.createElement)("span", { className: release_draft_module_css_default.rowPath }, `${unit.icmpGroup} · ${unit.files.length} file${unit.files.length === 1 ? "" : "s"} · ${unit.path}`))))), context2.rejected.length > 0 ? (0, react.createElement)("p", {
+					className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`,
+					role: "alert"
+				}, `${context2.rejected.length} selected row(s) cannot be mapped to an iComposer asset: ${context2.rejected.map((entry) => entry.path).join(", ")}. Clear them from the selection to continue.`) : null, ineligible.length > 0 ? (0, react.createElement)("p", {
+					className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`,
+					role: "alert"
+				}, `${ineligible.length} of ${context2.selected} selected asset(s) cannot be deleted from here: ${ineligible[0].blocked.reason}. Clear them from the selection to continue.`) : null, (0, react.createElement)("label", { className: release_draft_module_css_default.field }, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, "Repository"), (0, react.createElement)("select", {
+					className: release_draft_module_css_default.control,
+					value: deleteRepository,
+					disabled: deleting,
+					onChange: (event) => {
+						setDeleteRepository(event.currentTarget.value);
+						setDeleteBranch("");
+					}
+				}, (0, react.createElement)("option", { value: "" }, "Choose a repository"), ...ready.repositories.map((item) => (0, react.createElement)("option", {
+					key: item.url,
+					value: item.url
+				}, item.label)))), deleteRepository === "" ? null : deleteBranches.state === "loading" ? (0, react.createElement)("p", {
+					className: release_draft_module_css_default.status,
+					role: "status"
+				}, "Reading branches…") : deleteBranches.state === "failed" ? (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("p", {
+					className: release_draft_module_css_default.notice,
+					role: "alert"
+				}, deleteBranches.message ?? "The branch list could not be read."), (0, react.createElement)("button", {
+					type: "button",
+					className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+					onClick: () => setDeleteRepository((current) => current ? `${current}` : " ")
+				}, "Retry branches")) : (0, react.createElement)("label", { className: release_draft_module_css_default.field }, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, "Branch"), (0, react.createElement)("select", {
+					className: release_draft_module_css_default.control,
+					value: deleteBranch,
+					disabled: deleting,
+					onChange: (event) => setDeleteBranch(event.currentTarget.value)
+				}, (0, react.createElement)("option", { value: "" }, "Choose a branch"), ...(deleteBranches.value ?? []).map((name) => (0, react.createElement)("option", {
+					key: name,
+					value: name
+				}, name)))), (0, react.createElement)("label", { className: release_draft_module_css_default.field }, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, "Commit message"), (0, react.createElement)("input", {
+					className: release_draft_module_css_default.control,
+					value: deleteMessage,
+					maxLength: 255,
+					disabled: deleting,
+					onChange: (event) => setDeleteMessage(event.currentTarget.value)
+				})), deleteError ? (0, react.createElement)("p", {
+					className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`,
+					role: "alert"
+				}, deleteError) : null, (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("button", {
+					type: "button",
+					className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+					disabled: deleting,
+					onClick: () => setConfirmState(null)
+				}, "Cancel"), (0, react.createElement)("button", {
+					type: "button",
+					className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionPrimary}`,
+					disabled: deleting || blocked || !deleteRepository || !deleteBranch || !deleteMessage.trim(),
+					onClick: () => void confirmDeletion()
+				}, deleting ? "Deleting…" : `Delete ${context2.assets} asset${context2.assets === 1 ? "" : "s"}`)));
+			})() : (0, react.createElement)("div", {
+				className: release_draft_module_css_default.confirm,
+				role: "group",
+				"aria-label": "Deletion result"
+			}, (0, react.createElement)("h4", { className: release_draft_module_css_default.sectionTitle }, confirmState.run.complete ? `${confirmState.run.deleted} removal request${confirmState.run.deleted === 1 ? "" : "s"} succeeded (upstream HTTP 200)` : `${confirmState.run.deleted} of ${confirmState.run.requested} removal requests succeeded (upstream HTTP 200)`), confirmState.run.complete ? null : (0, react.createElement)("p", {
+				className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`,
+				role: "alert"
+			}, confirmState.run.stoppedReason ?? (confirmState.run.unconfirmed > 0 ? "Some removal requests did not return HTTP 200. Review their status before retrying." : "Some removal requests did not succeed. Review their status before retrying.")), (0, react.createElement)("ul", {
+				className: release_draft_module_css_default.rows,
+				"aria-label": "Deletion results"
+			}, ...confirmState.run.results.map((entry) => (0, react.createElement)("li", {
+				key: `${entry.icmpGroup}/${entry.name}`,
+				className: release_draft_module_css_default.row
+			}, (0, react.createElement)("span", {
+				className: release_draft_module_css_default.dot,
+				"data-tone": entry.status === "deleted" ? "added" : "deleted",
+				"aria-hidden": "true"
+			}), (0, react.createElement)("span", { className: release_draft_module_css_default.rowBody }, (0, react.createElement)("span", { className: release_draft_module_css_default.rowName }, entry.name), (0, react.createElement)("span", { className: release_draft_module_css_default.rowPath }, `${entry.status === "deleted" ? "Removal request succeeded" : entry.status === "unconfirmed" && entry.upstreamStatus !== void 0 && entry.upstreamStatus >= 200 && entry.upstreamStatus < 300 ? "Removal request acknowledged · outcome unconfirmed" : entry.status}${entry.upstreamStatus !== void 0 ? ` · upstream HTTP ${entry.upstreamStatus}` : ""}${entry.reason ? ` · ${entry.reason}` : entry.reply ? ` · reply: ${entry.reply}` : ""}`))))), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, confirmState.run.complete ? "Each removal request returned upstream HTTP 200." : "Review the results before taking further action."), (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				onClick: () => setConfirmState(null)
+			}, "Close"))), page?.items.length ? (0, react.createElement)("ul", {
+				className: release_draft_module_css_default.rows,
+				"aria-label": "Compared paths"
+			}, ...page.items.map((item) => (0, react.createElement)("li", {
+				key: item.key,
+				className: release_draft_module_css_default.row,
+				title: item.path
+			}, item.category === "deleted" ? (0, react.createElement)("input", {
+				type: "checkbox",
+				className: release_draft_module_css_default.deletionCheckbox,
+				"aria-label": `Select deletion: ${item.path}`,
+				checked: activeSelection ? activeSelection.all ? !activeSelection.keys.has(item.key) : activeSelection.keys.has(item.key) : false,
+				disabled: busy || !!reason,
+				onChange: () => toggleDeleted(item.key)
+			}) : (0, react.createElement)("span", {
+				className: release_draft_module_css_default.dot,
+				"data-tone": item.category,
+				"aria-hidden": "true"
+			}), (0, react.createElement)("span", { className: release_draft_module_css_default.rowBody }, (0, react.createElement)("span", { className: release_draft_module_css_default.rowName }, fileNameOf(item.path)), (0, react.createElement)("span", { className: release_draft_module_css_default.rowPath }, item.path)), (0, react.createElement)("span", { className: release_draft_module_css_default.rowTag }, categoryLabel(item.category))))) : null, page && page.matched > 0 ? (0, react.createElement)("div", { className: release_draft_module_css_default.pager }, (0, react.createElement)("span", { className: release_draft_module_css_default.pagerInfo }, shown), (0, react.createElement)("div", { className: release_draft_module_css_default.pagerActions }, offset > 0 ? (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet} ${release_draft_module_css_default.actionInline}`,
+				disabled: busy,
+				onClick: () => changePage(Math.max(0, offset - step))
+			}, "Previous paths") : null, page.next !== null ? (0, react.createElement)("button", {
+				type: "button",
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet} ${release_draft_module_css_default.actionInline}`,
+				disabled: busy,
+				onClick: () => changePage(page.next)
+			}, "Next paths") : null)) : null) : null);
+		}
+		const kind = "icomposer-release";
+		const id = "@icomposer/workbench/release";
+		const title = () => "Release";
+		/**
+		* The Release scope is the shared current-workspace identity: the right
+		* sidebar's on-screen Session, resolved by the same module the Profile Picker
+		* uses, so a selection made in the Picker addresses the workspace this pane
+		* reads. The pane has no main-view feed of its own, so the seat is the only
+		* source here and no selection means no scope (Release is simply not offered).
+		*/
+		function resolveScope(session, workspaces) {
+			const current = resolveCurrentWorkspace(session, void 0, workspaces);
+			return current.kind === "workspace" ? {
+				workspaceId: current.workspaceId,
+				sessionId: current.sessionId,
+				identity: JSON.stringify([
+					current.sessionId,
+					current.workspaceId,
+					current.canonicalPath
+				])
+			} : null;
+		}
+		function DraftForm({ scope, context, refresh, controller }) {
+			const [draft, setDraft] = (0, react.useState)(context.draft);
+			const [busy, setBusy] = (0, react.useState)(false);
+			const [message, setMessage] = (0, react.useState)("");
+			const [discovery, setDiscovery] = (0, react.useState)();
+			const [discovering, setDiscovering] = (0, react.useState)(true);
+			const [remote, setRemote] = (0, react.useState)("");
+			const [url, setUrl] = (0, react.useState)(context.draft.repository);
+			const [branchLookup, setBranchLookup] = (0, react.useState)();
+			const [connecting, setConnecting] = (0, react.useState)(false);
+			const [advancedOpen, setAdvancedOpen] = (0, react.useState)(false);
+			const [catalog, setCatalog] = (0, react.useState)({
+				state: "idle",
+				identity: ""
+			});
+			const [directories, setDirectories] = (0, react.useState)({
+				state: "idle",
+				identity: ""
+			});
+			const [pickerLevel, setPickerLevel] = (0, react.useState)("Tenant");
+			const [pickerModule, setPickerModule] = (0, react.useState)("");
+			const [pickerSearch, setPickerSearch] = (0, react.useState)("");
+			const pendingLookup = (0, react.useRef)(null);
+			const pendingOptions = (0, react.useRef)(null);
+			const { target } = context;
+			const catalogIdentity = JSON.stringify([
+				scope.workspaceId,
+				target?.profile,
+				target?.revision,
+				target?.environment,
+				target?.tenant
+			]);
+			const directoriesIdentity = JSON.stringify([
+				scope.workspaceId,
+				draft.repository,
+				draft.branch
+			]);
+			const readCatalog = async (identity) => {
+				pendingOptions.current?.abort();
+				const controller = new AbortController();
+				pendingOptions.current = controller;
+				setCatalog((previous) => ({
+					state: "loading",
+					identity,
+					...previous.identity === identity && previous.value ? { value: previous.value } : {}
+				}));
+				const outcome = await postAction("release-draft", {
+					operation: "catalog",
+					workspaceId: scope.workspaceId
+				}, controller.signal);
+				if (controller.signal.aborted) return;
+				setCatalog(outcome.ok ? {
+					state: "ready",
+					identity,
+					value: outcome.result
+				} : {
+					state: "failed",
+					identity,
+					message: outcome.error.message
+				});
+			};
+			const readDirectories = async (identity) => {
+				const controller = new AbortController();
+				pendingOptions.current = controller;
+				setDirectories({
+					state: "loading",
+					identity
+				});
+				const outcome = await postAction("release-draft", {
+					operation: "directories",
+					workspaceId: scope.workspaceId,
+					repository: draft.repository,
+					branch: draft.branch
+				}, controller.signal);
+				if (controller.signal.aborted) return;
+				setDirectories(outcome.ok ? {
+					state: "ready",
+					identity,
+					value: outcome.result
+				} : {
+					state: "failed",
+					identity,
+					message: outcome.error.message
+				});
+			};
+			(0, react.useEffect)(() => () => pendingOptions.current?.abort(), []);
+			(0, react.useEffect)(() => {
+				if (!advancedOpen || target === null) return;
+				if (catalog.state === "ready" && catalog.identity === catalogIdentity) return;
+				if (catalog.state === "loading" && catalog.identity === catalogIdentity) return;
+				readCatalog(catalogIdentity);
+			}, [advancedOpen, catalogIdentity]);
+			(0, react.useEffect)(() => {
+				if (!advancedOpen || !draft.repository || !draft.branch) return;
+				if (directories.state === "ready" && directories.identity === directoriesIdentity) return;
+				if (directories.state === "loading" && directories.identity === directoriesIdentity) return;
+				readDirectories(directoriesIdentity);
+			}, [advancedOpen, directoriesIdentity]);
+			const scopes = draft.scopes ?? [];
+			const toggleScope = (level, module, group) => {
+				const entry = {
+					recordUsage: level,
+					module,
+					group
+				};
+				const key = scopeKeyOf(entry);
+				setDraft((current) => {
+					const list = current.scopes ?? [];
+					return {
+						...current,
+						scopes: list.some((item) => scopeKeyOf(item) === key) ? list.filter((item) => scopeKeyOf(item) !== key) : [...list, entry]
+					};
+				});
+			};
+			const removeScope = (entry) => {
+				const key = scopeKeyOf(entry);
+				setDraft((current) => ({
+					...current,
+					scopes: (current.scopes ?? []).filter((item) => scopeKeyOf(item) !== key)
+				}));
+			};
+			const clearScopes = () => setDraft((current) => ({
+				...current,
+				scopes: [],
+				legacyScope: void 0
+			}));
+			const issueFor = (entry) => {
+				if (catalog.state !== "ready" || catalog.value === void 0) return void 0;
+				const catalogValue = catalog.value;
+				const module = catalogValue.modules.find((candidate) => candidate.code === entry.module);
+				if (module === void 0) return "module not in this environment";
+				if (module.ambiguous === true) return "module identity is ambiguous in this environment";
+				const group = catalogValue.groups.find((candidate) => candidate.module === entry.module && candidate.group === entry.group);
+				if (group === void 0) return "group not in this environment";
+				if (group.ambiguous === true) return "group identity is ambiguous in this environment";
+			};
+			const cancelLookup = () => {
+				pendingLookup.current?.abort();
+				setConnecting(false);
+				setBranchLookup(void 0);
+				setMessage("");
+			};
+			const connect = async (repository) => {
+				cancelLookup();
+				const address = repositoryAddress(repository);
+				if (!address) {
+					setBranchLookup({ state: "unsupported" });
+					return;
+				}
+				const controller = new AbortController();
+				pendingLookup.current = controller;
+				setConnecting(true);
+				const outcome = await postAction("release-draft", {
+					operation: "branches",
+					workspaceId: scope.workspaceId,
+					repository: address
+				}, controller.signal);
+				if (controller.signal.aborted) return;
+				setConnecting(false);
+				if (!outcome.ok) {
+					setBranchLookup({ state: "unavailable" });
+					return;
+				}
+				setBranchLookup(outcome.result);
+				const result = outcome.result;
+				if (result.state === "connected") setDraft((current) => ({
+					...current,
+					repository: address,
+					branch: result.branches.includes(current.branch) ? current.branch : result.defaultBranch ?? ""
+				}));
+			};
+			const selectRemote = (name, info) => {
+				cancelLookup();
+				const address = info.repositories.find((item) => item.name === name)?.address ?? "";
+				setRemote(name);
+				setDraft((current) => ({
+					...current,
+					repository: address
+				}));
+				if (address) connect(address);
+			};
+			const discover = async (saved) => {
+				cancelLookup();
+				setDiscovering(true);
+				const controller = new AbortController();
+				pendingLookup.current = controller;
+				const outcome = await postAction("release-draft", {
+					operation: "repositories",
+					workspaceId: scope.workspaceId
+				}, controller.signal);
+				if (controller.signal.aborted) return;
+				setDiscovering(false);
+				if (!outcome.ok) {
+					setDiscovery(void 0);
+					return;
+				}
+				const info = outcome.result;
+				setDiscovery(info);
+				if (saved.revision === 0) setDraft((current) => ({
+					...current,
+					subdirectory: info.subdirectory
+				}));
+				if (info.state === "configured") {
+					const savedRemote = info.repositories.find((item) => item.address && item.address === saved.repository);
+					selectRemote(savedRemote?.name ?? info.defaultRemote ?? "", info);
+				}
+			};
+			(0, react.useEffect)(() => {
+				discover(context.draft);
+				return () => pendingLookup.current?.abort();
+			}, [scope.workspaceId]);
+			const pendingSave = (0, react.useRef)(null);
+			(0, react.useEffect)(() => () => pendingSave.current?.abort(), []);
+			const branchReady = branchLookup?.state === "connected" && branchLookup.branches.includes(draft.branch);
+			const canSave = !discovering && !connecting && branchReady;
+			const save = async (event) => {
+				event.preventDefault();
+				if (!canSave || pendingSave.current) return;
+				const controller = new AbortController();
+				pendingSave.current = controller;
+				setBusy(true);
+				setMessage("");
+				const { revision, legacyScope, ...fields } = draft;
+				const payload = {
+					...fields,
+					scopes: fields.scopes ?? [],
+					...legacyScope ? { legacyScope } : {}
+				};
+				const outcome = await postAction("release-draft", {
+					operation: "save",
+					workspaceId: scope.workspaceId,
+					revision,
+					fields: payload
+				}, controller.signal);
+				pendingSave.current = null;
+				if (controller.signal.aborted) return;
+				setBusy(false);
+				if (outcome.ok) {
+					setDraft(outcome.result);
+					setMessage("Draft saved");
+					refresh();
+				} else setMessage(outcome.error.message);
+			};
+			const field = (label, value, change, maxLength = 255, key = label) => (0, react.createElement)("label", {
+				className: release_draft_module_css_default.field,
+				key
+			}, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, label), (0, react.createElement)("input", {
+				className: release_draft_module_css_default.control,
+				value,
+				maxLength,
+				onChange: (event) => change(event.currentTarget.value)
+			}));
+			const notFound = discovery?.state === "missing" || discovery?.state === "unavailable";
+			/** Branch selection, kept out of the argument list so its nesting stays readable. */
+			const branchField = branchLookup?.state === "connected" ? branchLookup.branches.length > 0 ? (0, react.createElement)("label", { className: release_draft_module_css_default.field }, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, "Branch"), (0, react.createElement)("select", {
+				className: release_draft_module_css_default.control,
+				value: draft.branch,
+				onChange: (event) => {
+					const branch = event.currentTarget.value;
+					setDraft((current) => ({
+						...current,
+						branch
+					}));
+				}
+			}, (0, react.createElement)("option", {
+				value: "",
+				disabled: true
+			}, "Choose a branch"), ...branchLookup.branches.map((branch) => (0, react.createElement)("option", {
+				key: branch,
+				value: branch
+			}, branch)))) : (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "This repository has no branches.") : null;
+			return (0, react.createElement)("form", {
+				className: release_draft_module_css_default.root,
+				onSubmit: save
+			}, target ? (0, react.createElement)("div", { className: release_draft_module_css_default.target }, (0, react.createElement)("div", { className: release_draft_module_css_default.targetRow }, (0, react.createElement)("span", { className: release_draft_module_css_default.targetLabel }, "Profile"), (0, react.createElement)("span", { className: release_draft_module_css_default.targetValue }, target.profile)), (0, react.createElement)("div", { className: release_draft_module_css_default.targetRow }, (0, react.createElement)("span", { className: release_draft_module_css_default.targetLabel }, "Tenant"), (0, react.createElement)("span", { className: release_draft_module_css_default.targetValue }, target.tenant)), (0, react.createElement)("div", { className: release_draft_module_css_default.targetRow }, (0, react.createElement)("span", { className: release_draft_module_css_default.targetLabel }, "Environment"), (0, react.createElement)("span", { className: release_draft_module_css_default.targetValue }, target.environment))) : (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("p", {
+				className: `${release_draft_module_css_default.notice} ${release_draft_module_css_default.alertNotice}`,
+				role: "alert"
+			}, context.targetIssue?.message ?? "Select a valid target in the Profile Picker."), (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				type: "button",
+				onClick: refresh
+			}, "Refresh target")), (0, react.createElement)("section", {
+				className: release_draft_module_css_default.section,
+				"aria-label": "Source"
+			}, (0, react.createElement)("h3", { className: release_draft_module_css_default.sectionTitle }, "Source"), discovering ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "Checking workspace Git remotes…") : null, !discovering && (!discovery || notFound) ? (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("p", {
+				className: release_draft_module_css_default.notice,
+				role: "status"
+			}, discovery?.state === "missing" ? "Git was not found on the Workbench host. Install Git or add it to the host PATH." : "Git remotes could not be checked. Verify Git and workspace access on the Workbench host."), (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				type: "button",
+				onClick: () => void discover(draft)
+			}, "Retry discovery")) : null, !discovering && discovery?.state === "configured" ? (0, react.createElement)("div", { className: release_draft_module_css_default.section }, discovery.repositories.length === 1 ? (0, react.createElement)("p", { className: release_draft_module_css_default.status }, `Git remote: ${discovery.repositories[0].name}`) : (0, react.createElement)("label", { className: release_draft_module_css_default.field }, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, "Git remote"), (0, react.createElement)("select", {
+				className: release_draft_module_css_default.control,
+				value: remote,
+				onChange: (event) => selectRemote(event.currentTarget.value, discovery)
+			}, (0, react.createElement)("option", {
+				value: "",
+				disabled: true
+			}, "Choose a remote"), ...discovery.repositories.map((item) => (0, react.createElement)("option", {
+				key: item.name,
+				value: item.name
+			}, item.address ? item.name : `${item.name} (unsupported)`)))), (remote ? !discovery.repositories.find((item) => item.name === remote)?.address : !discovery.repositories.some((item) => item.address)) ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.notice,
+				role: "status"
+			}, "Configured Git remote URL is unsupported. Use a credential-free HTTPS or ssh:// URL in your Git configuration.") : null, branchLookup && branchLookup.state !== "connected" && draft.repository ? (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				type: "button",
+				onClick: () => void connect(draft.repository)
+			}, "Retry connection")) : null) : null, !discovering && discovery?.state === "unlinked" ? (0, react.createElement)("div", { className: release_draft_module_css_default.section }, field("Git repository URL", url, (value) => {
+				cancelLookup();
+				setUrl(value);
+			}, 2048), (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				type: "button",
+				disabled: !url || connecting,
+				onClick: () => void connect(url)
+			}, branchLookup?.state === "auth-required" || branchLookup?.state === "failed" ? "Retry connection" : "Connect"))) : null, connecting ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "Checking branches…") : null, branchLookup?.state === "auth-required" ? (0, react.createElement)("div", {
+				className: release_draft_module_css_default.actions,
+				role: "status"
+			}, (0, react.createElement)("p", { className: release_draft_module_css_default.notice }, "Git authentication is required. Run this command in an external terminal on the Workbench host as the same OS user, then retry the connection."), (0, react.createElement)("code", { className: `${release_draft_module_css_default.rowPath} ${release_draft_module_css_default.notice}` }, branchLookup.command), (0, react.createElement)("p", { className: release_draft_module_css_default.status }, branchLookup.transport === "https" ? "Use your configured Git credential manager and its browser sign-in or native credential prompt. Keep credentials out of the repository URL and the Release pane." : "Use your configured SSH key or agent. Enter the key passphrase only at the native SSH prompt.")) : null, branchLookup?.state === "unsupported" ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "Enter a supported HTTPS or ssh:// Git URL without credentials or query parameters.") : null, branchLookup?.state === "missing" ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "Git was not found on the Workbench host. Check the host PATH and retry.") : null, branchLookup?.state === "unavailable" ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "Git could not complete the check. Check host Git settings and retry.") : null, branchLookup?.state === "failed" ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "Git could not read branches. Check repository access, the URL, and the host network.") : null, branchField), (0, react.createElement)("details", {
+				className: release_draft_module_css_default.advanced,
+				onToggle: (event) => setAdvancedOpen(event.currentTarget.open)
+			}, (0, react.createElement)("summary", { className: release_draft_module_css_default.advancedSummary }, (0, react.createElement)("span", null, "Advanced overrides"), (0, react.createElement)("span", { className: release_draft_module_css_default.scopeBadge }, scopes.length === 0 ? "Automatic" : `${scopes.length} selected`)), (0, react.createElement)("div", { className: release_draft_module_css_default.advancedBody }, (0, react.createElement)("label", { className: release_draft_module_css_default.field }, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, "Source subdirectory"), directories.state === "ready" && directories.value !== void 0 ? (0, react.createElement)("select", {
+				className: release_draft_module_css_default.control,
+				value: directories.value.directories.includes(draft.subdirectory) ? draft.subdirectory : "",
+				onChange: (event) => {
+					const subdirectory = event.currentTarget.value;
+					setDraft((current) => ({
+						...current,
+						subdirectory
+					}));
+				}
+			}, ...directories.value.directories.map((directory) => (0, react.createElement)("option", {
+				key: directory || "root",
+				value: directory
+			}, directory === "" ? "Repository root" : directory))) : (0, react.createElement)("input", {
+				className: release_draft_module_css_default.control,
+				value: draft.subdirectory,
+				maxLength: 255,
+				onChange: (event) => setDraft((current) => ({
+					...current,
+					subdirectory: event.currentTarget.value
+				}))
+			})), directories.state === "loading" ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "Reading branch directories…") : null, directories.state === "failed" ? (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("p", {
+				className: release_draft_module_css_default.notice,
+				role: "alert"
+			}, directories.message ?? "Branch directories could not be read."), (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				type: "button",
+				onClick: () => void readDirectories(directoriesIdentity)
+			}, "Retry directories")) : null, directories.state === "ready" && directories.value !== void 0 && !directories.value.directories.includes(draft.subdirectory) ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.notice,
+				role: "status"
+			}, "The saved subdirectory is not in this branch. Choose one above or keep it to see the mismatch when you generate the diff.") : null, (0, react.createElement)("div", { className: release_draft_module_css_default.pickerGrid }, (0, react.createElement)("label", { className: release_draft_module_css_default.field }, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, "Record usage"), (0, react.createElement)("select", {
+				className: release_draft_module_css_default.control,
+				value: pickerLevel,
+				onChange: (event) => setPickerLevel(event.currentTarget.value)
+			}, ...SOURCE_LEVELS.map((level) => (0, react.createElement)("option", {
+				key: level,
+				value: level
+			}, level)))), (0, react.createElement)("label", { className: release_draft_module_css_default.field }, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, "Module"), (0, react.createElement)("select", {
+				className: release_draft_module_css_default.control,
+				value: pickerModule,
+				disabled: catalog.state !== "ready",
+				onChange: (event) => setPickerModule(event.currentTarget.value)
+			}, (0, react.createElement)("option", { value: "" }, catalog.state === "ready" ? "All modules" : "Modules unavailable"), ...(catalog.value?.modules ?? []).map((module) => (0, react.createElement)("option", {
+				key: module.code,
+				value: module.code
+			}, module.code))))), (0, react.createElement)("label", { className: release_draft_module_css_default.field }, (0, react.createElement)("span", { className: release_draft_module_css_default.fieldLabel }, "Find a group"), (0, react.createElement)("input", {
+				className: release_draft_module_css_default.control,
+				type: "search",
+				value: pickerSearch,
+				maxLength: 128,
+				placeholder: "Filter by group or module code",
+				onChange: (event) => setPickerSearch(event.currentTarget.value)
+			})), catalog.state === "loading" ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, "Reading environment modules and groups…") : null, catalog.state === "failed" ? (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("p", {
+				className: release_draft_module_css_default.notice,
+				role: "alert"
+			}, catalog.message ?? "The environment catalog could not be read."), (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				type: "button",
+				onClick: () => void readCatalog(catalogIdentity)
+			}, "Retry options")) : null, catalog.state === "ready" && catalog.value !== void 0 ? (() => {
+				const value = catalog.value;
+				const needle = pickerSearch.trim().toLowerCase();
+				const ambiguousModules = new Set(value.modules.filter((module) => module.ambiguous === true).map((module) => module.code));
+				const groups = value.groups.filter((group) => (pickerModule === "" || group.module === pickerModule) && (needle === "" || group.group.toLowerCase().includes(needle) || group.name.toLowerCase().includes(needle) || group.module.toLowerCase().includes(needle)));
+				return groups.length === 0 ? (0, react.createElement)("p", { className: release_draft_module_css_default.empty }, "No group matches this filter.") : (0, react.createElement)("ul", {
+					className: release_draft_module_css_default.groupList,
+					"aria-label": "Available groups"
+				}, ...groups.slice(0, 200).map((group) => {
+					const key = scopeKeyOf({
+						recordUsage: pickerLevel,
+						module: group.module,
+						group: group.group
+					});
+					const checked = scopes.some((item) => scopeKeyOf(item) === key);
+					const ambiguous = group.ambiguous === true || ambiguousModules.has(group.module);
+					return (0, react.createElement)("li", {
+						key,
+						className: release_draft_module_css_default.groupRow
+					}, (0, react.createElement)("label", {
+						className: release_draft_module_css_default.groupLabel,
+						"data-ambiguous": ambiguous ? "true" : void 0
+					}, (0, react.createElement)("input", {
+						type: "checkbox",
+						checked,
+						disabled: ambiguous,
+						onChange: () => {
+							if (!ambiguous) toggleScope(pickerLevel, group.module, group.group);
+						}
+					}), (0, react.createElement)("span", { className: release_draft_module_css_default.groupName }, group.group), (0, react.createElement)("span", {
+						className: release_draft_module_css_default.groupModule,
+						title: group.module
+					}, ambiguous ? `${group.module} · ambiguous` : group.module)));
+				}));
+			})() : null, scopes.length > 0 ? (0, react.createElement)("div", { className: release_draft_module_css_default.section }, (0, react.createElement)("h4", { className: release_draft_module_css_default.sectionTitle }, `${scopes.length} selected`), (0, react.createElement)("ul", {
+				className: release_draft_module_css_default.selectedList,
+				"aria-label": "Selected scopes"
+			}, ...scopes.map((entry) => (0, react.createElement)("li", {
+				key: scopeKeyOf(entry),
+				className: release_draft_module_css_default.selectedRow
+			}, (0, react.createElement)("span", { className: release_draft_module_css_default.selectedLabel }, optionLabel(entry)), issueFor(entry) ? (0, react.createElement)("span", { className: release_draft_module_css_default.selectedIssue }, issueFor(entry)) : null, (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet} ${release_draft_module_css_default.actionInline}`,
+				type: "button",
+				"aria-label": `Remove ${optionLabel(entry)}`,
+				onClick: () => removeScope(entry)
+			}, "Remove")))), (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				type: "button",
+				onClick: clearScopes
+			}, "Clear all (automatic)"))) : (0, react.createElement)("p", { className: release_draft_module_css_default.empty }, catalog.state === "ready" ? "Nothing selected: Generate diff compares every scope the branch holds." : "Nothing selected yet."), draft.legacyScope ? (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("p", {
+				className: release_draft_module_css_default.notice,
+				role: "alert"
+			}, `A saved scope is incomplete: ${optionLabel(draft.legacyScope)}. Select complete scopes above, or clear it to compare automatically.`), (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				type: "button",
+				onClick: clearScopes
+			}, "Clear the saved scope")) : null)), (0, react.createElement)("div", { className: release_draft_module_css_default.actions }, (0, react.createElement)("button", {
+				className: `${release_draft_module_css_default.action} ${release_draft_module_css_default.actionQuiet}`,
+				type: "submit",
+				disabled: busy || !canSave
+			}, "Save draft")), (0, react.createElement)(DiffPreview, {
+				key: JSON.stringify([
+					context.target,
+					context.draft.revision,
+					draft,
+					url,
+					remote
+				]),
+				context,
+				draft,
+				workspaceId: scope.workspaceId,
+				originSessionId: scope.sessionId,
+				controller,
+				branchReady,
+				connecting
+			}), message ? (0, react.createElement)("p", {
+				className: release_draft_module_css_default.status,
+				role: "status"
+			}, message) : null);
+		}
+		/** Keep the aggregate usable on hosts without the right sidebar extension seats. */
+		function mountReleaseDraftClient(ctx, controller) {
+			ctx.inject([
+				"sidebarRightTabs",
+				"sidebarRight",
+				"workspaces",
+				"slots"
+			], (child) => {
+				const tabs = child.get("sidebarRightTabs");
+				const sidebar = child.get("sidebarRight");
+				const workspaces = child.get("workspaces");
+				const slots = child.get("slots");
+				if (!sidebar.mounted?.getSnapshot || !workspaces.list?.getSnapshot) return;
+				child.effect(() => {
+					let view = null;
+					let request;
+					let activeScope = null;
+					let releaseType;
+					let guideVisible;
+					let throttle;
+					let poll;
+					let panes = 0;
+					const listeners = /* @__PURE__ */ new Set();
+					const eligible = () => view?.context.eligible === true && activeScope?.identity === view.scope.identity;
+					const setView = (next) => {
+						view = next;
+						const guide = eligible();
+						if (guide !== guideVisible) {
+							releaseType?.();
+							guideVisible = guide;
+							releaseType = tabs.register({
+								id,
+								kind,
+								title,
+								canOpen: eligible,
+								...guide ? { guide: [{
+									id: "release",
+									order: 60,
+									title
+								}] } : {}
+							});
+						}
+						for (const listener of listeners) listener();
+					};
+					const refresh = () => {
+						const nextScope = resolveScope(sidebar.mounted.getSnapshot(), workspaces.list.getSnapshot());
+						if (activeScope?.identity !== nextScope?.identity) {
+							request?.abort();
+							request = void 0;
+							activeScope = nextScope;
+							setView(null);
+						}
+						if (!nextScope || request) return;
+						const controller = new AbortController();
+						request = controller;
+						postAction("release-draft", {
+							operation: "context",
+							workspaceId: nextScope.workspaceId
+						}, controller.signal).then((result) => {
+							if (request !== controller || controller.signal.aborted) return;
+							setView(result.ok ? {
+								scope: nextScope,
+								context: result.result
+							} : null);
+						}).finally(() => {
+							if (request === controller) request = void 0;
+						});
+					};
+					const identityNow = () => resolveScope(sidebar.mounted.getSnapshot(), workspaces.list.getSnapshot())?.identity ?? null;
+					/**
+					* One context request per burst: a scope identity change refreshes at once,
+					* any other store emission coalesces into a single trailing refresh.
+					*/
+					const onStoreChange = () => {
+						if (identityNow() !== (activeScope?.identity ?? null)) {
+							if (throttle !== void 0) {
+								window.clearTimeout(throttle);
+								throttle = void 0;
+							}
+							refresh();
+							return;
+						}
+						if (throttle !== void 0) return;
+						throttle = window.setTimeout(() => {
+							throttle = void 0;
+							if (panes === 0 && view !== null) return;
+							refresh();
+						}, 250);
+					};
+					const startPolling = () => {
+						if (poll === void 0) poll = window.setInterval(refresh, 15e3);
+					};
+					const stopPolling = () => {
+						if (poll !== void 0) {
+							window.clearInterval(poll);
+							poll = void 0;
+						}
+					};
+					function ReleasePane() {
+						const current = (0, react.useSyncExternalStore)((listener) => {
+							listeners.add(listener);
+							return () => listeners.delete(listener);
+						}, () => view);
+						(0, react.useEffect)(() => {
+							panes += 1;
+							if (panes === 1) {
+								refresh();
+								startPolling();
+							}
+							return () => {
+								panes -= 1;
+								if (panes === 0) stopPolling();
+							};
+						}, []);
+						if (!current?.context.eligible) return (0, react.createElement)("p", { role: "status" }, "Release is unavailable for this workspace.");
+						return (0, react.createElement)(DraftForm, {
+							key: current.scope.identity,
+							scope: current.scope,
+							context: current.context,
+							refresh,
+							controller
+						});
+					}
+					setView(null);
+					const releasePane = slots.inject("sidebar.right.pane.tab", () => slots.register({
+						name: "sidebar.right.pane.tab",
+						key: id
+					}, ReleasePane));
+					const releaseSession = sidebar.mounted.subscribe(onStoreChange);
+					const releaseWorkspace = workspaces.list.subscribe(onStoreChange);
+					const onVisible = () => {
+						if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+						refresh();
+					};
+					const canListen = typeof window !== "undefined" && typeof window.addEventListener === "function";
+					if (canListen) window.addEventListener("focus", onVisible);
+					if (typeof document !== "undefined" && typeof document.addEventListener === "function") document.addEventListener("visibilitychange", onVisible);
+					refresh();
+					return () => {
+						stopPolling();
+						if (throttle !== void 0) {
+							window.clearTimeout(throttle);
+							throttle = void 0;
+						}
+						request?.abort();
+						if (canListen) window.removeEventListener("focus", onVisible);
+						if (typeof document !== "undefined" && typeof document.removeEventListener === "function") document.removeEventListener("visibilitychange", onVisible);
+						releaseWorkspace();
+						releaseSession();
+						releasePane();
+						releaseType?.();
+					};
+				}, "Workbench release draft sidebar");
+			});
+		}
+		//#endregion
 		//#region src/client/index.ts
 		/**
 		* Union of the three sub-plugins' client injects, derived from each
@@ -6288,6 +8264,14 @@ window.__ModuleLoader__.load({
 			apply$3(ctx);
 			apply$2(ctx);
 			apply$1(ctx);
+			mountReleaseDraftClient(ctx, mountSyncStatusClient(ctx, async (workspaceId, planId) => {
+				const read = await postAction("release-draft", {
+					operation: "sync-status",
+					workspaceId,
+					planId
+				});
+				return read.ok ? { status: read.result.status } : void 0;
+			}));
 		}
 		//#endregion
 		exports.apply = apply;

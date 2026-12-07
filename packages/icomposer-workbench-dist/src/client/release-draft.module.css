@@ -1,0 +1,657 @@
+/*
+ * Release pane (release-ui-20261126): a compact right-sidebar workflow in the
+ * DSH visual language. Tokens only — no literal palette, no global selectors,
+ * no theme branches: light/dark come from `--dsw-alias-*` and the theme's
+ * typography, radius and focus rules. Control metrics mirror the official
+ * compact Button (28px box, 12/18 type, --dsw-radius-sm) so the pane reads as
+ * part of the sidebar rather than as a widget.
+ */
+
+/*
+ * The tab body is a flex column with `overflow: hidden` (ui-dockkit /
+ * ui-sidebar-right), so a tab's own content is the one scroll owner — the same
+ * contract ui-sidebar-files FilesBody follows. The pane is therefore a flex
+ * child with a definite height and native auto overflow: wheel, trackpad,
+ * keyboard and scrollbar dragging reach every record and the pager, the DSH
+ * scrollbar skin (ui-theme scrollbar.css) colors the thumb the runtime paints
+ * at its 5px width, the stable gutter keeps the rows from shifting when that
+ * bar appears, and a pane that fits renders no thumb at all. No second
+ * scroller is introduced: the tab body and the pane around it keep their own
+ * height.
+ */
+.root {
+  display: grid;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  /* The workspace and file lists keep the bar 2px clear of the pane edge. */
+  margin-right: 2px;
+  padding: 12px 12px 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Match FilesBody: the themed thumb stops 2px short of the scroller's ends. */
+.root::-webkit-scrollbar-track {
+  margin: 2px;
+}
+
+/* ---- target: profile, tenant, environment as labelled rows ---- */
+
+.target {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.targetRow {
+  display: grid;
+  grid-template-columns: minmax(64px, max-content) minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.targetLabel {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.targetValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- sections and fields ---- */
+
+.section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.control {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+select.control {
+  padding-right: 4px;
+}
+
+.control:focus-visible {
+  outline-offset: 1px;
+}
+
+.control:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* Advanced overrides stay a quiet disclosure: the normal path is repository,
+ * branch, then the two actions. */
+.advanced {
+  min-width: 0;
+}
+
+.advancedSummary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.advancedSummary::-webkit-details-marker {
+  display: none;
+}
+
+.advancedSummary::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--ds-transition-duration-fast) var(--ds-ease-in-out, ease);
+}
+
+.advanced[open] > .advancedSummary::before {
+  transform: rotate(45deg);
+}
+
+.advancedSummary:focus-visible {
+  outline-offset: 2px;
+  border-radius: var(--dsw-radius-sm);
+}
+
+.advancedBody {
+  display: grid;
+  gap: 8px;
+  padding: 8px 0 0 11px;
+}
+
+/* ---- scope picker: badge, filters, checklist, selected tuples ---- */
+
+.scopeBadge {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.pickerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The checklist is a bounded list inside the pane's one scroll area; it never
+   becomes a second scroller and never widens the pane. */
+.groupList,
+.selectedList {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.groupRow {
+  min-width: 0;
+}
+
+/*
+ * Two columns: the checkbox, then one text column that stacks the group label
+ * over its owning module. A separate module column (auto, max-content) let a
+ * 35–40 character module code take the row's width: the group label collapsed to
+ * zero width and the row pushed past the pane edge. Stacking keeps the label on
+ * a full-width line and lets the module wrap beneath it, so neither can squash
+ * the other and the pane never scrolls sideways.
+ */
+.groupLabel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 8px;
+  align-items: start;
+  min-height: 24px;
+  padding: 2px 4px;
+  border-radius: var(--dsw-radius-sm);
+  cursor: pointer;
+}
+
+.groupLabel:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.groupLabel input {
+  margin: 0;
+  margin-top: 3px;
+  grid-row: 1 / span 2;
+}
+
+.groupLabel[data-ambiguous="true"] {
+  cursor: not-allowed;
+}
+
+.groupName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.groupModule {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Same stacking rule as the checklist: the tuple keeps a full-width line, its
+ * status sits beneath it, and only the Remove control keeps a right-hand column.
+ * A long tuple plus a status message therefore never pinch the label to a few
+ * characters per line or push the Remove button out of the pane.
+ */
+.selectedRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: start;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.selectedLabel {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.selectedIssue {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  color: var(--dsw-alias-state-warn-label, var(--dsw-alias-state-warn-primary));
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.selectedRow > button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+/* ---- actions: primary Generate diff, quiet Save draft ---- */
+
+.actions {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.action {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.action:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.actionPrimary {
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.actionPrimary:hover:not(:disabled) {
+  background: var(--dsw-alias-button-primary-hover);
+}
+
+.actionQuiet {
+  border: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+/* Inline variant for pager controls: they sit in a row, not full width. */
+.actionInline {
+  width: auto;
+  flex: none;
+}
+
+.actionQuiet:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+/* ---- in-place feedback ---- */
+
+.status {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.notice {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+  box-shadow: inset 1px 0 0 var(--dsw-alias-state-warn-primary);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.alertNotice {
+  box-shadow: inset 1px 0 0 var(--dsw-alias-state-error-primary);
+}
+
+/* ---- result: provenance, counts, path rows ---- */
+
+.result {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.provenance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.branchChip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 6px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sha {
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+}
+
+.fetched {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 1px 8px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.countValue {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.dot[data-tone="added"] {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.dot[data-tone="deleted"] {
+  background: var(--dsw-alias-state-error-primary);
+}
+
+.dot[data-tone="unconfirmed"] {
+  background: var(--dsw-alias-state-warn-primary);
+}
+
+.dot[data-tone="neutral"] {
+  background: var(--dsw-alias-state-idle-primary);
+}
+
+.meta {
+  min-width: 0;
+}
+
+.metaSummary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.metaSummary::-webkit-details-marker {
+  display: none;
+}
+
+.metaSummary:focus-visible {
+  outline-offset: 2px;
+  border-radius: var(--dsw-radius-sm);
+}
+
+.metaList {
+  display: grid;
+  grid-template-columns: minmax(64px, max-content) minmax(0, 1fr);
+  gap: 3px 10px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.metaTerm {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.metaValue {
+  margin: 0;
+  min-width: 0;
+  color: var(--dsw-alias-label-secondary);
+  overflow-wrap: anywhere;
+}
+
+.metaValue code {
+  font-family: var(--ds-font-family-code);
+}
+
+/* Confirm-time deletion: one stacked panel inside the pane's single scroller. */
+.confirm {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.deletionControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.selectionCount {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  margin-right: auto;
+}
+
+.deletionCheckbox {
+  margin: 3px 0 0;
+  accent-color: var(--dsw-alias-brand-primary);
+}
+
+.deletionCheckbox:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: 2px;
+}
+
+/* Path rows scan like native file rows: the filename leads, the whole relative
+ * path stays visible by wrapping, so a long path never widens the pane. */
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: var(--dsw-radius-sm);
+}
+
+.row + .row {
+  box-shadow: inset 0 0.5px 0 var(--dsw-alias-border-l1);
+}
+
+.row:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.row .dot {
+  margin-top: 5px;
+}
+
+.rowBody {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+/* The filename leads on one line; the full path below is the reveal, so a long
+ * CamelCase name never breaks mid-word or widens the pane. */
+.rowName {
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowPath {
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.rowTag {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.empty {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pagerInfo {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagerActions {
+  display: flex;
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advancedSummary::before {
+    transition: none;
+  }
+}

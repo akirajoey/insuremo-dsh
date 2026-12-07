@@ -16,6 +16,7 @@ export const activeProfileRecordSchema = z.object({
   updatedAt: z.string().datetime({ offset: true }),
   /** Hash only: a workspace path change must invalidate old selection state. */
   workspaceCwdDigest: z.string().regex(/^sha256:[a-f0-9]{64}$/u).optional(),
+  credentialScope: z.enum(["workspace", "global"]).optional(),
 }).strict();
 export type ActiveProfileRecord = z.infer<typeof activeProfileRecordSchema>;
 export const activeProfileDomain = defineDomain({
@@ -28,6 +29,7 @@ export type ActiveProfileStatus = "active" | "none" | "missing" | "unavailable";
 export interface ActiveProfileView {
   readonly activeProfileName: string | null;
   readonly storedProfileName?: string;
+  readonly storedCredentialScope?: "workspace" | "global";
   readonly profile?: ImoAuthProfileView;
   readonly revision: number;
   readonly status: ActiveProfileStatus;
@@ -147,6 +149,7 @@ export class ImoActiveProfileService extends Service implements ImoActiveProfile
       }
       const record: ActiveProfileRecord = {
         profileName,
+        ...(profile.scope === "workspace" || profile.scope === "global" ? { credentialScope: profile.scope } : {}),
         revision: previous === undefined ? 1 : previous.revision + 1,
         updatedAt: new Date().toISOString(),
         ...(workspaceId === undefined || workspaceId === null ? {} : { workspaceCwdDigest: digest(currentScope.value.cwd!) }),
@@ -180,7 +183,7 @@ export class ImoActiveProfileService extends Service implements ImoActiveProfile
     const selected = fast.value.defaultProfile;
     const profile = selected === null ? undefined : fast.value.profiles.find(item => item.profileName === selected);
     const key = selectionKey(workspaceId);
-    const record: ActiveProfileRecord = { profileName: profile?.profileName ?? null, revision: 1, updatedAt: new Date().toISOString() };
+    const record: ActiveProfileRecord = { profileName: profile?.profileName ?? null, revision: 1, updatedAt: new Date().toISOString(), ...(profile?.scope === "workspace" || profile?.scope === "global" ? { credentialScope: profile.scope } : {}) };
     try { await this.#table!.put(key, record); } catch { return error("storage-error"); }
     this.ctx.emit(ACTIVE_PROFILE_CHANGED_EVENT, {
       profileName: record.profileName,
@@ -204,6 +207,7 @@ export class ImoActiveProfileService extends Service implements ImoActiveProfile
     const profile = selected === null ? undefined : fast.value.profiles.find(item => item.profileName === selected);
     const record: ActiveProfileRecord = {
       profileName: profile?.profileName ?? null,
+      ...(profile?.scope === "workspace" || profile?.scope === "global" ? { credentialScope: profile.scope } : {}),
       revision: 1,
       updatedAt: new Date().toISOString(),
       workspaceCwdDigest: digest(cwd),
@@ -227,10 +231,10 @@ export class ImoActiveProfileService extends Service implements ImoActiveProfile
       if (listed.error.code === "cancelled") return cancelled();
       if (listed.error.code === "workspace-not-found") return error("workspace-not-found", "workspace does not exist");
       if (listed.error.code === "workspace-unavailable" || listed.error.code === "invalid-workspace-id") return error("workspace-unavailable", "workspace is unavailable");
-      return { ok: true, value: { ...this.view(record), activeProfileName: null, storedProfileName: record.profileName, status: "unavailable", code: "unavailable" } };
+      return { ok: true, value: { ...this.view(record), activeProfileName: null, storedProfileName: record.profileName, storedCredentialScope: record.credentialScope, status: "unavailable", code: "unavailable" } };
     }
-    const profile = listed.value.profiles.find(item => item.profileName === record.profileName);
-    if (profile === undefined) return { ok: true, value: { ...this.view(record), activeProfileName: null, storedProfileName: record.profileName, status: "missing", code: "missing" } };
+    const profile = listed.value.profiles.find(item => item.profileName === record.profileName && (record.credentialScope === undefined || item.scope === record.credentialScope));
+    if (profile === undefined) return { ok: true, value: { ...this.view(record), activeProfileName: null, storedProfileName: record.profileName, storedCredentialScope: record.credentialScope, status: "missing", code: "missing" } };
     return { ok: true, value: this.view(record, profile) };
   }
 

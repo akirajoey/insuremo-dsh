@@ -11,6 +11,8 @@ import { apply as settingsApply, inject as settingsInject } from "../../../ui-in
 import { apply as statusApply, inject as statusInject } from "../../../ui-insuremo-status/src/client/index.ts";
 import { apply as jobsApply, inject as jobsInject } from "../../../ui-workbench-jobs/src/client/index.ts";
 import { mountReleaseDraftClient } from "./release-draft.ts";
+import { mountSyncStatusClient } from "./sync-status.ts";
+import { postAction } from "../../../ui-insuremo-status/src/client/actions.ts";
 
 /**
  * Union of the three sub-plugins' client injects, derived from each
@@ -25,5 +27,13 @@ export function apply(ctx: Context): void {
   settingsApply(ctx);
   statusApply(ctx);
   jobsApply(ctx);
-  mountReleaseDraftClient(ctx);
+  const controller = mountSyncStatusClient(ctx, async (workspaceId, planId) => {
+    const read = await postAction<{ status: import("./release-draft.ts").SyncStatus | null }>(
+      "release-draft", { operation: "sync-status", workspaceId, planId });
+    return read.ok ? { status: read.result.status as never } : undefined;
+  });
+  // Exactly one tracker per client: the same instance is consumed by the Release
+  // pane and by the conversation surfaces. Mounting twice would register the slot
+  // entries twice and abort the rest of this apply.
+  mountReleaseDraftClient(ctx, controller);
 }

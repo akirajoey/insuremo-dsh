@@ -1,6 +1,5 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { isAbsolute, join, relative, sep } from "node:path";
-import { fingerprint } from "./plan.ts";
 
 import { repositoryAddress } from "./repository-address.ts";
 export { repositoryAddress } from "./repository-address.ts";
@@ -100,8 +99,15 @@ function safePath(path: string): boolean {
     && !/[\\:\x00-\x1f]/.test(part));
 }
 
-/** Pin FETCH_HEAD and read regular blobs by immutable object ID without checking out files. */
-export async function prepareGitTree(git: Git, root: string, input: { repository: string; branch: string; subdirectory: string }, include?: (path: string) => boolean) {
+/**
+ * Fetch the selected remote branch and enumerate its project-relative iComposer
+ * code paths. Every call performs its own fetch into a throwaway bare
+ * repository, so the reported commit is the one this fetch resolved — never a
+ * cached remote ref, a previous result, or the local worktree HEAD. Only tree
+ * paths are read: no blob is opened and no file body enters the preview.
+ */
+export async function fetchGitTree(git: Git, root: string, input: { repository: string; branch: string; subdirectory: string },
+  include?: (path: string) => boolean) {
   const address = repositoryAddress(input.repository);
   if (!address) throw new Error("Unsupported Git repository address");
   if (!input.branch || input.branch.startsWith("-") || input.branch.length > 255 || /[\x00-\x20]/.test(input.branch)) throw new Error("Invalid Git branch");
@@ -114,24 +120,27 @@ export async function prepareGitTree(git: Git, root: string, input: { repository
     await call(git, cwd, ["fetch", "--no-tags", "--no-recurse-submodules", "--depth=1", "--", address, ref], "Cannot fetch Git branch");
     const commit = (await call(git, cwd, ["rev-parse", "--verify", "FETCH_HEAD^{commit}"], "Cannot pin Git commit")).trim();
     if (!sha.test(commit)) throw new Error("Invalid Git commit");
-    const tree = input.subdirectory ? `${commit}:${input.subdirectory}` : commit;
-    const listing = await call(git, cwd, ["ls-tree", "-rz", "--full-tree", tree], "Git source subdirectory is missing or invalid");
-    const files: [string, string][] = [];
-    let bytes = 0;
-    for (const entry of listing.split("\0").filter(Boolean)) {
-      const separator = entry.indexOf("\t");
-      if (separator < 0) throw new Error("Invalid Git tree response");
-      if (include && !include(entry.slice(separator + 1))) continue;
-      const match = /^(100644|100755) blob ([a-f0-9]+)\t(.+)$/s.exec(entry);
-      if (!match || !sha.test(match[2]!) || !safePath(match[3]!)) throw new Error("Git source contains an unsupported path or entry");
-      if (files.length >= 10000) throw new Error("Git source file limit exceeded");
-      const text = await call(git, cwd, ["cat-file", "blob", match[2]!], "Cannot read source blob");
-      bytes += Buffer.byteLength(text);
-      if (bytes > 32 * 1024 * 1024 || text.includes("\ufffd") || text.includes("\0")) throw new Error("Git source contains unsupported content");
-      files.push([match[3]!, text]);
+    const listing = await git(cwd, ["ls-tree", "-r", "-z", "--name-only", "--full-tree", commit]);
+    if (listing.code !== 0 || listing.diagnostic !== undefined) throw new Error("Cannot list Git tree paths");
+    // `-z` terminates every path with NUL; a listing without the final NUL is a truncated read, not a short tree.
+    if (listing.stdout.length > 0 && !listing.stdout.endsWith("\0")) throw new Error("Git tree path listing was truncated");
+    const prefix = input.subdirectory ? `${input.subdirectory}/` : "";
+    const paths: string[] = [];
+    for (const entry of listing.stdout.split("\0")) {
+      if (!entry) continue;
+      const path = prefix && entry.startsWith(prefix) ? entry.slice(prefix.length) : prefix ? undefined : entry;
+      if (path === undefined) continue;
+      if (!path || path.startsWith("/") || path.includes("\\") || /[\x00-\x1f]/.test(path)) throw new Error("Git tree contains an unsupported path");
+      if (include && !include(path)) continue;
+      paths.push(path);
     }
-    const content = Object.fromEntries(files);
-    return { repository: address, branch: input.branch, commit, content, digest: fingerprint(content) };
+    // A named subdirectory that contributes nothing is a wrong subdirectory, not
+    // an empty project: an empty Git side would otherwise read as mass deletion.
+    if (input.subdirectory && paths.length === 0) throw new Error("Git source subdirectory is missing or invalid");
+    return {
+      repository: address, branch: input.branch, commit, subdirectory: input.subdirectory,
+      fetchedAt: new Date().toISOString(), paths,
+    };
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

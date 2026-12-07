@@ -30,6 +30,8 @@ const HOST_FACES: Record<string, unknown> = {
     }),
   },
   workspaceRegistry: { list: () => [], get: () => undefined },
+  // Origin verification reads the session store; the aggregate provides an empty one.
+  sessions: { get: () => undefined },
   skills: { registerProvider: () => () => {}, snapshot: async () => ({ skills: [] }), on: () => () => {} },
   tools: { register: () => () => {}, restrict: () => {}, get: () => undefined, schemas: () => [] },
   systemPrompt: { section: () => () => {}, context: () => () => {} },

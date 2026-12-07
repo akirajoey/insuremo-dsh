@@ -14,17 +14,41 @@ iComposer Workbench —— 以标准 dsh 插件形态分发的 InsureMO 开发�
 （该分支将快进到 0.1.3），或候选 tgz。该根目录就是本包（`lib/`、`cordis.patch.yml`、
 `package.json`）；`main` 保留源码，`git-dist/` 是其中的预构建副本，不作为安装 spec。
 
+### Path membership
+
+**Generate diff** compares *which files exist*, never what they contain. Both
+sides contribute a set of project-relative iComposer code paths
+(`src/dev/<RecordUsage>/<Group>/<Kind>/<Asset>/<file>`):
+
+| Git branch (fresh fetch) | Scoped environment download | Result |
+| --- | --- | --- |
+| present | absent | `added` |
+| absent | present | `deleted` |
+| present | present | omitted, whatever the contents are |
+
+Only `api`, `function` and `model` paths of the types a scoped download writes
+(`.groovy`, `.json`) are compared, so a rename shows as one deletion plus one
+addition. Each Generate diff fetches the selected remote branch again and
+reports that fetch's commit; no cached remote ref, previous result or local
+worktree HEAD is used, and no Git blob is ever opened. An environment download
+that could not be read completely can only prove additions: deletions stay
+unproven and the pane shows the reason next to the counts.
+
 ### Automatic scope
 
 With every Advanced override empty, **Generate diff** covers each
-`src/dev/<Level>/<Group>/` pair in the pinned branch that holds api, function or
-model files. Each group's module is resolved from the target environment's group
+`src/dev/<Level>/<Group>/` pair in the fetched branch that holds api, function or
+model paths. Each group's module is resolved from the target environment's group
 list, and every resolved scope is loaded in its own scratch project. A group the
-environment does not know, or one that maps to more than one module, becomes a
-single blocked row and never stops the other groups. Filling all three override
-fields narrows the comparison to that one scope.
+environment does not know, one that maps to more than one module, or one whose
+download is incomplete, produces only its additions plus one diagnostic and
+never stops the other groups. Filling all three override fields narrows the
+comparison to that one scope.
 
-### Compare observed assets from a scoped download
+### Compare observed assets from a scoped download (manual, content-level)
+
+The Release pane is path-only. This section is an optional, manual fallback for
+inspecting *contents* outside the pane; it is not part of Generate diff.
 
 If Release cannot load a complete environment inventory, compare a pinned local Git ref with a disposable scoped IMO download. The comparison does not require a release inventory manifest. The scope must be the same on both sides. Confirm the module and group codes and their IDs against the selected profile. Stop on an authorization or scope error.
 

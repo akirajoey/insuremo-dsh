@@ -1,22 +1,27 @@
+/**
+ * MBR-20261125 dev-2: the Release preview service compares path membership of a
+ * fresh fetch against a scoped environment download. These tests keep the
+ * established workspace isolation, staleness, target and Git behaviours, on the
+ * path-only ports.
+ */
 import assert from "node:assert/strict";
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { classifyGitFailure, discoverRepositories, listBranches, prepareGitTree, repositoryAddress } from "../src/release/git.ts";
-import { loadFixtureBaseline, loadLiveBaseline } from "../src/release/baseline.ts";
-import { assetDetail, decidePlan, fingerprint, makePlan, pagePlan } from "../src/release/plan.ts";
+import { classifyGitFailure, discoverRepositories, fetchGitTree, listBranches, repositoryAddress } from "../src/release/git.ts";
+import { decidePathPlan, fingerprint, makePathPlan, pagePathPlan } from "../src/release/plan.ts";
 import { ReleasePreviewService } from "../src/release/service.ts";
 
-const scope = { recordUsage: "Business", module: "Core", group: "Eligible" };
-const targetA = { profile: "fixture:a", revision: 1, environment: "test-a", gateway: "gateway-a", tenant: "tenant-a" };
+const scope = { recordUsage: "Tenant", module: "GBS_BASELINE", group: "STD_BASE_BUSINESS" };
+const targetA = { profile: "ptdev:gbsbaselineptdev", revision: 1, environment: "imo_kic_insuremo_ptdev", gateway: "https://ptdev-gw.insuremo.com", tenant: "gbsbaselineptdev" };
 const targetB = { profile: "fixture:b", revision: 2, environment: "test-b", gateway: "gateway-b", tenant: "tenant-b" };
 const pin = "a".repeat(40);
-const repository = "https://source.example/workbench.git";
-const asset = (name, contents = "source\n", fields = {}) => ({ ...scope, kind: "function", name, files: { "main.groovy": contents }, ...fields });
-const backed = (item, version = "v3") => ({ ...item, id: `remote-${item.name}`, version });
-const snapshot = assets => ({ scope, commit: pin, digest: fingerprint(assets), assets });
-const envelope = assets => ({ contract: "workbench-release-fixture/v1", scope, target: targetA, complete: true, nextCursor: null, failed: 0, skipped: 0, total: assets.length, assets });
+const repository = "https://github.com/akirajoey/icomposer-source.git";
+const pathOf = name => `src/dev/Tenant/STD_BASE_BUSINESS/function/${name}/${name}.groovy`;
+const provenance = (commit = pin) => ({ repository, branch: "main", subdirectory: "", commit, fetchedAt: "2026-11-26T00:00:00.000Z" });
+const source = paths => ({ provenance: provenance(), paths });
+const baseline = (paths, complete = true, issue) => ({ scope, paths, complete, ...(issue ? { issue } : {}), observed: true });
 
 async function scratch(t) {
   const path = await mkdtemp(join(tmpdir(), "workbench-release-tests-"));
@@ -34,16 +39,31 @@ function serviceFixture() {
   const drafts = new Map();
   const selections = new Map();
   let loads = 0;
-  let load = () => ({ scope, assets: [backed(asset("fixture"))] });
+  let fetches = 0;
+  let load = () => baseline([]);
+  let fetch = () => source([pathOf("fixture")]);
+  const catalog = {
+    modules: [{ code: scope.module, name: scope.module }],
+    groups: [{ module: scope.module, group: scope.group, name: scope.group }],
+    environment: targetA.environment, tenant: targetA.tenant, observedAt: "2026-11-26T00:00:00.000Z",
+  };
   const ports = {
     workspace: async id => ["alpha", "beta", "ordinary"].includes(id) ? { id, canonicalPath: `workspaces/${id}`, detectedIcomposer: id !== "ordinary" } : null,
     target: async id => selections.get(id) ?? null,
     drafts: { get: async key => drafts.get(key), put: async (key, value) => { drafts.set(key, value); } },
-    source: async () => snapshot([asset("fixture")]),
-    baseline: async (_workspace, target) => { loads++; return load(target); },
+    sourceAll: async () => { fetches++; return fetch(); },
+    catalog: async () => catalog,
+    resolveScope: (value, selected) => value.groups.some(group => group.module === selected.module && group.group === selected.group)
+      ? { ok: true, moduleId: "20", groupId: "731703139" } : { ok: false, reason: "unknown-group" },
+    baseline: async () => { loads++; return load(); },
   };
-  const fields = { repository, branch: "main", subdirectory: "composer", scope };
-  return { ports, selections, fields, service: new ReleasePreviewService(ports), loads: () => loads, respond: handler => { load = handler; } };
+  const fields = { repository, branch: "main", subdirectory: "", scopes: [scope] };
+  return {
+    ports, selections, fields, service: new ReleasePreviewService(ports),
+    loads: () => loads, fetches: () => fetches,
+    respond: handler => { load = handler; },
+    fetchWith: handler => { fetch = handler; },
+  };
 }
 
 test("A1 host eligibility, restored draft, and workspace isolation", async () => {
@@ -71,18 +91,19 @@ test("A2 missing Profile preserves Git draft and in-flight results are stale aft
   assert.equal(fixture.loads(), 0);
   assert.equal((await service.context("alpha")).draft.repository, repository);
   const entered = deferred();
-  const inventory = deferred();
-  fixture.respond(target => { entered.resolve(target); return inventory.promise; });
+  fixture.fetchWith(async () => { entered.resolve(targetA); return source([pathOf("fixture")]); });
   selections.set("alpha", targetA);
-  const old = service.prepare("alpha", revision);
-  assert.deepEqual(await entered.promise, targetA);
+  const stale = service.prepare("alpha", revision);
+  // The identity changes while the fetch is in flight, so the result is dropped.
+  await entered.promise;
   selections.set("alpha", targetB);
-  inventory.resolve({ scope, assets: [] });
-  await assert.rejects(old, /stale/);
-  fixture.respond(() => ({ scope, assets: [backed(asset("fixture"))] }));
+  await assert.rejects(stale, /stale/);
+  fixture.respond(() => baseline([pathOf("gone")]));
   const preview = await service.prepare("alpha", revision);
   assert.deepEqual(preview.target, targetB);
-  assert.equal((await service.page("alpha", preview.id, {})).totals.unchanged, 1);
+  assert.deepEqual(preview.totals, { added: 1, deleted: 1, unconfirmed: 0 });
+  const page = await service.page("alpha", preview.id, {});
+  assert.deepEqual(page.items.map(item => item.category), ["added", "deleted"]);
   await assert.rejects(service.page("beta", preview.id, {}), /stale/);
   const request = { id: preview.id, revision, target: targetB, digest: preview.digest, decision: "confirm" };
   assert.equal((await service.decide("alpha", request)).status, "execution-unavailable");
@@ -94,14 +115,44 @@ test("A2 missing Profile preserves Git draft and in-flight results are stale aft
   await assert.rejects(service.page("alpha", newPreview.id, {}), /stale/);
 });
 
-test("B1 Git adapter selects remotes and reads immutable objects in a scratch directory", async t => {
+test("A3 every prepare fetches again and reports the new commit and its paths", async () => {
+  const fixture = serviceFixture();
+  const { service, selections, fields } = fixture;
+  selections.set("alpha", targetA);
+  const { revision } = await service.saveDraft("alpha", 0, fields);
+  fixture.fetchWith(() => source([pathOf("Echo")]));
+  const first = await service.prepare("alpha", revision);
+  assert.equal(first.source.commit, pin);
+  assert.equal(fixture.fetches(), 1);
+  fixture.fetchWith(() => ({ scope, provenance: provenance("b".repeat(40)), paths: [pathOf("Echo"), pathOf("Added")] }));
+  fixture.respond(() => baseline([pathOf("Echo"), pathOf("Gone")]));
+  const second = await service.prepare("alpha", revision);
+  assert.equal(fixture.fetches(), 2, "a second Generate diff fetches again");
+  assert.equal(second.source.commit, "b".repeat(40), "the result carries this fetch's commit");
+  assert.deepEqual(second.totals, { added: 1, deleted: 1, unconfirmed: 0 });
+  assert.deepEqual(pagePathPlan({ rows: [], totals: second.totals, diagnostics: [] }, {}).totals, { added: 1, deleted: 1, unconfirmed: 0 });
+});
+
+test("A4 an incomplete environment read yields additions plus an inspectable reason", async () => {
+  const fixture = serviceFixture();
+  const { service, selections, fields } = fixture;
+  selections.set("alpha", targetA);
+  const { revision } = await service.saveDraft("alpha", 0, fields);
+  fixture.fetchWith(() => source([pathOf("New")]));
+  fixture.respond(() => baseline([pathOf("Old")], false, "a scoped download entry could not be read"));
+  const preview = await service.prepare("alpha", revision);
+  assert.deepEqual(preview.totals, { added: 0, deleted: 1, unconfirmed: 1 });
+  assert.equal(preview.diagnostics.length, 1);
+  assert.match(preview.diagnostics[0].reason, /environment-incomplete.*unconfirmed additions/);
+});
+
+test("B1 Git discovery selects remotes and reads only the selected branch's paths", async t => {
   const root = await scratch(t);
   const workspace = join(root, "working");
   const cwd = join(workspace, "composer");
   let names = ["origin"];
   let branch = pin;
   let fetched;
-  let invalidTree = false;
   const git = async (dir, args) => {
     const yes = stdout => ({ code: 0, stdout });
     const no = () => ({ code: 1, stdout: "fixture-secret should never escape" });
@@ -115,8 +166,8 @@ test("B1 Git adapter selects remotes and reads immutable objects in a scratch di
       case "init": assert.deepEqual(await readdir(dir), []); return yes("");
       case "check-ref-format": return args[1].includes("..") ? no() : yes("");
       case "fetch": assert.notEqual(dir, cwd); assert.equal(args.at(-2), repository); fetched = branch; branch = "b".repeat(40); return yes("");
-      case "ls-tree": return !invalidTree && args.at(-1) === `${fetched}:composer` ? yes(`100644 blob ${"c".repeat(40)}\tmain.groovy\0`) : no();
-      case "cat-file": return yes("pinned content\n");
+      case "ls-tree": return yes(`${"c".repeat(40)}${"\0"}composer/${pathOf("Echo")}\0composer/src/dev/Tenant/STD_BASE_BUSINESS/api/Alpha/main.groovy\0`);
+      case "cat-file": throw new Error("the path-only fetch must never read a blob");
       default: throw new Error("Unexpected command");
     }
   };
@@ -134,16 +185,19 @@ test("B1 Git adapter selects remotes and reads immutable objects in a scratch di
   assert.equal((await discoverRepositories(git, cwd)).state, "unlinked");
   assert.deepEqual(await listBranches(git, cwd, repository), { state: "connected", branches: ["main"], defaultBranch: "main" });
   assert.equal(repositoryAddress("ext::fixture"), null);
-  const tree = await prepareGitTree(git, root, { repository, branch: "main", subdirectory: "composer" });
+  const tree = await fetchGitTree(git, root, { repository, branch: "main", subdirectory: "composer" });
   assert.equal(tree.commit, pin);
-  assert.notEqual(tree.commit, branch);
-  assert.equal(tree.digest, fingerprint({ "main.groovy": "pinned content\n" }));
-  await assert.rejects(prepareGitTree(git, root, { repository, branch: "a..b", subdirectory: "composer" }), /^Error: Invalid Git branch$/);
-  await assert.rejects(prepareGitTree(git, root, { repository, branch: "main", subdirectory: "../composer" }), /subdirectory/);
-  invalidTree = true;
-  await assert.rejects(prepareGitTree(git, root, { repository, branch: "main", subdirectory: "missing" }), /^Error: Git source subdirectory is missing or invalid$/);
+  assert.notEqual(tree.commit, branch, "the pinned commit is this fetch's, not a later ref read");
+  assert.deepEqual(tree.paths, [pathOf("Echo"), "src/dev/Tenant/STD_BASE_BUSINESS/api/Alpha/main.groovy"]);
+  assert.match(tree.fetchedAt, /^\d{4}-\d{2}-\d{2}T/);
+  await assert.rejects(fetchGitTree(git, root, { repository, branch: "a..b", subdirectory: "composer" }), /^Error: Invalid Git branch$/);
+  await assert.rejects(fetchGitTree(git, root, { repository, branch: "main", subdirectory: "../composer" }), /subdirectory/);
+  const truncated = async (_dir, args) => args[0] === "ls-tree" ? { code: 0, stdout: `${"c".repeat(40)}\0composer/${pathOf("Echo")}` } : git(_dir, args);
+  await assert.rejects(fetchGitTree(truncated, root, { repository, branch: "main", subdirectory: "composer" }), /truncated/);
+  const lossy = async (_dir, args) => args[0] === "ls-tree" ? { code: 0, stdout: "", diagnostic: "unavailable" } : git(_dir, args);
+  await assert.rejects(fetchGitTree(lossy, root, { repository, branch: "main", subdirectory: "composer" }), /Cannot list Git tree paths/);
   assert.deepEqual(await readdir(root), []);
-  t.diagnostic(`fixture pin ${tree.commit}, ${tree.digest}`);
+  t.diagnostic(`fixture pin ${tree.commit}`);
 });
 
 test("Release discovery separates unavailable Git and unsupported configured remotes from manual URL entry", async () => {
@@ -192,55 +246,22 @@ test("Release branch checks classify private authentication, retry and reject un
   assert.deepEqual(await listBranches(git, cwd, repository), { state: "connected", branches: ["a", "z"], defaultBranch: null });
 });
 
-test("B2 fixture reload uses explicit Profile and isolated cwd, accepting only complete scoped inventories", async t => {
-  const root = await scratch(t);
-  const inventory = envelope([backed(asset("fixture"))]);
-  const adapt = (value, exitCode = 0) => async ({ args, cwd }) => {
-    assert.deepEqual(args, ["icomposer", "reload", "all", "--profile", "fixture:a", "--json"]);
-    assert.notEqual(cwd, root);
-    assert.deepEqual(await readdir(cwd), []);
-    return { exitCode, stdout: JSON.stringify(value) };
-  };
-  assert.equal((await loadFixtureBaseline(root, targetA, scope, adapt(inventory))).assets[0].id, "remote-fixture");
-  for (const value of [
-    { ...inventory, complete: false }, { ...inventory, failed: 1 }, { ...inventory, skipped: 1 },
-    { ...inventory, nextCursor: "more" }, { ...inventory, nextCursor: undefined }, { ...inventory, total: 2 },
-    { ...inventory, scope: { ...scope, group: "" } }, { ...inventory, target: targetB },
-    { ...inventory, assets: [backed(asset("out", "out", { group: "Unmanaged" }))] },
-  ]) await assert.rejects(loadFixtureBaseline(root, targetA, scope, adapt(value)), /incomplete/);
-  await assert.rejects(loadFixtureBaseline(root, targetA, scope, adapt(inventory, 1)), /incomplete/);
-  await assert.rejects(loadLiveBaseline(), /contract is verified/);
-  assert.deepEqual(await readdir(root), []);
-});
-
-test("C1 scoped comparison, target metadata, Swagger normalization, paging and digest-bound decisions", t => {
-  const models = (swagger, groovy) => asset("model", "", { kind: "model", files: { "schema.json": swagger, "generated.groovy": groovy } });
-  const sources = [asset("added"), asset("changed"), asset("same", "same\r\n"), asset("bad", "", { files: {} }),
-    asset("duplicate"), asset("duplicate"), models('{"swagger":"2.0","a":1}', "source"),
-    ...Array.from({ length: 103 }, (_, index) => asset(`paged-${index}`))];
-  const environments = [backed(asset("changed", "old")), backed(asset("same", "same\n")), backed(asset("delete")),
-    backed(models('{"a":1,"swagger":"2.0"}', "generated")), backed(asset("outside", "", { group: "Unmanaged" }))];
-  const input = { workspace: "alpha", revision: 1, target: targetA, scope, snapshot: snapshot(sources), baseline: { scope, assets: environments } };
-  const plan = makePlan(input);
-  assert.deepEqual(plan.totals, { added: 104, changed: 1, deleted: 1, unchanged: 2, blocked: 2 });
-  assert.equal(plan.rows.find(row => row.identity.name === "added").reason, "create-contract-unavailable");
-  const changed = plan.rows.find(row => row.identity.name === "changed");
-  assert.equal(changed.environment.version, "v3");
-  assert.deepEqual(assetDetail(plan, changed.key).before, { "main.groovy": "old" });
-  assert.deepEqual(assetDetail(plan, changed.key).after, { "main.groovy": "source\n" });
-  const page = pagePlan(plan, { name: "paged-", limit: 100 });
-  assert.equal(page.items.length, 100);
-  assert.equal(page.next, 100);
-  assert.equal(pagePlan(plan, { name: "paged-", limit: 100, offset: 100 }).items.length, 3);
-  assert.deepEqual(page.totals, plan.totals);
-  assert.equal(makePlan({ ...input, baseline: { scope, assets: [...environments].reverse() } }).digest, plan.digest);
-  assert.notEqual(makePlan({ ...input, target: targetB }).digest, plan.digest);
-  assert.notEqual(makePlan({ ...input, baseline: { scope, assets: environments.map(item => ({ ...item, version: "v4" })) } }).digest, plan.digest);
-  const request = { workspace: "alpha", revision: 1, target: targetA, id: plan.id, digest: plan.digest, decision: "confirm" };
-  assert.equal(decidePlan(plan, { ...request, target: targetB }).status, "stale-plan");
-  assert.equal(decidePlan(plan, { ...request, digest: "wrong" }).status, "stale-plan");
-  assert.equal(decidePlan(plan, { ...request, decision: "reject" }).status, "rejected");
-  assert.equal(decidePlan(plan, request).status, "execution-unavailable");
+test("C1 path plan totals, scope attestation and digest-bound decisions", () => {
+  const input = { workspace: "alpha", revision: 1, target: targetA, scope, provenance: provenance(),
+    source: [pathOf("Added"), pathOf("Shared")], baseline: baseline([pathOf("Shared"), pathOf("Deleted")]) };
+  const plan = makePathPlan(input);
+  assert.deepEqual(plan.totals, { added: 1, deleted: 1, unconfirmed: 0 });
   assert.equal(plan.canExecute, false);
-  t.diagnostic(JSON.stringify(plan.totals));
+  assert.equal(plan.observed, true);
+  assert.equal(plan.source.commit, pin);
+  assert.equal(plan.source.repository, repository);
+  assert.equal(plan.source.branch, "main");
+  assert.throws(() => makePathPlan({ ...input, scope: { ...scope, module: "" } }), /same explicit scope|explicit scope/);
+  assert.throws(() => makePathPlan({ ...input, provenance: provenance("not-a-sha") }), /Invalid pinned Git commit/);
+  const request = { workspace: "alpha", revision: 1, target: targetA, id: plan.id, digest: plan.digest, decision: "confirm" };
+  assert.equal(decidePathPlan(plan, { ...request, target: targetB }).status, "stale-plan");
+  assert.equal(decidePathPlan(plan, { ...request, digest: "wrong" }).status, "stale-plan");
+  assert.equal(decidePathPlan(plan, { ...request, decision: "reject" }).status, "rejected");
+  assert.equal(decidePathPlan(plan, request).status, "execution-unavailable");
+  assert.equal(fingerprint(plan.rows), fingerprint(plan.rows));
 });

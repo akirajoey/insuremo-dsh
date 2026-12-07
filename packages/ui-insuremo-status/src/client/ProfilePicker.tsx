@@ -5,19 +5,15 @@ import type { PropsLocale, PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots
 import type {} from "@deepseek-ai/dsh-client-ui-session/client";
 import type { InsuremoStatusLocaleKey } from "./locales.ts";
 import { postAction, OVERVIEW_URL } from "./actions.ts";
+import { resolveProfileTarget, type OnScreenSession, type ProfilePickerTarget } from "./current-workspace.ts";
 import css from "./ProfilePicker.module.css";
 
 /** Props supplied by the sidebar footer-action slot owner. */
 export type ProfilePickerProps = PropsRuntime<"sidebar.footer.action">
   & PropsLocale<"sidebar.insuremo">;
 
-export interface ProfilePickerTarget {
-  readonly kind: "global" | "workspace" | "unavailable";
-  /** Sent to the server only after registry validation; never a cwd. */
-  readonly workspaceId?: string;
-  /** Registry path is a stale-response guard and is never sent to the server. */
-  readonly canonicalPath?: string;
-}
+export type { ProfilePickerTarget } from "./current-workspace.ts";
+export { resolveProfileTarget } from "./current-workspace.ts";
 
 interface ProfileRow {
   readonly name: string;
@@ -46,26 +42,6 @@ function rowTitleOf(profile: ProfileRow): string {
   return [profile.name, profile.env, profile.tenantCode, profile.account]
     .filter((part): part is string => typeof part === "string" && part.length > 0)
     .join(" · ");
-}
-
-/**
- * Derive the current auth target from the renderer's authoritative session and
- * workspace feeds. Workspace path is retained only to invalidate a stale
- * response if a registry row is replaced; the browser sends the id only.
- */
-export function resolveProfileTarget(
-  sessions: { readonly byId: Readonly<Record<string, { readonly id: string; readonly retainedBy: { readonly mainView?: number } }>> },
-  workspaces: {
-    readonly items: ReadonlyArray<{ readonly workspaceId: string; readonly path: string; readonly sessionIds: ReadonlyArray<string> }>;
-    readonly phase: string;
-  },
-): ProfilePickerTarget {
-  const current = Object.values(sessions.byId).find(row => (row.retainedBy.mainView ?? 0) > 0)?.id;
-  if (current === undefined) return { kind: "global" };
-  if (workspaces.phase !== "ready") return { kind: "unavailable" };
-  const workspace = workspaces.items.find(item => item.sessionIds.includes(current));
-  if (workspace === undefined) return { kind: "global" };
-  return { kind: "workspace", workspaceId: String(workspace.workspaceId), canonicalPath: workspace.path };
 }
 
 function targetKey(target: ProfilePickerTarget): string {
@@ -99,13 +75,22 @@ function mergeProfileRows(rows: readonly ProfileRow[]): readonly ProfileRow[] {
 
 const noOverlaySubscription = (_listener: () => void): (() => void) => () => {};
 const noOverlaySnapshot = (): boolean => false;
+const noSessionSnapshot = (): string | undefined => undefined;
 
 /**
  * Global slot wrapper: hooks are consumed here, while the stateful panel below
  * remains a class so the existing picker interaction and DOM stay stable.
  * Legacy direct callers without the injected face get the same safe fallback.
+ *
+ * `currentWorkspace` mirrors the right sidebar's on-screen Session, the same
+ * identity the Release pane resolves, so a Picker selection lands on the key
+ * Release reads. Without that face (a host with no right sidebar seat) the
+ * wrapper keeps the main-view rule.
  */
-export function WorkspaceAwareProfilePicker(props: ProfilePickerProps & { readonly pickerOverlay?: PickerOverlayController }): ReactNode {
+export function WorkspaceAwareProfilePicker(props: ProfilePickerProps & {
+  readonly pickerOverlay?: PickerOverlayController;
+  readonly currentWorkspace?: OnScreenSession;
+}): ReactNode {
   const sessions = props.useSessions(state => state);
   const workspaces = props.useWorkspaces(state => state);
   const overlayAvailable = useSyncExternalStore(
@@ -113,7 +98,12 @@ export function WorkspaceAwareProfilePicker(props: ProfilePickerProps & { readon
     props.pickerOverlay?.getAvailable ?? noOverlaySnapshot,
     props.pickerOverlay?.getAvailable ?? noOverlaySnapshot,
   );
-  return <ProfilePicker {...props} overlayAvailable={overlayAvailable} target={resolveProfileTarget(sessions, workspaces)} />;
+  const onScreen = useSyncExternalStore(
+    props.currentWorkspace?.subscribe ?? noOverlaySubscription,
+    props.currentWorkspace?.getSnapshot ?? noSessionSnapshot,
+    props.currentWorkspace?.getSnapshot ?? noSessionSnapshot,
+  );
+  return <ProfilePicker {...props} overlayAvailable={overlayAvailable} target={resolveProfileTarget(sessions, workspaces, onScreen)} />;
 }
 
 interface ProfilePickerPanelProps extends ProfilePickerProps {

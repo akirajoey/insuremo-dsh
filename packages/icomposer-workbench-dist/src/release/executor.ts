@@ -1,4 +1,4 @@
-import { fingerprint, inScope, type Asset, type Plan, type Scope, type Target } from "./plan.ts";
+import { fingerprint, inScope, type Asset, type Plan, type Scope, type Target } from "./plan-inventory.ts";
 import { ExecutorStore } from "./executor-store.ts";
 
 type Stage = "delete" | "push" | "compile";

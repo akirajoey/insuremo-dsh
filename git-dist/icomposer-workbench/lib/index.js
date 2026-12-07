@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { Service } from "@deepseek-ai/cordis";
 import { createHash, randomUUID } from "node:crypto";
 import { defineDomain, domainTable } from "@deepseek-ai/dsh-storage-domain";
-import { access, chmod, lstat, mkdir, open, readFile, readdir, realpath, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
+import { access, chmod, lstat, mkdir, mkdtemp, open, readFile, readdir, realpath, rename, rm, rmdir, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, normalize, posix, relative, resolve, sep, win32 } from "node:path";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import { createUserMessage, createUserMessage as createUserMessage$1 } from "@deepseek-ai/dsh-llm";
@@ -600,7 +600,7 @@ const guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9
 /** Returns a regex for validating an RFC 9562/4122 UUID.
 *
 * @param version Optionally specify a version 1-8. If no version is specified, all versions are supported. */
-const uuid = (version) => {
+const uuid$1 = (version) => {
 	if (!version) return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
 	return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
 };
@@ -1173,8 +1173,8 @@ const $ZodUUID = /*@__PURE__*/ $constructor("$ZodUUID", (inst, def) => {
 			v8: 8
 		}[def.version];
 		if (v === void 0) throw new Error(`Invalid UUID version: "${def.version}"`);
-		def.pattern ?? (def.pattern = uuid(v));
-	} else def.pattern ?? (def.pattern = uuid());
+		def.pattern ?? (def.pattern = uuid$1(v));
+	} else def.pattern ?? (def.pattern = uuid$1());
 	$ZodStringFormat.init(inst, def);
 });
 const $ZodEmail = /*@__PURE__*/ $constructor("$ZodEmail", (inst, def) => {
@@ -1798,6 +1798,62 @@ const $ZodUnion = /*@__PURE__*/ $constructor("$ZodUnion", (inst, def) => {
 		return Promise.all(results).then((results) => {
 			return handleUnionResults(results, payload, inst, ctx);
 		});
+	};
+});
+const $ZodDiscriminatedUnion = /*@__PURE__*/ $constructor("$ZodDiscriminatedUnion", (inst, def) => {
+	def.inclusive = false;
+	$ZodUnion.init(inst, def);
+	const _super = inst._zod.parse;
+	defineLazy(inst._zod, "propValues", () => {
+		const propValues = {};
+		for (const option of def.options) {
+			const pv = option._zod.propValues;
+			if (!pv || Object.keys(pv).length === 0) throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(option)}"`);
+			for (const [k, v] of Object.entries(pv)) {
+				if (!propValues[k]) propValues[k] = /* @__PURE__ */ new Set();
+				for (const val of v) propValues[k].add(val);
+			}
+		}
+		return propValues;
+	});
+	const disc = cached(() => {
+		const opts = def.options;
+		const map = /* @__PURE__ */ new Map();
+		for (const o of opts) {
+			const values = o._zod.propValues?.[def.discriminator];
+			if (!values || values.size === 0) throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(o)}"`);
+			for (const v of values) {
+				if (map.has(v)) throw new Error(`Duplicate discriminator value "${String(v)}"`);
+				map.set(v, o);
+			}
+		}
+		return map;
+	});
+	inst._zod.parse = (payload, ctx) => {
+		const input = payload.value;
+		if (!isObject(input)) {
+			payload.issues.push({
+				code: "invalid_type",
+				expected: "object",
+				input,
+				inst
+			});
+			return payload;
+		}
+		const opt = disc.value.get(input?.[def.discriminator]);
+		if (opt) return opt._zod.run(payload, ctx);
+		if (def.unionFallback || ctx.direction === "backward") return _super(payload, ctx);
+		payload.issues.push({
+			code: "invalid_union",
+			errors: [],
+			note: "No matching discriminator",
+			discriminator: def.discriminator,
+			options: Array.from(disc.value.keys()),
+			input,
+			path: [def.discriminator],
+			inst
+		});
+		return payload;
 	};
 });
 const $ZodIntersection = /*@__PURE__*/ $constructor("$ZodIntersection", (inst, def) => {
@@ -3582,6 +3638,9 @@ const ZodUUID = /*@__PURE__*/ $constructor("ZodUUID", (inst, def) => {
 	$ZodUUID.init(inst, def);
 	ZodStringFormat.init(inst, def);
 });
+function uuid(params) {
+	return /* @__PURE__ */ _uuid(ZodUUID, params);
+}
 const ZodURL = /*@__PURE__*/ $constructor("ZodURL", (inst, def) => {
 	$ZodURL.init(inst, def);
 	ZodStringFormat.init(inst, def);
@@ -3833,7 +3892,7 @@ const ZodObject = /*@__PURE__*/ $constructor("ZodObject", (inst, def) => {
 		}
 	});
 });
-function object(shape, params) {
+function object$1(shape, params) {
 	const def = {
 		type: "object",
 		shape: shape ?? {},
@@ -3851,6 +3910,18 @@ function union(options, params) {
 	return new ZodUnion({
 		type: "union",
 		options,
+		...normalizeParams(params)
+	});
+}
+const ZodDiscriminatedUnion = /*@__PURE__*/ $constructor("ZodDiscriminatedUnion", (inst, def) => {
+	ZodUnion.init(inst, def);
+	$ZodDiscriminatedUnion.init(inst, def);
+});
+function discriminatedUnion(discriminator, options, params) {
+	return new ZodDiscriminatedUnion({
+		type: "union",
+		options,
+		discriminator,
 		...normalizeParams(params)
 	});
 }
@@ -4127,7 +4198,7 @@ const timestampSchema = string().datetime({ offset: true });
 const digestSchema = string().min(1);
 const artifactRefsSchema = array(string().min(1));
 /** The only durable evidence shape: identifiers, digests, decisions, and references. */
-const operationRecordSchema = object({
+const operationRecordSchema = object$1({
 	id: string().min(1),
 	requestId: string().min(1),
 	kind: operationKindSchema,
@@ -4159,7 +4230,7 @@ const operationRecordSchema = object({
 	});
 });
 /** Input accepted by the Host provider; id and creation time are generated when omitted. */
-const operationRecordInputSchema = object({
+const operationRecordInputSchema = object$1({
 	id: string().min(1).optional(),
 	requestId: string().min(1),
 	kind: operationKindSchema,
@@ -4320,7 +4391,7 @@ function isWorkspaceId(value) {
 }
 //#endregion
 //#region ../workspace-binding/src/domain.ts
-const bindingRecordSchema = object({
+const bindingRecordSchema = object$1({
 	workspaceId: string().min(1),
 	canonicalPath: string().min(1),
 	environmentId: string().min(1),
@@ -9959,7 +10030,7 @@ function exact$1(value, keys) {
 function allowed$1(value, keys, required) {
 	return typeof value === "object" && value !== null && Object.keys(value).every((key) => keys.includes(key)) && required.every((key) => Object.prototype.hasOwnProperty.call(value, key));
 }
-function text(value, max) {
+function text$2(value, max) {
 	return typeof value === "string" && value.trim().length > 0 && value.length <= max && !SECRET_PATTERN$3.test(value) && !ABSOLUTE_PATH_PATTERN$3.test(value);
 }
 function safeRel$1(value) {
@@ -10097,7 +10168,7 @@ function validState(value) {
 	const prefix = typeof value?.apiName === "string" ? `${ROOT}explain/${safeApiSlug(value.apiName)}/finals/` : "";
 	const canonical = typeof value?.apiName === "string" ? canonicalFinalPath(value.apiName) : "";
 	const artifactPathOk = value?.artifactPath?.startsWith(prefix) === true && /^[a-f0-9]{16}\.json$/.test(String(value.artifactPath).slice(String(value.artifactPath).lastIndexOf("/") + 1)) || canonical !== "" && value?.artifactPath === canonical;
-	return exact$1(value, STATE_KEYS) && value.schemaVersion === 3 && value.kind === "final" && text(value.apiName, 512) && typeof value.artifactPath === "string" && value.artifactPath.length <= 512 && !value.artifactPath.includes("\\") && !value.artifactPath.split("/").includes("..") && artifactPathOk && text(value.generatedAt, 128) && /^[a-f0-9]{64}$/.test(value.sourceFingerprint) && /^[a-f0-9]{64}$/.test(value.graphDigest) && /^[a-f0-9]{64}$/.test(value.contextHash) && /^[a-f0-9]{64}$/.test(value.finalDigest);
+	return exact$1(value, STATE_KEYS) && value.schemaVersion === 3 && value.kind === "final" && text$2(value.apiName, 512) && typeof value.artifactPath === "string" && value.artifactPath.length <= 512 && !value.artifactPath.includes("\\") && !value.artifactPath.split("/").includes("..") && artifactPathOk && text$2(value.generatedAt, 128) && /^[a-f0-9]{64}$/.test(value.sourceFingerprint) && /^[a-f0-9]{64}$/.test(value.graphDigest) && /^[a-f0-9]{64}$/.test(value.contextHash) && /^[a-f0-9]{64}$/.test(value.finalDigest);
 }
 function validEvidence$1(value) {
 	return Array.isArray(value) && value.length > 0 && value.length <= 64 && value.every((item) => typeof item === "string" && item.length <= 400 && !SECRET_PATTERN$3.test(item) && /^(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+#\d+(?:-\d+)?$/.test(item) && !item.split("#", 1)[0].split("/").some((part) => part === "." || part === ".." || part === ".metadata"));
@@ -10111,7 +10182,7 @@ function validChain(value) {
 		"truncated"
 	]) || !Array.isArray(value.nodes) || value.nodes.length === 0 || value.nodes.length > 80 || !Array.isArray(value.edges) || value.edges.length > 240 || !Array.isArray(value.paths) || value.paths.length > 80 || !Array.isArray(value.repeatedVisits) || value.repeatedVisits.length > 80 || typeof value.truncated !== "boolean") return false;
 	const ids = value.nodes.map((node) => node?.nodeId);
-	if (ids.some((id) => !text(id, 512)) || new Set(ids).size !== ids.length || value.repeatedVisits.some((id) => !ids.includes(id))) return false;
+	if (ids.some((id) => !text$2(id, 512)) || new Set(ids).size !== ids.length || value.repeatedVisits.some((id) => !ids.includes(id))) return false;
 	for (const node of value.nodes) if (!allowed$1(node, [
 		"nodeId",
 		"kind",
@@ -10135,13 +10206,13 @@ function validChain(value) {
 		"pathFromApi",
 		"cycle",
 		"repeated"
-	]) || !text(node.name, 512) || ![
+	]) || !text$2(node.name, 512) || ![
 		"api",
 		"function",
 		"method",
 		"model",
 		"batch"
-	].includes(node.kind) || typeof node.sourceFile !== "string" || node.sourceFile !== "" && !safeRel$1(node.sourceFile) || node.owner !== void 0 && !text(node.owner, 512) || node.signature !== void 0 && !text(node.signature, 2e3) || node.sourceHash !== void 0 && !/^[a-f0-9]{16,64}$/.test(node.sourceHash) || !Array.isArray(node.directCalls) || node.directCalls.some((id) => !ids.includes(id)) || new Set(node.directCalls).size !== node.directCalls.length || !Array.isArray(node.pathFromApi) || node.pathFromApi.some((id) => !ids.includes(id)) || typeof node.cycle !== "boolean" || typeof node.repeated !== "boolean" || node.startLine !== void 0 && (!Number.isInteger(node.startLine) || node.startLine < 1 || node.startLine > 1e7) || node.endLine !== void 0 && (!Number.isInteger(node.endLine) || node.endLine < (node.startLine ?? 1) || node.endLine > 1e7)) return false;
+	].includes(node.kind) || typeof node.sourceFile !== "string" || node.sourceFile !== "" && !safeRel$1(node.sourceFile) || node.owner !== void 0 && !text$2(node.owner, 512) || node.signature !== void 0 && !text$2(node.signature, 2e3) || node.sourceHash !== void 0 && !/^[a-f0-9]{16,64}$/.test(node.sourceHash) || !Array.isArray(node.directCalls) || node.directCalls.some((id) => !ids.includes(id)) || new Set(node.directCalls).size !== node.directCalls.length || !Array.isArray(node.pathFromApi) || node.pathFromApi.some((id) => !ids.includes(id)) || typeof node.cycle !== "boolean" || typeof node.repeated !== "boolean" || node.startLine !== void 0 && (!Number.isInteger(node.startLine) || node.startLine < 1 || node.startLine > 1e7) || node.endLine !== void 0 && (!Number.isInteger(node.endLine) || node.endLine < (node.startLine ?? 1) || node.endLine > 1e7)) return false;
 	const edges = /* @__PURE__ */ new Set();
 	for (const edge of value.edges) {
 		if (!exact$1(edge, [
@@ -10174,7 +10245,7 @@ function validChain(value) {
 function validFinal(value, state) {
 	if (!exact$1(value, FINAL_KEYS) || value.schemaVersion !== 3 || value.kind !== "final" || value.generatedBy !== "current-agent" || value.verified !== false || value.needsBusinessReview !== true) return false;
 	if (value.sourceFingerprint !== state.sourceFingerprint || value.graphDigest !== state.graphDigest || value.contextHash !== state.contextHash || value.finalSemanticDigest !== void 0) return false;
-	if (!/^[a-f0-9]{32}$/.test(value.prepareId) || !text(value.workspaceId, 256) || !text(value.api?.id, 512) || !text(value.api?.name, 512) || value.api.id !== `api:${state.apiName}` || value.api.name !== state.apiName) return false;
+	if (!/^[a-f0-9]{32}$/.test(value.prepareId) || !text$2(value.workspaceId, 256) || !text$2(value.api?.id, 512) || !text$2(value.api?.name, 512) || value.api.id !== `api:${state.apiName}` || value.api.name !== state.apiName) return false;
 	if (!allowed$1(value.manifest, [
 		"sourceFingerprint",
 		"graphDigest",
@@ -10184,13 +10255,13 @@ function validFinal(value, state) {
 		"sourceFingerprint",
 		"graphDigest",
 		"promptVersion"
-	]) || value.manifest.sourceFingerprint !== state.sourceFingerprint || value.manifest.graphDigest !== state.graphDigest || value.manifest.promptVersion !== "explain-mvp-v1" || value.manifest.engineVersion !== void 0 && !text(value.manifest.engineVersion, 64)) return false;
+	]) || value.manifest.sourceFingerprint !== state.sourceFingerprint || value.manifest.graphDigest !== state.graphDigest || value.manifest.promptVersion !== "explain-mvp-v1" || value.manifest.engineVersion !== void 0 && !text$2(value.manifest.engineVersion, 64)) return false;
 	if (!validChain(value.callChain) || !exact$1(value.apiAnalysis, [
 		"technical",
 		"business",
 		"flow",
 		"evidence"
-	]) || !text(value.apiAnalysis.technical, 12e3) || !text(value.apiAnalysis.business, 12e3) || !Array.isArray(value.apiAnalysis.flow) || value.apiAnalysis.flow.length > 64 || !value.apiAnalysis.flow.every((item) => text(item, 500) && !String(item).startsWith("/")) || !validEvidence$1(value.apiAnalysis.evidence)) return false;
+	]) || !text$2(value.apiAnalysis.technical, 12e3) || !text$2(value.apiAnalysis.business, 12e3) || !Array.isArray(value.apiAnalysis.flow) || value.apiAnalysis.flow.length > 64 || !value.apiAnalysis.flow.every((item) => text$2(item, 500) && !String(item).startsWith("/")) || !validEvidence$1(value.apiAnalysis.evidence)) return false;
 	return digest$3({
 		...value,
 		generatedAt: void 0
@@ -10277,7 +10348,7 @@ function validExplainTaskSelector(value) {
 		"queries"
 	].includes(row.kind)) return false;
 	if (row.label === void 0) return row.kind === "all" || row.kind === "queries";
-	return text(row.label, 512);
+	return text$2(row.label, 512);
 }
 const REFERENCE_TEXT_EXTENSIONS = /* @__PURE__ */ new Set([
 	".md",
@@ -10318,7 +10389,7 @@ function validExplainBatchPlan(value) {
 		"confirmedAt"
 	])) return false;
 	const row = value;
-	return text(row.provider, 256) && text(row.model, 256) && validPlanReferenceTarget(row.referenceTarget) && utcTime(row.notBefore) && utcTime(row.confirmedAt);
+	return text$2(row.provider, 256) && text$2(row.model, 256) && validPlanReferenceTarget(row.referenceTarget) && utcTime(row.notBefore) && utcTime(row.confirmedAt);
 }
 function validExplainBatchRecord(value) {
 	if (!allowed$1(value, [
@@ -10346,7 +10417,7 @@ function validExplainBatchRecord(value) {
 		"updatedAt"
 	])) return false;
 	const row = value;
-	if (row.schemaVersion !== 1 || row.kind !== "explain-batch" || !/^[a-f0-9]{16}$/.test(row.batchId) || !text(row.workspaceId, 256) || !text(row.createdAt, 128) || !text(row.updatedAt, 128)) return false;
+	if (row.schemaVersion !== 1 || row.kind !== "explain-batch" || !/^[a-f0-9]{16}$/.test(row.batchId) || !text$2(row.workspaceId, 256) || !text$2(row.createdAt, 128) || !text$2(row.updatedAt, 128)) return false;
 	const inline = row.jobIds !== void 0;
 	const sharded = row.jobShards !== void 0;
 	if (inline === sharded) return false;
@@ -12187,7 +12258,7 @@ const explainConfigDomain = defineDomain({
 	name: "ici_explain_config",
 	version: 1,
 	global: {
-		schema: object({
+		schema: object$1({
 			maxConcurrent: explainConcurrencySchema,
 			maxPromptBytes: explainPromptBytesSchema.default(EXPLAIN_DEFAULT_PROMPT_BYTES),
 			maxOutputTokens: explainMaxOutputTokensSchema.default(EXPLAIN_DEFAULT_MAX_OUTPUT_TOKENS)
@@ -15333,7 +15404,7 @@ function ok(res, result) {
 		result
 	});
 }
-function fail(res, status, code) {
+function fail$1(res, status, code) {
 	response(res, status, {
 		ok: false,
 		error: {
@@ -15632,7 +15703,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 		try {
 			prepare = await loadPrepare(located.root, located.job.prepareArtifactPath);
 		} catch {
-			fail(res, 409, "prepare-invalidated");
+			fail$1(res, 409, "prepare-invalidated");
 			return;
 		}
 		const final = await readValidatedExplainFinal(located.root, located.job.apiName, located.job.workspaceId);
@@ -15736,7 +15807,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 		for (const jobId of slice) {
 			const job = await readJobRecord(located.root, jobId);
 			if (!job) {
-				fail(res, 409, "revision-conflict");
+				fail$1(res, 409, "revision-conflict");
 				return;
 			}
 			let promptBytes = 0;
@@ -15789,11 +15860,11 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 	}
 	async batchNativePick(located, body, res, signal) {
 		if (!located.jobs.some((job) => job.status === "awaiting-input" || job.status === "scheduled")) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		if (!hasOnly(body, ["kind"]) || body.kind !== "file" && body.kind !== "directory") {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		try {
@@ -15805,18 +15876,18 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 				selected = await capability.pick(signal);
 			} else selected = await (this.#nativeFilePicker ?? { pick: (abort) => pickNativeFile(abort, { defaultDirectory: located.root }) }).pick(signal);
 			if (signal.aborted) {
-				fail(res, 409, "picker-aborted");
+				fail$1(res, 409, "picker-aborted");
 				return;
 			}
 			if (selected === null) {
-				fail(res, 409, "picker-cancelled");
+				fail$1(res, 409, "picker-cancelled");
 				return;
 			}
 			ok(res, await normalizeNativePickedTarget(located.root, selected, kind));
 		} catch (cause) {
 			const message = cause instanceof Error ? cause.message : "";
 			const code = signal.aborted ? "picker-aborted" : PICKER_CODES.has(message) ? message : /unsupported|no supported|ENOENT|Cannot find (?:package|module)/i.test(message) ? "picker-unavailable" : "picker-failed";
-			fail(res, code === "picker-failed" ? 500 : 409, code);
+			fail$1(res, code === "picker-failed" ? 500 : 409, code);
 		}
 	}
 	/**
@@ -15827,12 +15898,12 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 	*/
 	async batchSettings(located, body, res) {
 		if (!hasOnly(body, ["maxConcurrent"])) {
-			fail(res, 422, "invalid-input");
+			fail$1(res, 422, "invalid-input");
 			return;
 		}
 		const value = body.maxConcurrent;
 		if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > 32) {
-			fail(res, 422, "invalid-input");
+			fail$1(res, 422, "invalid-input");
 			return;
 		}
 		try {
@@ -15844,23 +15915,23 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			});
 		} catch (cause) {
 			const message = cause instanceof Error ? cause.message : "storage-error";
-			fail(res, message === "batch-missing" ? 404 : 500, message === "batch-missing" ? "job-missing" : "storage-error");
+			fail$1(res, message === "batch-missing" ? 404 : 500, message === "batch-missing" ? "job-missing" : "storage-error");
 		}
 	}
 	async batchConfirm(located, body, res, signal) {
 		const members = located.batch.jobIds.map((jobId) => located.jobs.find((job) => job.jobId === jobId));
 		if (members.some((job) => !job)) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		const typedMembers = members;
 		if (typedMembers.some((job) => !["awaiting-input", "final"].includes(job.status))) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		const awaiting = typedMembers.filter((job) => job.status === "awaiting-input");
 		if (awaiting.length === 0) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		const budget = promptBudgetOf(this.ctx);
@@ -15876,13 +15947,13 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			else schedulable.add(job.jobId);
 		}
 		if (schedulable.size === 0) {
-			fail(res, 409, "input-too-large");
+			fail$1(res, 409, "input-too-large");
 			return;
 		}
 		const notBeforeValue = body.notBefore ?? body.not_before;
 		const target = targetFromBody(body, awaiting[0]);
 		if (Object.prototype.hasOwnProperty.call(body, "folderPath") && Object.prototype.hasOwnProperty.call(body, "folder_path") || Object.prototype.hasOwnProperty.call(body, "notBefore") && Object.prototype.hasOwnProperty.call(body, "not_before")) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		if (!hasOnly(body, [
@@ -15898,17 +15969,17 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			"notBefore",
 			"not_before"
 		]) || body.consent !== true || !safeProvider(body.provider) || !safeModel(body.model) || !Array.isArray(body.docs) || body.docs.length > 50 || target === null) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		const docs = body.docs.map((item) => typeof item === "object" && item !== null ? item : null);
 		if (docs.some((doc) => doc === null || !validDocPath(doc.path) || typeof doc.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(doc.sha256))) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		const notBefore = normalizeNotBefore(notBeforeValue);
 		if (notBefore === null) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		const llm = this.ctx.get("llm");
@@ -15919,26 +15990,26 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			providerValid = false;
 		}
 		if (!providerValid) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		try {
 			await assertReferenceTarget(located.root, target);
 		} catch {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		if (llm?.resolveModelInfo) try {
 			await llm.resolveModelInfo(body.provider, body.model, signal);
 		} catch {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		const previousPlan = located.batch.plan;
 		try {
 			await setBatchConfirmPending(located.root, located.batch.batchId, true);
 		} catch {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 			return;
 		}
 		try {
@@ -16039,7 +16110,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 				"folder-forbidden",
 				"folder-oversize"
 			].includes(message) ? message === "prepare-invalidated" ? "stale-snapshot" : message : signal.aborted ? "cancelled" : "storage-error";
-			fail(res, statusCode(code), code);
+			fail$1(res, statusCode(code), code);
 		}
 	}
 	async batchCancel(located, res) {
@@ -16075,7 +16146,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 	async batchRetry(located, res, signal) {
 		const engine = this.ctx.get("iciEngine");
 		if (!engine) {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 			return;
 		}
 		const jobIds = [...located.batch.jobIds];
@@ -16100,15 +16171,15 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			"interrupted"
 		]);
 		if (located.jobs.length !== jobIds.length || jobIds.some((jobId) => !located.jobs.some((job) => job.jobId === jobId))) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		if (located.jobs.some((job) => runnable.has(job.status))) {
-			fail(res, 409, "job-active");
+			fail$1(res, 409, "job-active");
 			return;
 		}
 		if (located.jobs.some((job) => !quiescent.has(job.status))) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		const cleanupCreated = async () => {
@@ -16176,7 +16247,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			await cleanupCreated();
 			const message = cause instanceof Error ? cause.message : "storage-error";
 			const code = message === "job-active" || message === "revision-conflict" ? message : signal.aborted ? "cancelled" : message;
-			fail(res, statusCode(code), code);
+			fail$1(res, statusCode(code), code);
 		}
 	}
 	/**
@@ -16235,26 +16306,26 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			return;
 		}
 		if (typeof req.headers["content-type"] === "string" && !req.headers["content-type"].toLowerCase().startsWith("application/json")) {
-			fail(res, 415, "invalid-input");
+			fail$1(res, 415, "invalid-input");
 			return;
 		}
 		const body = await readBody$1(req);
 		if (body === null) {
-			fail(res, 413, "input-too-large");
+			fail$1(res, 413, "input-too-large");
 			return;
 		}
 		if (!hasOnly(body, ["workspace_id", "selector"])) {
-			fail(res, 422, "invalid-input");
+			fail$1(res, 422, "invalid-input");
 			return;
 		}
 		const workspaceId = typeof body.workspace_id === "string" && body.workspace_id.length > 0 && body.workspace_id.length <= 256 ? body.workspace_id : "";
 		if (workspaceId === "" || !validSelectorShape(body.selector)) {
-			fail(res, 422, "invalid-input");
+			fail$1(res, 422, "invalid-input");
 			return;
 		}
 		const engine = this.ctx.get("iciEngine");
 		if (engine?.explainBlockedTargets === void 0) {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 			return;
 		}
 		const listed = await engine.explainBlockedTargets({
@@ -16263,7 +16334,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 		});
 		if (!listed.ok || listed.value === void 0) {
 			const code = typeof listed.error?.code === "string" ? listed.error.code : "storage-error";
-			fail(res, statusCode(code), code);
+			fail$1(res, statusCode(code), code);
 			return;
 		}
 		const scope = listed.value;
@@ -16284,7 +16355,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 		}
 		const operationLog = this.ctx.get("operationLog");
 		if (operationLog === void 0) {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 			return;
 		}
 		const jobIds = scope.blockers.map((entry) => entry.jobId).sort();
@@ -16310,7 +16381,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 				approved = await operationLog.decide(appended.id, true, "workbench-card");
 			}
 		} catch {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 			return;
 		}
 		const scheduler = this.ctx.get("iciExplainScheduler");
@@ -16391,7 +16462,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 	async cancelJobWithAudit(located, res) {
 		const job = located.job;
 		if (job.batchId !== void 0) {
-			fail(res, 409, "task-member");
+			fail$1(res, 409, "task-member");
 			return;
 		}
 		const operationLog = this.ctx.get("operationLog");
@@ -16425,11 +16496,11 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			"confirmed",
 			"running"
 		].includes(job.status)) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		if (operationLog === void 0) {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 			return;
 		}
 		const paramsDigest = metadataDigest({
@@ -16453,7 +16524,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 				approved = await operationLog.decide(appended.id, true, "workbench-card");
 			}
 		} catch {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 			return;
 		}
 		const scheduler = this.ctx.get("iciExplainScheduler");
@@ -16461,7 +16532,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			status: "cancelled",
 			error: "cancelled"
 		}).then(() => true).catch(() => false))) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		try {
@@ -16492,7 +16563,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 		const selected = referenceTargetOf(located.job);
 		const folderPath = url.searchParams.get("path") ?? (selected.kind === "directory" ? selected.path : selected.path.slice(0, selected.path.lastIndexOf("/")));
 		if (!validFolderPath(folderPath)) {
-			fail(res, 422, "folder-forbidden");
+			fail$1(res, 422, "folder-forbidden");
 			return;
 		}
 		try {
@@ -16505,18 +16576,18 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 				unsupportedCount: entries.filter((entry) => entry.kind === "file" && entry.supported === false).length
 			});
 		} catch {
-			fail(res, 422, "folder-forbidden");
+			fail$1(res, 422, "folder-forbidden");
 		}
 	}
 	async confirm(located, body, res, signal) {
 		if (!["awaiting-input", "scheduled"].includes(located.job.status)) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		const notBeforeValue = body.notBefore ?? body.not_before;
 		const target = targetFromBody(body, located.job);
 		if (Object.prototype.hasOwnProperty.call(body, "folderPath") && Object.prototype.hasOwnProperty.call(body, "folder_path") || Object.prototype.hasOwnProperty.call(body, "notBefore") && Object.prototype.hasOwnProperty.call(body, "not_before")) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		if (!hasOnly(body, [
@@ -16532,17 +16603,17 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			"notBefore",
 			"not_before"
 		]) || body.consent !== true || !safeProvider(body.provider) || !safeModel(body.model) || !Array.isArray(body.docs) || body.docs.length > 50 || target === null) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		const docs = body.docs.map((item) => typeof item === "object" && item !== null ? item : null);
 		if (docs.some((doc) => doc === null || !validDocPath(doc.path) || typeof doc.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(doc.sha256))) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		const notBefore = normalizeNotBefore(notBeforeValue);
 		if (notBefore === null) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		const llm = this.ctx.get("llm");
@@ -16553,28 +16624,28 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			providerValid = false;
 		}
 		if (!providerValid) {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		try {
 			if (await promptBytesOf(located.root, located.job.prepareArtifactPath) > promptBudgetOf(this.ctx)) {
-				fail(res, 409, "input-too-large");
+				fail$1(res, 409, "input-too-large");
 				return;
 			}
 			const prepare = await loadPrepare(located.root, located.job.prepareArtifactPath);
 			const manifest = await readManifest(graphBaseDir(located.root, located.job.workspaceId));
 			if (!manifest || located.job.engineVersion !== "0.2.0" || manifest.engineVersion !== "0.2.0" || prepare.manifest.engineVersion !== "0.2.0" || manifest.sourceFingerprint !== located.job.sourceFingerprint || manifest.graphDigest !== located.job.graphDigest || prepare.prepareId !== located.job.prepareId) {
-				fail(res, 409, "stale-snapshot");
+				fail$1(res, 409, "stale-snapshot");
 				return;
 			}
 			if (docs.some((doc) => !prepare.references.some((ref) => ref.readable && ref.path === doc.path && ref.sha256 === doc.sha256))) {
-				fail(res, 422, "confirmation-invalid");
+				fail$1(res, 422, "confirmation-invalid");
 				return;
 			}
 			for (const doc of docs) {
 				const file = (await readPreparedSources(located.root, located.job.workspaceId, located.job.prepareArtifactPath, [], [doc.path], signal))[0];
 				if (!file || file.sha256 !== doc.sha256) {
-					fail(res, 409, "source-changed");
+					fail$1(res, 409, "source-changed");
 					return;
 				}
 			}
@@ -16582,7 +16653,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			if (llm?.resolveModelInfo) try {
 				await llm.resolveModelInfo(body.provider, body.model, signal);
 			} catch {
-				fail(res, 422, "confirmation-invalid");
+				fail$1(res, 422, "confirmation-invalid");
 				return;
 			}
 			const updated = await updateJobRecord(located.root, located.job.jobId, located.job.revision, {
@@ -16614,16 +16685,16 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 				"folder-forbidden",
 				"folder-changed"
 			].includes(cause.message) ? cause.message : "storage-error";
-			fail(res, statusCode(code), code);
+			fail$1(res, statusCode(code), code);
 		}
 	}
 	async nativePick(located, body, res, signal) {
 		if (!["awaiting-input", "scheduled"].includes(located.job.status)) {
-			fail(res, 409, "revision-conflict");
+			fail$1(res, 409, "revision-conflict");
 			return;
 		}
 		if (!hasOnly(body, ["kind"]) || body.kind !== "file" && body.kind !== "directory") {
-			fail(res, 422, "confirmation-invalid");
+			fail$1(res, 422, "confirmation-invalid");
 			return;
 		}
 		try {
@@ -16635,18 +16706,18 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 				selected = await capability.pick(signal);
 			} else selected = await (this.#nativeFilePicker ?? { pick: (abort) => pickNativeFile(abort, { defaultDirectory: located.root }) }).pick(signal);
 			if (signal.aborted) {
-				fail(res, 409, "picker-aborted");
+				fail$1(res, 409, "picker-aborted");
 				return;
 			}
 			if (selected === null) {
-				fail(res, 409, "picker-cancelled");
+				fail$1(res, 409, "picker-cancelled");
 				return;
 			}
 			ok(res, await normalizeNativePickedTarget(located.root, selected, kind));
 		} catch (cause) {
 			const message = cause instanceof Error ? cause.message : "";
 			const code = signal.aborted ? "picker-aborted" : PICKER_CODES.has(message) ? message : /unsupported|no supported|ENOENT|Cannot find (?:package|module)/i.test(message) ? "picker-unavailable" : "picker-failed";
-			fail(res, code === "picker-failed" ? 500 : 409, code);
+			fail$1(res, code === "picker-failed" ? 500 : 409, code);
 			return;
 		}
 	}
@@ -16656,12 +16727,12 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			"cancelled",
 			"interrupted"
 		].includes(located.job.status)) {
-			fail(res, 409, "job-active");
+			fail$1(res, 409, "job-active");
 			return;
 		}
 		const engine = this.ctx.get("iciEngine");
 		if (!engine) {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 			return;
 		}
 		try {
@@ -16671,7 +16742,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			}, signal);
 			if (!result.ok || result.value === void 0) {
 				const code = result.error?.code ?? "storage-error";
-				fail(res, statusCode(code), code);
+				fail$1(res, statusCode(code), code);
 				return;
 			}
 			ok(res, {
@@ -16680,7 +16751,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 				prepareArtifactPath: result.value.artifactPath
 			});
 		} catch {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 		}
 	}
 	/** TASK-102: the single Host-wide concurrency setting endpoint (same-origin + action header). */
@@ -16696,12 +16767,12 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			return;
 		}
 		if (typeof req.headers["content-type"] === "string" && !req.headers["content-type"].toLowerCase().startsWith("application/json")) {
-			fail(res, 415, "invalid-input");
+			fail$1(res, 415, "invalid-input");
 			return;
 		}
 		const body = await readBody$1(req);
 		if (body === null) {
-			fail(res, 413, "input-too-large");
+			fail$1(res, 413, "input-too-large");
 			return;
 		}
 		if (!hasOnly(body, [
@@ -16709,7 +16780,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			"maxPromptBytes",
 			"maxOutputTokens"
 		])) {
-			fail(res, 422, "invalid-input");
+			fail$1(res, 422, "invalid-input");
 			return;
 		}
 		if (![
@@ -16717,12 +16788,12 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			"maxPromptBytes",
 			"maxOutputTokens"
 		].some((key) => Object.prototype.hasOwnProperty.call(body, key))) {
-			fail(res, 422, "invalid-input");
+			fail$1(res, 422, "invalid-input");
 			return;
 		}
 		const config = this.ctx.get("iciExplainConfig");
 		if (config === void 0) {
-			fail(res, 500, "storage-error");
+			fail$1(res, 500, "storage-error");
 			return;
 		}
 		let result = {
@@ -16735,20 +16806,20 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 		if (Object.prototype.hasOwnProperty.call(body, "maxConcurrent")) result = await config.setMaxConcurrent(body.maxConcurrent);
 		if (result.ok && Object.prototype.hasOwnProperty.call(body, "maxPromptBytes")) {
 			if (config.setMaxPromptBytes === void 0) {
-				fail(res, 500, "storage-error");
+				fail$1(res, 500, "storage-error");
 				return;
 			}
 			result = await config.setMaxPromptBytes(body.maxPromptBytes);
 		}
 		if (result.ok && Object.prototype.hasOwnProperty.call(body, "maxOutputTokens")) {
 			if (config.setMaxOutputTokens === void 0) {
-				fail(res, 500, "storage-error");
+				fail$1(res, 500, "storage-error");
 				return;
 			}
 			result = await config.setMaxOutputTokens(body.maxOutputTokens);
 		}
 		if (!result.ok) {
-			fail(res, result.code === "invalid-input" ? 422 : 500, result.code);
+			fail$1(res, result.code === "invalid-input" ? 422 : 500, result.code);
 			return;
 		}
 		ok(res, {
@@ -16772,14 +16843,14 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 		const id = isBatch || isJobScope ? parts[1] : parts[0];
 		const action = isBatch || isJobScope ? parts[2] : parts[1];
 		if (!id || !action || !/^[a-f0-9]{16}$/.test(id)) {
-			fail(res, 404, "job-missing");
+			fail$1(res, 404, "job-missing");
 			return;
 		}
 		if (isBatch) {
 			if (req.method === "GET" && action === "status") {
 				const header = await this.locateBatchHeader(id);
 				if (!header) {
-					fail(res, 404, "job-missing");
+					fail$1(res, 404, "job-missing");
 					return;
 				}
 				await this.batchStatus(header, url, res);
@@ -16787,7 +16858,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			}
 			const located = await this.locateBatch(id);
 			if (!located) {
-				fail(res, 404, "job-missing");
+				fail$1(res, 404, "job-missing");
 				return;
 			}
 			if (req.method !== "POST" || ![
@@ -16807,14 +16878,14 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 				return;
 			}
 			if ((action === "confirm" || action === "native-pick" || action === "settings") && typeof req.headers["content-type"] === "string" && !req.headers["content-type"].toLowerCase().startsWith("application/json")) {
-				fail(res, 415, action === "settings" ? "invalid-input" : "confirmation-invalid");
+				fail$1(res, 415, action === "settings" ? "invalid-input" : "confirmation-invalid");
 				return;
 			}
 			const controller = new AbortController();
 			req.on("aborted", () => controller.abort());
 			const body = await readBody$1(req);
 			if (body === null) {
-				fail(res, 413, "input-too-large");
+				fail$1(res, 413, "input-too-large");
 				return;
 			}
 			if (action === "settings") {
@@ -16838,7 +16909,7 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 		}
 		const located = await this.locate(id);
 		if (!located) {
-			fail(res, 404, "job-missing");
+			fail$1(res, 404, "job-missing");
 			return;
 		}
 		if (req.method === "GET" && action === "status") {
@@ -16865,14 +16936,14 @@ var ExplainRoutesService = class ExplainRoutesService extends Service {
 			return;
 		}
 		if ((action === "confirm" || action === "native-pick") && typeof req.headers["content-type"] === "string" && !req.headers["content-type"].toLowerCase().startsWith("application/json")) {
-			fail(res, 415, "confirmation-invalid");
+			fail$1(res, 415, "confirmation-invalid");
 			return;
 		}
 		const controller = new AbortController();
 		req.on("aborted", () => controller.abort());
 		const body = await readBody$1(req);
 		if (body === null) {
-			fail(res, 413, "input-too-large");
+			fail$1(res, 413, "input-too-large");
 			return;
 		}
 		if (action === "confirm") {
@@ -28832,7 +28903,7 @@ const GLOBAL_KEY = "global";
 const MAX_SAFE_REVISION = Number.MAX_SAFE_INTEGER;
 const SERVICE_DISPOSED_MESSAGE = "IMO skill activation service is disposed";
 const activationControllers = /* @__PURE__ */ new WeakMap();
-const activationStateSchema = object({
+const activationStateSchema = object$1({
 	scope: literal("global"),
 	initialized: literal(true),
 	enabledNames: array(string()),
@@ -29264,12 +29335,13 @@ function workspaceScopeKey(workspaceId, cwd) {
 /** Legacy ungrouped key; existing records are deliberately never migrated. */
 const ACTIVE_KEY = "global";
 const MAX_REVISION = Number.MAX_SAFE_INTEGER;
-const activeProfileRecordSchema = object({
+const activeProfileRecordSchema = object$1({
 	profileName: string().min(1).nullable(),
 	revision: number().int().nonnegative().max(MAX_REVISION),
 	updatedAt: string().datetime({ offset: true }),
 	/** Hash only: a workspace path change must invalidate old selection state. */
-	workspaceCwdDigest: string().regex(/^sha256:[a-f0-9]{64}$/u).optional()
+	workspaceCwdDigest: string().regex(/^sha256:[a-f0-9]{64}$/u).optional(),
+	credentialScope: _enum(["workspace", "global"]).optional()
 }).strict();
 const activeProfileDomain = defineDomain({
 	name: "workbench_active_profile",
@@ -29403,6 +29475,7 @@ var ImoActiveProfileService = class extends Service {
 			};
 			const record = {
 				profileName,
+				...profile.scope === "workspace" || profile.scope === "global" ? { credentialScope: profile.scope } : {},
 				revision: previous === void 0 ? 1 : previous.revision + 1,
 				updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
 				...workspaceId === void 0 || workspaceId === null ? {} : { workspaceCwdDigest: digest(currentScope.value.cwd) }
@@ -29450,7 +29523,8 @@ var ImoActiveProfileService = class extends Service {
 		const record = {
 			profileName: profile?.profileName ?? null,
 			revision: 1,
-			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+			updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+			...profile?.scope === "workspace" || profile?.scope === "global" ? { credentialScope: profile.scope } : {}
 		};
 		try {
 			await this.#table.put(key, record);
@@ -29481,6 +29555,7 @@ var ImoActiveProfileService = class extends Service {
 		const profile = selected === null ? void 0 : fast.value.profiles.find((item) => item.profileName === selected);
 		const record = {
 			profileName: profile?.profileName ?? null,
+			...profile?.scope === "workspace" || profile?.scope === "global" ? { credentialScope: profile.scope } : {},
 			revision: 1,
 			updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
 			workspaceCwdDigest: digest(cwd)
@@ -29517,18 +29592,20 @@ var ImoActiveProfileService = class extends Service {
 					...this.view(record),
 					activeProfileName: null,
 					storedProfileName: record.profileName,
+					storedCredentialScope: record.credentialScope,
 					status: "unavailable",
 					code: "unavailable"
 				}
 			};
 		}
-		const profile = listed.value.profiles.find((item) => item.profileName === record.profileName);
+		const profile = listed.value.profiles.find((item) => item.profileName === record.profileName && (record.credentialScope === void 0 || item.scope === record.credentialScope));
 		if (profile === void 0) return {
 			ok: true,
 			value: {
 				...this.view(record),
 				activeProfileName: null,
 				storedProfileName: record.profileName,
+				storedCredentialScope: record.credentialScope,
 				status: "missing",
 				code: "missing"
 			}
@@ -30529,6 +30606,10 @@ const EMPTY_DETAIL = "No valid skills found. Skills require a SKILL.md with name
 const MARKER = "Available Skills";
 const MAX_GROUP_LENGTH = 128;
 const MAX_SKILL_NAME_LENGTH = 128;
+const NPM_SIZE = String.raw`(?:(?:[0-9]{1,3}|10[01][0-9]|102[0-3]) B|(?:[0-9]{1,2}\.[0-9]|100\.0|[1-9][0-9]{2,}) (?:KB|MB|GB))`;
+const NPM_DOWNLOAD = new RegExp(`^Downloading @insuremo/skills from npm registry \\((${NPM_SIZE})(?: / (${NPM_SIZE}))?\\)\\.\\.\\.$`, "u");
+const NPM_FALLBACK = /^Git (?:host unreachable — using|sync failed — falling back to) npm registry \(@insuremo\/skills\)$/u;
+const NPM_RESOLVED = /^Package resolved:\s+@insuremo\/skills@[A-Za-z0-9][A-Za-z0-9._+-]*$/u;
 const PREAMBLE_ALLOWED = [
 	/^skills$/u,
 	/^Tip: use the --yes \(-y\) and --global \(-g\) flags to install without prompts\.$/u,
@@ -30549,7 +30630,7 @@ const PREAMBLE_ALLOWED = [
 	FOUND
 ];
 /**
-* Parse the POC `@insuremo/skills-tool@1.1.2 add -l` stream.
+* Parse the known `@insuremo/skills-tool add -l` streams (1.1.2 and 1.2.2).
 *
 * `add -l` has no machine-readable mode (the CLI's `list --json` is only the
 * installed inventory), so this parser deliberately accepts one known human
@@ -30584,9 +30665,19 @@ function parseSkillCatalogOutput(output) {
 		ok: false,
 		reason: foundCount === 0 ? "empty" : "oversized"
 	};
+	let inNpmFallback = false;
 	for (const line of lines.slice(0, markerIndex)) {
 		const text = lineText(line);
 		if (text.length === 0) continue;
+		if (NPM_FALLBACK.test(text)) inNpmFallback = true;
+		else if (NPM_RESOLVED.test(text) || text === "Discovering skills..." || FOUND.test(text)) inNpmFallback = false;
+		if (text === "Probing npm registry...│" || text === "Probing npm registry..." || NPM_DOWNLOAD.test(text)) {
+			if (!inNpmFallback) return {
+				ok: false,
+				reason: "format"
+			};
+			continue;
+		}
 		if (!PREAMBLE_ALLOWED.some((pattern) => pattern.test(text)) && !isLogoLine(text)) return {
 			ok: false,
 			reason: "format"
@@ -35725,6 +35816,5289 @@ function unknownConfigKeys(config) {
 	return found.slice(0, 20);
 }
 //#endregion
+//#region src/release/repository-address.ts
+/** Shared by the pane and Host so credential-bearing input is rejected before a request. */
+function repositoryAddress(value) {
+	if (value.length > 2048 || /[\x00-\x20\x7f]/.test(value) || !/^(?:https:\/\/|ssh:\/\/(?:git@)?)(?:[A-Za-z0-9.-]+|\[[A-Fa-f0-9:]+\])(?::[0-9]+)?\/[A-Za-z0-9._~/-]+$/i.test(value)) return null;
+	try {
+		const url = new URL(value);
+		return url.pathname === "/" ? null : url.toString();
+	} catch {
+		return null;
+	}
+}
+//#endregion
+//#region src/release/git.ts
+const worktreeSubdir = (root, cwd) => relative(root, cwd).split(sep).join("/");
+/** Only fixed categories cross the subprocess boundary. Bare 403/404 can mean denied access or a missing repo. */
+function classifyGitFailure(stderr, operation) {
+	if (operation === "rev-parse" && /^fatal: not a git repository(?:\s|$)/m.test(stderr)) return "not-worktree";
+	if (operation === "ls-remote" && (/^fatal: could not read (?:Username|Password) for [^\r\n]+: terminal prompts disabled\r?$/m.test(stderr) || /^fatal: Authentication failed for /m.test(stderr) || /^fatal: unable to access [^\r\n]+: The requested URL returned error: 401\r?$/m.test(stderr) || /^[^\s@]+@[^\s:]+: Permission denied \((?:publickey|password|keyboard-interactive)(?:,[a-z-]+)*\)\.\r?$/m.test(stderr))) return "auth-required";
+}
+async function call(git, cwd, args, message) {
+	try {
+		const result = await git(cwd, args);
+		if (result.code === 0) return result.stdout;
+		if (result.diagnostic === "auth-required") message = "Git authentication is required. Reconnect the repository and retry.";
+	} catch {}
+	throw new Error(message);
+}
+async function discoverRepositories(git, cwd) {
+	const result = await git(cwd, ["rev-parse", "--show-toplevel"]);
+	const empty = {
+		repositories: [],
+		subdirectory: "",
+		defaultRemote: null
+	};
+	if (result.code !== 0) return {
+		...empty,
+		state: result.diagnostic === "missing" ? "missing" : result.diagnostic === "not-worktree" ? "unlinked" : "unavailable"
+	};
+	const root = result.stdout.trim();
+	const subdirectory = worktreeSubdir(root, cwd);
+	if (!isAbsolute(root) || subdirectory === ".." || subdirectory.startsWith("../") || isAbsolute(subdirectory) || subdirectory.length > 255 || subdirectory && !safePath(subdirectory)) return {
+		...empty,
+		state: "unavailable"
+	};
+	const remotes = await git(root, ["remote"]);
+	if (remotes.code !== 0) return {
+		...empty,
+		state: "unavailable"
+	};
+	const names = remotes.stdout.split(/\r?\n/).filter(Boolean);
+	if (!names.length) return {
+		...empty,
+		state: "unlinked",
+		subdirectory
+	};
+	if (names.length > 64 || names.some((name) => !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/.test(name))) return {
+		...empty,
+		state: "unavailable"
+	};
+	const repositories = [];
+	for (const name of names) {
+		const remote = await git(root, [
+			"remote",
+			"get-url",
+			"--",
+			name
+		]);
+		if (remote.code !== 0) return {
+			...empty,
+			state: "unavailable"
+		};
+		repositories.push({
+			name,
+			address: repositoryAddress(remote.stdout.trim())
+		});
+	}
+	const suitable = repositories.filter((item) => item.address);
+	return {
+		state: "configured",
+		repositories,
+		subdirectory,
+		defaultRemote: suitable.find((item) => item.name === "origin")?.name ?? (suitable.length === 1 ? suitable[0].name : null)
+	};
+}
+const sha$1 = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+async function listBranches(git, cwd, repository) {
+	const address = repositoryAddress(repository);
+	if (!address) return { state: "unsupported" };
+	const result = await git(cwd, [
+		"ls-remote",
+		"--symref",
+		"--",
+		address,
+		"HEAD",
+		"refs/heads/*"
+	]);
+	if (result.code !== 0) {
+		if (result.diagnostic === "auth-required") return {
+			state: "auth-required",
+			transport: address.startsWith("ssh:") ? "ssh" : "https",
+			command: `git ls-remote --symref -- "${address}" HEAD "refs/heads/*"`
+		};
+		return { state: result.diagnostic === "missing" || result.diagnostic === "unavailable" ? result.diagnostic : "failed" };
+	}
+	const branches = /* @__PURE__ */ new Set();
+	let head;
+	for (const line of result.stdout.split(/\r?\n/)) {
+		const [commit, ref, extra] = line.split("	");
+		if (extra !== void 0 || !ref || !commit) continue;
+		if (ref === "HEAD" && commit.startsWith("ref: refs/heads/")) head = commit.slice(16);
+		if (sha$1.test(commit) && ref.startsWith("refs/heads/")) {
+			const branch = ref.slice(11);
+			if (branch.length > 0 && branch.length <= 255 && !/[\x00-\x20\x7f]/.test(branch)) branches.add(branch);
+		}
+	}
+	return {
+		state: "connected",
+		branches: [...branches].sort(),
+		defaultBranch: head && branches.has(head) ? head : null
+	};
+}
+function safePath(path) {
+	return path.split("/").every((part) => !!part && part !== "." && part !== ".." && !/^[.]git$/i.test(part) && !/[\\:\x00-\x1f]/.test(part));
+}
+/**
+* Fetch the selected remote branch and enumerate its project-relative iComposer
+* code paths. Every call performs its own fetch into a throwaway bare
+* repository, so the reported commit is the one this fetch resolved — never a
+* cached remote ref, a previous result, or the local worktree HEAD. Only tree
+* paths are read: no blob is opened and no file body enters the preview.
+*/
+async function fetchGitTree(git, root, input, include) {
+	const address = repositoryAddress(input.repository);
+	if (!address) throw new Error("Unsupported Git repository address");
+	if (!input.branch || input.branch.startsWith("-") || input.branch.length > 255 || /[\x00-\x20]/.test(input.branch)) throw new Error("Invalid Git branch");
+	if (input.subdirectory && !safePath(input.subdirectory)) throw new Error("Invalid Git source subdirectory");
+	const cwd = await mkdtemp(join(root, "source-"));
+	try {
+		await call(git, cwd, ["init", "--bare"], "Cannot initialize source snapshot");
+		const ref = `refs/heads/${input.branch}`;
+		await call(git, cwd, ["check-ref-format", ref], "Invalid Git branch");
+		await call(git, cwd, [
+			"fetch",
+			"--no-tags",
+			"--no-recurse-submodules",
+			"--depth=1",
+			"--",
+			address,
+			ref
+		], "Cannot fetch Git branch");
+		const commit = (await call(git, cwd, [
+			"rev-parse",
+			"--verify",
+			"FETCH_HEAD^{commit}"
+		], "Cannot pin Git commit")).trim();
+		if (!sha$1.test(commit)) throw new Error("Invalid Git commit");
+		const listing = await git(cwd, [
+			"ls-tree",
+			"-r",
+			"-z",
+			"--name-only",
+			"--full-tree",
+			commit
+		]);
+		if (listing.code !== 0 || listing.diagnostic !== void 0) throw new Error("Cannot list Git tree paths");
+		if (listing.stdout.length > 0 && !listing.stdout.endsWith("\0")) throw new Error("Git tree path listing was truncated");
+		const prefix = input.subdirectory ? `${input.subdirectory}/` : "";
+		const paths = [];
+		for (const entry of listing.stdout.split("\0")) {
+			if (!entry) continue;
+			const path = prefix && entry.startsWith(prefix) ? entry.slice(prefix.length) : prefix ? void 0 : entry;
+			if (path === void 0) continue;
+			if (!path || path.startsWith("/") || path.includes("\\") || /[\x00-\x1f]/.test(path)) throw new Error("Git tree contains an unsupported path");
+			if (include && !include(path)) continue;
+			paths.push(path);
+		}
+		if (input.subdirectory && paths.length === 0) throw new Error("Git source subdirectory is missing or invalid");
+		return {
+			repository: address,
+			branch: input.branch,
+			commit,
+			subdirectory: input.subdirectory,
+			fetchedAt: (/* @__PURE__ */ new Date()).toISOString(),
+			paths
+		};
+	} finally {
+		await rm(cwd, {
+			recursive: true,
+			force: true
+		});
+	}
+}
+//#endregion
+//#region src/release/paths.ts
+/**
+* Project-relative iComposer code paths: the only thing the Release preview
+* compares. Nothing here reads file bodies — a path either exists on a side or
+* it does not, and identical paths are omitted regardless of their contents.
+*
+* Path shape: `src/dev/<RecordUsage>/<Group>/<Kind>/<Asset>/<file…>`.
+* Kinds are the ones the Release scope owns (api, function, model); batch and
+* hook assets stay out of scope. File types are the ones a scoped IMO download
+* writes (.groovy source and .json model documents), so both sides are
+* enumerated with the same rule.
+*/
+const SOURCE_LEVELS = [
+	"Platform",
+	"BusinessCore",
+	"BusinessRegion",
+	"Tenant"
+];
+const SCOPED_KINDS = [
+	"api",
+	"function",
+	"model"
+];
+/** A listing beyond this size is refused, never truncated silently. */
+const MAX_SCOPED_PATHS = 2e4;
+const segment$6 = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/u;
+/** The last segment names the file: a scoped source or model document. Directories may nest. */
+const file = /^[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:groovy|json)$/u;
+/** Parse one project-relative path, or explain why it is not a Release code path. */
+function parseCodePath(path) {
+	if (typeof path !== "string" || path.length > 4096 || path.includes("\\") || /[\x00-\x1f]/.test(path)) return { reason: "unsupported-path" };
+	const parts = path.split("/");
+	if (parts.length < 7 || parts[0] !== "src" || parts[1] !== "dev") return { reason: "unsupported-path" };
+	const [recordUsage, group, kind, asset, ...rest] = parts.slice(2);
+	if (!rest.length || rest.some((part) => !segment$6.test(part)) || !segment$6.test(asset) || !segment$6.test(group)) return { reason: "unsupported-path" };
+	if (!SOURCE_LEVELS.includes(recordUsage)) return { reason: "unknown-level" };
+	if (!SCOPED_KINDS.includes(kind)) return { reason: "unsupported-kind" };
+	const name = rest.join("/");
+	if (!file.test(rest.at(-1))) return { reason: "unsupported-file" };
+	return {
+		path,
+		recordUsage,
+		group,
+		kind,
+		asset,
+		file: name
+	};
+}
+/**
+* Keep only Release code paths, sorted and de-duplicated. `strict` turns the
+* first unusable path into an error, which is what a Git tree must do: a
+* repository layout that cannot be read completely is not a comparable side.
+*/
+function codePaths(paths, strict) {
+	if (paths.length > 2e4) return {
+		paths: [],
+		issue: { reason: "too-many-paths" }
+	};
+	const kept = /* @__PURE__ */ new Set();
+	for (const path of paths) {
+		const parsed = parseCodePath(path);
+		if ("reason" in parsed) {
+			if (strict) return {
+				paths: [],
+				issue: parsed
+			};
+			continue;
+		}
+		kept.add(parsed.path);
+		if (kept.size > 2e4) return {
+			paths: [],
+			issue: { reason: "too-many-paths" }
+		};
+	}
+	return { paths: [...kept].sort((left, right) => left < right ? -1 : left > right ? 1 : 0) };
+}
+/** Human-readable reason for a scope the preview could not read fully. */
+function pathIssueText(issue) {
+	switch (issue?.reason) {
+		case "too-many-paths": return `the scoped listing exceeds ${MAX_SCOPED_PATHS} paths`;
+		case "unknown-level": return "a path uses an unsupported record-usage level";
+		case "unsupported-kind": return "a path uses an unsupported asset kind";
+		case "unsupported-file": return "a path uses an unsupported file type";
+		case "unsupported-path": return "a path is not a supported src/dev code path";
+		default: return "the scoped listing could not be read";
+	}
+}
+//#endregion
+//#region src/release/plan.ts
+const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const scopeKey$1 = (scope) => JSON.stringify([
+	scope.recordUsage,
+	scope.module,
+	scope.group
+]);
+const inScope = (asset, scope) => scopeKey$1(asset) === scopeKey$1(scope);
+function canonical(value) {
+	if (Array.isArray(value)) return value.map(canonical);
+	if (!value || typeof value !== "object") return value;
+	return Object.fromEntries(Object.entries(value).sort(([a], [b]) => compare(a, b)).map(([key, item]) => [key, canonical(item)]));
+}
+const fingerprint = (value) => `sha256:${createHash("sha256").update(JSON.stringify(canonical(value))).digest("hex")}`;
+const categories = [
+	"added",
+	"deleted",
+	"unconfirmed"
+];
+const rowKey = (scope, path) => JSON.stringify([
+	scope.recordUsage,
+	scope.module,
+	scope.group,
+	path
+]);
+/**
+* Compare two path sets for one explicitly attested scope.
+*
+* - A path the environment download enumerated and the Git tree does not have is
+*   `deleted`: the Git side is complete here, so the absence is proven.
+* - A path the Git tree has and the download did not enumerate is `added` only
+*   when the download was read completely. With a partial read it is
+*   `unconfirmed`: the path may well exist in the environment.
+* - A path on both sides is omitted whatever the contents are.
+*
+* A receipt whose provenance is ambiguous never reaches this function: the
+* loader refuses that scope outright, so neither direction can use its files.
+*/
+function comparePaths(input) {
+	const { scope, provenance, source, baseline } = input;
+	if (![
+		scope.recordUsage,
+		scope.module,
+		scope.group
+	].every((field) => field.trim())) throw new Error("Source and environment must attest the same explicit scope");
+	if (!inScope(baseline.scope, scope)) throw new Error("Source and environment must attest the same explicit scope");
+	if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(provenance.commit)) throw new Error("Invalid pinned Git commit");
+	const environment = new Set(baseline.paths);
+	const branch = new Set(source);
+	const rows = [];
+	for (const path of branch) {
+		if (environment.has(path)) continue;
+		rows.push({
+			key: rowKey(scope, path),
+			path,
+			scope: { ...scope },
+			category: baseline.complete ? "added" : "unconfirmed"
+		});
+	}
+	for (const path of environment) if (!branch.has(path)) rows.push({
+		key: rowKey(scope, path),
+		path,
+		scope: { ...scope },
+		category: "deleted"
+	});
+	rows.sort((left, right) => compare(left.path, right.path) || compare(left.category, right.category));
+	const count = (category) => rows.filter((row) => row.category === category).length;
+	const totals = {
+		added: count("added"),
+		deleted: count("deleted"),
+		unconfirmed: count("unconfirmed")
+	};
+	const recheck = baseline.recheck;
+	const recheckNote = recheck === void 0 || recheck.checked === 0 ? "" : `; ${recheck.verified} omitted Function path(s) were verified by exact name` + (recheck.failed > 0 ? `, ${recheck.failed} could not be verified` : "") + (recheck.overBudget > 0 ? `, ${recheck.overBudget} exceeded the recheck bound` : "");
+	const diagnostic = baseline.complete ? void 0 : {
+		scope: { ...scope },
+		reason: `environment-incomplete: ${baseline.issue ?? "the scoped download was not read completely"}; ` + (totals.unconfirmed > 0 ? `${totals.unconfirmed} Git-only path(s) are unconfirmed additions, not proven ones` : "no Git-only path was left unconfirmed") + recheckNote
+	};
+	return {
+		rows,
+		totals,
+		...diagnostic ? { diagnostic } : {}
+	};
+}
+function makePathPlan(input) {
+	const { workspace, revision, target, scope, provenance, source, baseline } = structuredClone(input);
+	const { rows, totals, diagnostic } = comparePaths({
+		scope,
+		provenance,
+		source,
+		baseline
+	});
+	const summary = {
+		workspace,
+		revision,
+		target,
+		scope,
+		observed: true,
+		source: {
+			repository: provenance.repository,
+			branch: provenance.branch,
+			commit: provenance.commit,
+			subdirectory: provenance.subdirectory,
+			fetchedAt: provenance.fetchedAt
+		},
+		totals
+	};
+	const diagnostics = diagnostic ? [diagnostic] : [];
+	const digest = fingerprint({
+		...summary,
+		rows,
+		diagnostics,
+		sourcePaths: source,
+		environmentComplete: baseline.complete
+	});
+	return {
+		...summary,
+		id: randomUUID(),
+		digest,
+		diagnostics,
+		rows,
+		canExecute: false
+	};
+}
+/**
+* Automatic scope: every `src/dev/<Level>/<Group>/` bucket in the fetched
+* branch is compared on its own. A bucket the environment cannot resolve, or
+* whose scoped download is incomplete, contributes only its additions and one
+* diagnostic; it never invents deletions and never blocks the other buckets.
+*/
+function makePathAutoPlan(input) {
+	const { workspace, revision, target, source, baseline } = structuredClone(input);
+	if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(source.provenance.commit)) throw new Error("Invalid pinned Git commit");
+	if (![
+		target.environment,
+		target.gateway,
+		target.tenant
+	].every((value) => typeof value === "string" && value.trim())) throw new Error("Invalid release target");
+	if (!source.buckets.length) throw new Error("No api, function, or model paths were found under src/dev in the fetched branch");
+	const rows = [];
+	const totals = {
+		added: 0,
+		deleted: 0,
+		unconfirmed: 0
+	};
+	const diagnostics = [];
+	const scopes = [];
+	for (const bucket of source.buckets) {
+		const status = baseline.scopes.find((entry) => entry.scope.recordUsage === bucket.scope.recordUsage && entry.scope.group === bucket.scope.group);
+		if (!status) throw new Error("Environment scopes did not cover the source scopes");
+		const { recordUsage, group } = bucket.scope;
+		if (status.state === "blocked") {
+			const module = status.module ?? "";
+			const reason = `environment-${status.reason}`;
+			diagnostics.push({
+				scope: {
+					recordUsage,
+					module,
+					group
+				},
+				reason
+			});
+			scopes.push({
+				recordUsage,
+				group,
+				module,
+				state: "blocked",
+				reason,
+				source: bucket.paths.length,
+				environment: 0
+			});
+			continue;
+		}
+		const scope = {
+			recordUsage,
+			module: status.module,
+			group
+		};
+		const plan = makePathPlan({
+			workspace,
+			revision,
+			target,
+			scope,
+			provenance: source.provenance,
+			source: bucket.paths,
+			baseline: {
+				scope,
+				paths: status.paths,
+				complete: status.complete,
+				...status.issue ? { issue: status.issue } : {},
+				observed: true
+			}
+		});
+		rows.push(...plan.rows);
+		totals.added += plan.totals.added;
+		totals.deleted += plan.totals.deleted;
+		totals.unconfirmed += plan.totals.unconfirmed;
+		diagnostics.push(...plan.diagnostics);
+		scopes.push({
+			recordUsage,
+			group,
+			module: status.module,
+			state: "observed",
+			source: bucket.paths.length,
+			environment: status.paths.length
+		});
+	}
+	rows.sort((left, right) => compare(left.path, right.path) || compare(left.category, right.category));
+	const summary = {
+		workspace,
+		revision,
+		target,
+		observed: true,
+		source: {
+			repository: source.provenance.repository,
+			branch: source.provenance.branch,
+			commit: source.provenance.commit,
+			subdirectory: source.provenance.subdirectory,
+			fetchedAt: source.provenance.fetchedAt
+		},
+		scopes,
+		totals
+	};
+	const digest = fingerprint({
+		...summary,
+		rows,
+		diagnostics,
+		sourceBuckets: source.buckets
+	});
+	return {
+		...summary,
+		id: randomUUID(),
+		digest,
+		diagnostics,
+		rows,
+		canExecute: false
+	};
+}
+/**
+* Explicitly selected scopes: one fresh fetch feeds every selected scope, each
+* scope keeps its own environment read and status, and the rows are merged by
+* project-relative path so a path selected through two scopes is reported once
+* while still naming every scope that owns it.
+*/
+function makePathScopesPlan(input) {
+	const { workspace, revision, target, provenance, entries } = structuredClone(input);
+	const skipped = structuredClone(input.skipped ?? []);
+	if (!entries.length) throw new Error("Select at least one Release scope, or clear them to compare automatically");
+	if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(provenance.commit)) throw new Error("Invalid pinned Git commit");
+	const merged = /* @__PURE__ */ new Map();
+	const scopes = [];
+	const diagnostics = [];
+	const totals = {
+		added: 0,
+		deleted: 0,
+		unconfirmed: 0
+	};
+	const order = (scope) => [
+		scope.recordUsage,
+		scope.module,
+		scope.group
+	];
+	const sorted = [...entries].sort((left, right) => {
+		const a = order(left.scope);
+		const b = order(right.scope);
+		for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+		return 0;
+	});
+	for (const entry of sorted) {
+		const plan = makePathPlan({
+			workspace,
+			revision,
+			target,
+			scope: entry.scope,
+			provenance,
+			source: entry.source,
+			baseline: entry.baseline
+		});
+		for (const row of plan.rows) {
+			const previous = merged.get(row.path);
+			if (previous === void 0) merged.set(row.path, {
+				scope: row.scope,
+				scopes: [row.scope],
+				category: row.category
+			});
+			else if (!previous.scopes.some((scope) => scopeKey$1(scope) === scopeKey$1(row.scope))) previous.scopes.push(row.scope);
+		}
+		for (const diagnostic of plan.diagnostics) diagnostics.push({ ...diagnostic });
+		scopes.push({
+			recordUsage: entry.scope.recordUsage,
+			group: entry.scope.group,
+			module: entry.scope.module,
+			state: "observed",
+			...plan.diagnostics.length > 0 ? { reason: plan.diagnostics[0].reason } : {},
+			source: entry.source.length,
+			environment: entry.baseline.paths.length
+		});
+	}
+	for (const skip of skipped) {
+		diagnostics.push({
+			scope: { ...skip.scope },
+			reason: skip.reason
+		});
+		scopes.push({
+			recordUsage: skip.scope.recordUsage,
+			group: skip.scope.group,
+			module: skip.scope.module,
+			state: "blocked",
+			reason: skip.reason,
+			source: 0,
+			environment: 0
+		});
+	}
+	const rows = [...merged.entries()].map(([path, value]) => ({
+		key: rowKey(value.scope, path),
+		path,
+		scope: value.scope,
+		scopes: value.scopes,
+		category: value.category
+	})).sort((left, right) => compare(left.path, right.path) || compare(left.category, right.category));
+	for (const row of rows) {
+		if (row.category === "added") totals.added += 1;
+		else if (row.category === "deleted") totals.deleted += 1;
+		else totals.unconfirmed += 1;
+		if (row.scopes && row.scopes.length > 1) diagnostics.push({
+			scope: { ...row.scope },
+			reason: `path-shared-by: ${row.scopes.map((scope) => order(scope).join(" / ")).join(", ")}`
+		});
+	}
+	const summary = {
+		workspace,
+		revision,
+		target,
+		observed: true,
+		source: {
+			repository: provenance.repository,
+			branch: provenance.branch,
+			commit: provenance.commit,
+			subdirectory: provenance.subdirectory,
+			fetchedAt: provenance.fetchedAt
+		},
+		scopes,
+		totals
+	};
+	const digest = fingerprint({
+		...summary,
+		rows,
+		diagnostics,
+		sourceScopes: entries.map((entry) => ({
+			scope: entry.scope,
+			paths: entry.source
+		})),
+		skipped
+	});
+	return {
+		...summary,
+		id: randomUUID(),
+		digest,
+		diagnostics,
+		rows,
+		canExecute: false
+	};
+}
+function pagePathPlan(plan, query = {}) {
+	const { category, offset = 0, limit = 50, prefix } = query;
+	if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 200) throw new Error("Invalid page");
+	if (category !== void 0 && !categories.includes(category)) throw new Error("Invalid page");
+	if (prefix !== void 0 && (prefix.length > 2048 || /[\x00-\x1f]/.test(prefix))) throw new Error("Invalid page");
+	const filtered = plan.rows.filter((row) => (!category || row.category === category) && (!prefix || row.path.startsWith(prefix)));
+	const items = filtered.slice(offset, offset + limit).map((row) => ({
+		key: row.key,
+		path: row.path,
+		category: row.category,
+		recordUsage: row.scope.recordUsage,
+		group: row.scope.group
+	}));
+	return structuredClone({
+		items,
+		totals: plan.totals,
+		diagnostics: plan.diagnostics,
+		matched: filtered.length,
+		next: offset + limit < filtered.length ? offset + limit : null
+	});
+}
+/** The preview is read-only: a confirmed path plan has nothing to execute here. */
+function decidePathPlan(plan, request) {
+	if (request.workspace !== plan.workspace || request.revision !== plan.revision || request.id !== plan.id || request.digest !== plan.digest || fingerprint(request.target) !== fingerprint(plan.target)) return { status: "stale-plan" };
+	return request.decision === "reject" ? { status: "rejected" } : { status: "execution-unavailable" };
+}
+/** Validate a scoped listing before it becomes a comparison side. */
+function attestedPaths(paths, strict) {
+	const result = codePaths(paths, strict);
+	return result.issue ? {
+		paths: result.paths,
+		issue: pathIssueText(result.issue)
+	} : { paths: result.paths };
+}
+//#endregion
+//#region src/release/snapshot.ts
+const scopePath = (scope) => `src/dev/${scope.recordUsage}/${scope.group}/`;
+/**
+* The Git side of every selected scope, from one fetch. The module is only the
+* environment-side owner, so two selected scopes that differ only by module own
+* the same directory; the caller detects that and refuses to double count.
+*/
+function pathsForScope(paths, scope) {
+	const { paths: attested, issue } = attestedPaths(paths.filter((path) => releaseSourcePath(scope, path)), true);
+	if (issue) throw invalid(issue);
+	return attested;
+}
+/**
+* The one scope a fetch needs: `src/dev/<RecordUsage>/<Group>/` for the kinds
+* the Release scope owns. Filtering the Git listing here keeps the read to the
+* compared scopes instead of pulling the whole repository tree around.
+*/
+function releaseSourcePath(scope, path) {
+	const prefix = scopePath(scope);
+	if (!path.startsWith(prefix)) return false;
+	const [kind] = path.slice(prefix.length).split("/");
+	return kind !== void 0 && SCOPED_KINDS.includes(kind);
+}
+/** Project directories that hold comparable `src/dev/<Level>/<Group>/` code. */
+function projectDirectories(paths) {
+	const found = /* @__PURE__ */ new Set();
+	for (const path of paths) {
+		const at = path.indexOf("src/dev/");
+		if (at < 0 || at > 0 && path[at - 1] !== "/") continue;
+		if ("reason" in parseCodePath(path.slice(at))) continue;
+		found.add(at === 0 ? "" : path.slice(0, at - 1));
+		if (found.size > 64) break;
+	}
+	return [...found].sort((left, right) => left === "" ? -1 : right === "" ? 1 : left.localeCompare(right));
+}
+const invalid = (issue) => /* @__PURE__ */ new Error(`Source scope is unproven. ${issue}. Check the src/dev asset layout in the fetched branch.`);
+//#endregion
+//#region src/release/preview-action.ts
+const target = object$1({
+	profile: string().max(128),
+	revision: number().int().nonnegative(),
+	environment: string().max(512),
+	gateway: string().max(512),
+	tenant: string().max(512),
+	credentialScope: _enum(["workspace", "global"]),
+	/** Optional trusted tenant origin; absent for legacy profiles. */
+	tenantDomain: string().max(512).optional()
+}).strict();
+const workspaceId = string();
+const planId = uuid();
+const previewRequest = [object$1({
+	operation: literal("prepare"),
+	workspaceId,
+	revision: number().int().nonnegative(),
+	target
+}).strict(), object$1({
+	operation: literal("page"),
+	workspaceId,
+	planId,
+	offset: number().int().nonnegative(),
+	category: _enum([
+		"added",
+		"deleted",
+		"unconfirmed"
+	]).optional(),
+	limit: number().int().min(1).max(200).optional()
+}).strict()];
+const messages = /* @__PURE__ */ new Map([
+	["Select a Profile in the Profile Picker.", "profile-none"],
+	["Select a Profile in the Profile Picker for this workspace.", "profile-none"],
+	["The selected Profile is no longer available. Choose it again in the Profile Picker.", "profile-missing"],
+	["The selected Profile is not valid. Sign in again, then reselect it.", "profile-invalid"],
+	["The selected Profile has no environment identifier. Reselect it in the Profile Picker, or repair the CLI profile metadata.", "profile-metadata-incomplete"],
+	["The selected Profile has no tenant code. Reselect it in the Profile Picker, or repair the CLI profile metadata.", "profile-metadata-incomplete"],
+	["The selected Profile has no gateway URL. Reselect it in the Profile Picker, or repair the CLI profile metadata.", "profile-metadata-incomplete"],
+	["The Active Profile list is unavailable. Retry; if it persists, reopen Settings → InsureMO.", "profile-unavailable"],
+	["The Active Profile could not be read. Retry; if it persists, reopen Settings → InsureMO.", "profile-unavailable"],
+	["Select a valid Active Profile target in the Profile Picker.", "profile-required"],
+	["Choose a supported record usage and explicit module and group codes.", "scope-required"],
+	["IMO rejected the Active Profile. Restore access and retry the preview.", "profile-rejected"],
+	["The requested IMO module and group must resolve to exactly one visible scope.", "scope-unresolved"],
+	["IMO did not return a verifiable scoped inventory.", "environment-incomplete"],
+	["Release workspace is unavailable", "workspace-unavailable"],
+	["Release draft changed", "stale-preview"],
+	["Release preview is stale", "stale-preview"],
+	["Select a valid Active Profile in the Profile Picker", "profile-required"],
+	["Specify repository, branch, and release scope", "scope-required"],
+	["Select at least one Release scope, or clear them to compare automatically", "scope-required"],
+	["Repair the legacy Release scope: select complete scopes or clear them", "legacy-scope-needs-repair"],
+	["No selected Release scope could be attributed in this environment", "scope-unattributed"],
+	["ambiguous-module: the selected scope is not in the current environment catalog", "scope-ambiguous"],
+	["ambiguous-group: the selected scope is not in the current environment catalog", "scope-ambiguous"],
+	["Select at most 24 Release scopes", "scope-limit"],
+	["Cannot list Git tree paths", "git-fetch-failed"],
+	["Git tree path listing was truncated", "git-fetch-failed"],
+	["Git tree contains an unsupported path", "git-fetch-failed"],
+	["No api, function, or model paths were found under src/dev in the fetched branch", "auto-scope-empty"],
+	["Environment scopes did not cover the source scopes", "environment-incomplete"],
+	["Git authentication is required. Reconnect the repository and retry.", "git-auth-required"],
+	["Environment inventory is incomplete or its scope is unproven", "environment-incomplete"],
+	["Environment preview is unavailable until the scoped IMO inventory contract is verified", "environment-unavailable"],
+	["Cannot fetch Git branch", "git-fetch-failed"],
+	["Invalid Git branch", "git-branch-invalid"],
+	["Invalid Git source subdirectory", "git-source-invalid"],
+	["Git source subdirectory is missing or invalid", "git-source-invalid"]
+]);
+async function previewAction(service, request, signal) {
+	try {
+		signal.throwIfAborted();
+		const { workspaceId } = request;
+		switch (request.operation) {
+			case "prepare": return {
+				ok: true,
+				result: await service.prepare(workspaceId, request.revision, signal, request.target)
+			};
+			case "page": return {
+				ok: true,
+				result: await service.page(workspaceId, request.planId, {
+					offset: request.offset,
+					...request.category ? { category: request.category } : {},
+					...request.limit ? { limit: request.limit } : {}
+				})
+			};
+		}
+	} catch (error) {
+		const message = error instanceof Error ? error.message : "";
+		const code = messages.get(message) ?? (message.startsWith("Source scope is unproven") ? "source-scope-unproven" : message.startsWith("Release preview is stale") ? "stale-preview" : message.startsWith("Release draft changed") ? "stale-preview" : message.startsWith("Choose a supported record usage") ? "scope-required" : message.startsWith("No selected Release scope could be loaded") ? "scope-load-failed" : /was not reported by the IMO process|is not available to the IMO inventory process/u.test(message) ? "profile-not-visible" : /resolved a different Profile|resolves to .* not the selected|has no readable environment/u.test(message) ? "profile-target-mismatch" : void 0);
+		return {
+			ok: false,
+			error: code ? {
+				code,
+				message
+			} : {
+				code: "preview-unavailable",
+				message: "Release preview could not be read. Check the saved configuration and retry."
+			}
+		};
+	}
+}
+//#endregion
+//#region src/release/catalog.ts
+const segment$5 = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/u;
+const record$3 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const numericId$1 = (value) => typeof value === "number" && Number.isSafeInteger(value) && value > 0 || typeof value === "string" && /^[1-9]\d{0,19}$/.test(value);
+const text$1 = (value) => typeof value === "string" && value.trim().length > 0;
+/**
+* Project the sanitized `module list` and `init --list-groups` documents into
+* picker options. Rows without codes or ids are skipped rather than guessed; a
+* group identity is the module/group pair, so same-named groups in two modules
+* stay two distinct options.
+*/
+function parseCatalog(modules, groups, target, observedAt) {
+	if (!record$3(modules) || !Array.isArray(modules.modules) || !record$3(groups) || !Array.isArray(groups.groups)) throw new Error("The environment catalog could not be read");
+	const moduleRows = /* @__PURE__ */ new Map();
+	for (const row of modules.modules.filter(record$3)) {
+		if (!text$1(row.code) || !segment$5.test(row.code) || !numericId$1(row.module_id)) continue;
+		const ids = moduleRows.get(row.code) ?? /* @__PURE__ */ new Map();
+		const id = String(row.module_id);
+		if (!ids.has(id)) ids.set(id, { name: text$1(row.name) ? row.name : row.code });
+		moduleRows.set(row.code, ids);
+	}
+	const conflicts = [];
+	const byCode = /* @__PURE__ */ new Map();
+	for (const [code, ids] of moduleRows) {
+		const entries = [...ids.entries()].sort(([left], [right]) => left.localeCompare(right));
+		const ambiguous = entries.length > 1;
+		if (ambiguous) conflicts.push({
+			kind: "module",
+			module: code,
+			moduleIds: entries.map(([id]) => id)
+		});
+		byCode.set(code, {
+			code,
+			name: entries[0][1].name,
+			moduleId: entries[0][0],
+			...ambiguous ? { ambiguous: true } : {}
+		});
+	}
+	const groupRows = /* @__PURE__ */ new Map();
+	for (const row of groups.groups.filter(record$3)) {
+		if (!text$1(row.Code) || !segment$5.test(row.Code) || !text$1(row.ModuleCode) || !segment$5.test(row.ModuleCode)) continue;
+		if (!numericId$1(row.GroupId) || !byCode.has(row.ModuleCode)) continue;
+		const key = `${row.ModuleCode}/${row.Code}`;
+		const ids = groupRows.get(key) ?? /* @__PURE__ */ new Map();
+		const id = String(row.GroupId);
+		if (!ids.has(id)) ids.set(id, { name: text$1(row.Name) ? row.Name : row.Code });
+		groupRows.set(key, ids);
+	}
+	const byGroup = /* @__PURE__ */ new Map();
+	for (const [key, ids] of groupRows) {
+		const [module, group] = key.split("/");
+		const entries = [...ids.entries()].sort(([left], [right]) => left.localeCompare(right));
+		const ambiguous = entries.length > 1;
+		if (ambiguous) conflicts.push({
+			kind: "group",
+			module,
+			group,
+			groupIds: entries.map(([id]) => id)
+		});
+		byGroup.set(key, {
+			module,
+			group,
+			name: entries[0][1].name,
+			groupId: entries[0][0],
+			...ambiguous ? { ambiguous: true } : {}
+		});
+	}
+	return {
+		modules: [...byCode.values()].sort((left, right) => left.code.localeCompare(right.code)),
+		groups: [...byGroup.values()].sort((left, right) => left.module.localeCompare(right.module) || left.group.localeCompare(right.group)),
+		conflicts: conflicts.sort((left, right) => left.kind.localeCompare(right.kind) || left.module.localeCompare(right.module) || (left.group ?? "").localeCompare(right.group ?? "")),
+		environment: target.environment,
+		tenant: target.tenant,
+		observedAt
+	};
+}
+/** Resolve one selected tuple against the catalog; nothing is guessed. */
+function resolveCatalogScope(catalog, scope) {
+	const module = catalog.modules.find((entry) => entry.code === scope.module);
+	if (module === void 0) return {
+		ok: false,
+		reason: "unknown-module"
+	};
+	if (module.ambiguous === true) return {
+		ok: false,
+		reason: "ambiguous-module"
+	};
+	const matches = catalog.groups.filter((group) => group.module === scope.module && group.group === scope.group);
+	if (matches.length === 0) return {
+		ok: false,
+		reason: "unknown-group"
+	};
+	if (matches.length > 1 || matches.some((group) => group.ambiguous === true)) return {
+		ok: false,
+		reason: "ambiguous-group"
+	};
+	return {
+		ok: true,
+		moduleId: module.moduleId,
+		groupId: matches[0].groupId
+	};
+}
+//#endregion
+//#region src/release/sync-selection.ts
+/** Pure planning for the saved Release draft scopes; not registered with Host. */
+const segment$4 = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/u;
+const eligible = /* @__PURE__ */ new Set([
+	"BusinessCore",
+	"BusinessRegion",
+	"Tenant"
+]);
+/** Empty saved scopes mean all attributable non-Platform paths. */
+function selectSyncPaths(paths, catalog, scopes = []) {
+	const selected = [], excludedPlatform = [], excludedByFilter = [];
+	const issues = [];
+	const applicable = scopes.filter((scope) => eligible.has(scope.recordUsage));
+	if (scopes.some((scope) => scope.recordUsage !== "Platform" && !eligible.has(scope.recordUsage))) issues.push({ reason: "A saved scope has an unsupported record usage" });
+	if (scopes.length && !applicable.length) issues.push({ reason: "The saved filter has no eligible non-Platform scopes" });
+	for (const scope of applicable) {
+		const resolution = resolveCatalogScope(catalog, scope);
+		if (!resolution.ok) issues.push({ reason: `The saved scope ${scope.recordUsage}/${scope.module}/${scope.group} cannot be resolved (${resolution.reason})` });
+	}
+	for (const path of paths) {
+		const parts = path.split("/");
+		if (parts.includes(".metadata")) continue;
+		if (parts.length < 7 || parts[0] !== "src" || parts[1] !== "dev" || parts.some((p) => !segment$4.test(p))) {
+			issues.push({
+				path,
+				reason: "The managed source path is unsafe or incomplete"
+			});
+			continue;
+		}
+		const level = parts[2], group = parts[3];
+		if (level === "Platform") {
+			excludedPlatform.push(path);
+			continue;
+		}
+		if (!eligible.has(level)) {
+			issues.push({
+				path,
+				reason: "The source record usage is unsupported"
+			});
+			continue;
+		}
+		const candidates = applicable.filter((scope) => scope.recordUsage === level && scope.group === group);
+		if (scopes.length && !candidates.length) {
+			excludedByFilter.push(path);
+			continue;
+		}
+		const matches = catalog.groups.filter((g) => g.group === group);
+		if (matches.length !== 1 || matches[0].ambiguous || !catalog.modules.some((m) => m.code === matches[0].module && !m.ambiguous)) {
+			issues.push({
+				path,
+				reason: "The source group cannot be uniquely mapped to a module in the target catalog"
+			});
+			continue;
+		}
+		if (scopes.length && !candidates.some((scope) => scope.module === matches[0].module)) {
+			excludedByFilter.push(path);
+			continue;
+		}
+		selected.push(path);
+	}
+	return {
+		selected: selected.sort(),
+		excludedPlatform: excludedPlatform.sort(),
+		excludedByFilter: excludedByFilter.sort(),
+		issues
+	};
+}
+//#endregion
+//#region src/release/sync-manifest.ts
+/**
+* Pure, fail-closed planning for a future whole-workspace Sync. This module does
+* not write files or call IMO. Every tracked src/dev path is accounted for; an
+* unsupported entry blocks the entire manifest instead of disappearing.
+*
+* The current Workbench push adapter accepts .groovy inputs only. Until the
+* JSON/model sidecar and runtime-create contracts are demonstrated, model,
+* hook, batch and other source entries must not be treated as pushable here.
+*/
+const levels$1 = /* @__PURE__ */ new Set([
+	"Platform",
+	"BusinessCore",
+	"BusinessRegion",
+	"Tenant"
+]);
+const segment$3 = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/u;
+/** No selected comparison scope is an input: inspect every managed path. */
+function buildSyncManifest(paths) {
+	const entries = [];
+	const issues = [];
+	const excludedPlatform = [];
+	const seen = /* @__PURE__ */ new Set();
+	const owners = /* @__PURE__ */ new Map();
+	for (const path of paths) {
+		if (seen.has(path)) {
+			issues.push({
+				path,
+				reason: "duplicate source path"
+			});
+			continue;
+		}
+		seen.add(path);
+		const parts = path.split("/");
+		if (parts.length < 7 || parts[0] !== "src" || parts[1] !== "dev" || parts.some((part) => !segment$3.test(part))) {
+			issues.push({
+				path,
+				reason: "unsupported or unsafe managed source path"
+			});
+			continue;
+		}
+		const [, , level, group, kind, name] = parts;
+		if (level === "Platform") {
+			excludedPlatform.push(path);
+			continue;
+		}
+		if (!levels$1.has(level)) {
+			issues.push({
+				path,
+				reason: "unsupported record usage"
+			});
+			continue;
+		}
+		if (kind !== "api" && kind !== "function") {
+			issues.push({
+				path,
+				reason: `whole-workspace push support for ${kind} requires verification`
+			});
+			continue;
+		}
+		if (!path.endsWith(".groovy")) {
+			issues.push({
+				path,
+				reason: "non-Groovy asset file requires verified native push support"
+			});
+			continue;
+		}
+		if (!isValidFiles([path])) {
+			issues.push({
+				path,
+				reason: "path cannot be passed to the current Workbench push adapter"
+			});
+			continue;
+		}
+		const owner = JSON.stringify([
+			level,
+			group,
+			kind,
+			name
+		]);
+		if (owners.has(owner)) {
+			issues.push({
+				path,
+				reason: "multiple Groovy files for one asset require a verified push contract"
+			});
+			continue;
+		}
+		owners.set(owner, path);
+		entries.push({
+			path,
+			kind,
+			owner
+		});
+	}
+	if (!entries.length && !issues.length) issues.push({
+		path: "src/dev",
+		reason: "the pinned snapshot has no eligible non-Platform source files"
+	});
+	entries.sort((a, b) => a.kind === b.kind ? a.path.localeCompare(b.path) : a.kind === "function" ? -1 : 1);
+	const batches = [];
+	if (issues.length === 0) for (let start = 0; start < entries.length; start += 200) batches.push(entries.slice(start, start + 200).map((entry) => entry.path));
+	return {
+		entries,
+		batches,
+		issues,
+		excludedPlatform
+	};
+}
+//#endregion
+//#region src/release/sync-overlay.ts
+/** Pure filtered source overlay planning. Not wired to any filesystem or Host. */
+/**
+* Same saved scopes apply to Git and local paths. A local-only file is removable
+* only if the target catalog attributes it to an eligible selected scope.
+* Ambiguity and unsupported eligible source block every batch. This path-level
+* plan alone does not attest file contents, paths against symlinks, or freshness.
+*/
+function planSyncOverlay(input) {
+	const git = selectSyncPaths(input.git, input.catalog, input.scopes);
+	const local = selectSyncPaths(input.local, input.catalog, input.scopes);
+	const manifest = buildSyncManifest(git.selected);
+	const localIssues = local.selected.length ? buildSyncManifest(local.selected).issues : [];
+	const issues = [
+		...git.issues,
+		...local.issues,
+		...manifest.issues,
+		...localIssues
+	];
+	const gitSet = new Set(git.selected);
+	const removeLocal = local.selected.filter((path) => !gitSet.has(path));
+	const preserveLocal = [...local.excludedPlatform, ...local.excludedByFilter].sort();
+	const reviewKey = createHash("sha256").update(JSON.stringify({
+		revision: input.revision,
+		targetKey: input.targetKey,
+		commit: input.commit,
+		scopes: input.scopes,
+		git: [...input.git].sort(),
+		local: [...input.local].sort()
+	})).digest("hex");
+	return {
+		git: git.selected,
+		removeLocal,
+		preserveLocal,
+		excludedPlatform: [.../* @__PURE__ */ new Set([...git.excludedPlatform, ...local.excludedPlatform])].sort(),
+		batches: issues.length ? [] : manifest.batches,
+		issues,
+		reviewKey
+	};
+}
+//#endregion
+//#region src/release/sync-metadata.ts
+const REQUIRED = {
+	api: [
+		"status",
+		"requestMethod",
+		"requestType",
+		"responseType"
+	],
+	function: ["status", "funcScope"]
+};
+const FIELD_KEYS = {
+	status: "Status",
+	requestMethod: "RequestMethod",
+	requestType: "RequestType",
+	responseType: "ResponseType",
+	funcScope: "FuncScope"
+};
+const record$2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const present = (value) => typeof value === "number" && Number.isSafeInteger(value) || typeof value === "string" && value.trim().length > 0;
+const text = (value) => typeof value === "string" && value.trim().length > 0 ? value : null;
+/** Deterministic metadata path for one requested source asset. */
+function metadataPathFor(path) {
+	const parts = path.split("/");
+	if (parts.length !== 7 || parts[0] !== "src" || parts[1] !== "dev") return void 0;
+	const [, , , , kind, asset] = parts;
+	if (kind !== "api" && kind !== "function") return void 0;
+	return {
+		metadata: `src/dev/${parts[2]}/${parts[3]}/${kind}/.metadata/${kind}/${asset}.metadata.json`,
+		kind
+	};
+}
+/**
+* Read the committed metadata for every requested path. A path with no metadata
+* file, an unreadable document, a mismatched Name, or more than one candidate is
+* reported and contributes no creation fields.
+*/
+function scanCreationMetadata(paths, read) {
+	const coverage = [];
+	const issues = [];
+	const seen = /* @__PURE__ */ new Map();
+	for (const path of paths) {
+		const target = metadataPathFor(path);
+		if (target === void 0) {
+			issues.push({
+				path,
+				reason: "Source path does not identify an api or function asset"
+			});
+			continue;
+		}
+		const nickname = `${path.split("/")[5]}.metadata.json`;
+		if (seen.get(nickname) !== void 0) {
+			issues.push({
+				path,
+				reason: `More than one source asset maps to ${nickname}`
+			});
+			continue;
+		}
+		seen.set(nickname, path);
+		const empty = Object.fromEntries(Object.keys(FIELD_KEYS).map((field) => [field, false]));
+		const missingAll = REQUIRED[target.kind];
+		const raw = read(target.metadata);
+		if (raw === void 0) {
+			coverage.push({
+				path,
+				kind: target.kind,
+				metadataPath: null,
+				fields: empty,
+				missing: missingAll,
+				sourceIdentity: {
+					moduleId: false,
+					groupId: false,
+					recordUsage: false,
+					environment: null
+				}
+			});
+			continue;
+		}
+		let document;
+		try {
+			document = JSON.parse(raw);
+		} catch {
+			issues.push({
+				path,
+				reason: "Committed metadata is not valid JSON"
+			});
+			continue;
+		}
+		const scoped = record$2(document) ? document[target.kind] : void 0;
+		if (!record$2(scoped)) {
+			issues.push({
+				path,
+				reason: `Committed metadata has no ${target.kind} object`
+			});
+			continue;
+		}
+		const name = text(scoped.Name);
+		if (name === null || name !== path.split("/")[5]) {
+			issues.push({
+				path,
+				reason: "Committed metadata name does not match the source asset"
+			});
+			continue;
+		}
+		const fields = { ...empty };
+		for (const field of Object.keys(FIELD_KEYS)) fields[field] = present(scoped[FIELD_KEYS[field]]);
+		coverage.push({
+			path,
+			kind: target.kind,
+			metadataPath: target.metadata,
+			fields,
+			missing: REQUIRED[target.kind].filter((field) => !fields[field]),
+			sourceIdentity: {
+				moduleId: present(scoped.ModuleId),
+				groupId: present(scoped.GroupId),
+				recordUsage: present(scoped.RecordUsage),
+				environment: text(scoped._IComposerSourceEnvironment)
+			}
+		});
+	}
+	return {
+		coverage,
+		issues
+	};
+}
+/** Fields every planned asset still needs before a create could be planned. */
+function missingCreationFields(scan) {
+	const missing = /* @__PURE__ */ new Set();
+	for (const item of scan.coverage) for (const field of item.missing) missing.add(field);
+	for (const item of scan.issues) {
+		const kind = item.path.includes("/function/") ? "function" : "api";
+		for (const field of REQUIRED[kind]) missing.add(field);
+	}
+	return [...missing].sort();
+}
+//#endregion
+//#region src/release/sync-origin.ts
+function resolveOriginSession(input) {
+	const id = input.sessionId;
+	if (typeof id !== "string" || id.length === 0 || id.length > 128) return {
+		ok: false,
+		reason: "no-origin-session"
+	};
+	if (!input.workspaceSessionIds.includes(id)) return {
+		ok: false,
+		reason: "session-not-in-workspace"
+	};
+	if (!input.hasSession(id)) return {
+		ok: false,
+		reason: "session-unavailable"
+	};
+	return {
+		ok: true,
+		sessionId: id
+	};
+}
+/** One immutable status fact; `started` and one terminal record per run. */
+function syncStatusRecord(input) {
+	return {
+		...input,
+		...input.message === void 0 ? {} : { message: input.message.slice(0, 500) }
+	};
+}
+/** A terminal record is written at most once per run id. */
+function shouldRecordTerminal(recorded, runId) {
+	return !recorded.has(runId);
+}
+//#endregion
+//#region src/release/sync-preview.ts
+/** Read-only bounded enumeration. Refuse links rather than following them. */
+async function scanSyncLocal(workspace, scopes = []) {
+	if (await realpath(workspace) !== workspace) throw new Error("Workspace path is not canonical");
+	const src = join(workspace, "src");
+	const root = join(src, "dev");
+	for (const path of [src, root]) {
+		const stat = await lstat(path);
+		if (!stat.isDirectory() || stat.isSymbolicLink() || await realpath(path) !== path) throw new Error("Managed source root is unavailable or unsafe");
+	}
+	const found = [];
+	let visited = 0;
+	const visit = async (dir, prefix, depth) => {
+		if (depth > 16) throw new Error("Managed source nesting exceeds the limit");
+		for (const entry of await readdir(dir, { withFileTypes: true })) {
+			if (entry.name === ".metadata" && entry.isDirectory() && !entry.isSymbolicLink()) continue;
+			if (++visited > 3e4 || entry.isSymbolicLink()) throw new Error("Managed source contains a link or exceeds the limit");
+			const path = join(dir, entry.name);
+			const name = `${prefix}/${entry.name}`;
+			const stat = await lstat(path);
+			if (stat.isSymbolicLink()) throw new Error("Managed source contains a link");
+			if (stat.isDirectory()) await visit(path, name, depth + 1);
+			else if (stat.isFile()) found.push(name);
+			else throw new Error("Managed source contains an unsupported entry");
+		}
+	};
+	const levels = [
+		"BusinessCore",
+		"BusinessRegion",
+		"Tenant"
+	];
+	const configured = scopes.length > 0;
+	for (const level of levels) {
+		const allowed = scopes.filter((scope) => scope.recordUsage === level);
+		if (configured && !allowed.length) continue;
+		const levelPath = join(root, level);
+		let levelStat;
+		try {
+			levelStat = await lstat(levelPath);
+		} catch (error) {
+			if (error.code === "ENOENT") continue;
+			throw error;
+		}
+		if (!levelStat.isDirectory() || levelStat.isSymbolicLink()) throw new Error("Managed source contains an unsafe selected level");
+		for (const entry of await readdir(levelPath, { withFileTypes: true })) {
+			if (configured && !allowed.some((scope) => scope.group === entry.name)) continue;
+			if (entry.isSymbolicLink() || !entry.isDirectory()) throw new Error("Managed source contains an unsafe selected group");
+			await visit(join(levelPath, entry.name), `src/dev/${level}/${entry.name}`, 0);
+		}
+	}
+	return found.sort();
+}
+//#endregion
+//#region src/release/reconcile.ts
+/** Numeric record usage the CLI reports for each Git level. */
+const RECORD_USAGE_IDS = Object.freeze({
+	Platform: 2,
+	BusinessCore: 3,
+	BusinessRegion: 4,
+	Tenant: 5
+});
+const scopePrefix = (scope) => `src/dev/${scope.recordUsage}/${scope.group}/function/`;
+/** Asset name of a canonical `…/function/<Name>/<file>` path, or undefined. */
+function assetName(path, scope) {
+	const prefix = scopePrefix(scope);
+	if (!path.startsWith(prefix)) return void 0;
+	const [name] = path.slice(prefix.length).split("/");
+	return name !== void 0 && name.length > 0 ? name : void 0;
+}
+/** The one canonical project-relative file an exact-name Function read must produce. */
+function verifiedFunctionPath(scope, name, groupId, receipt) {
+	const expected = RECORD_USAGE_IDS[scope.recordUsage];
+	if (expected === void 0) return null;
+	if (receipt.kind !== "function") return null;
+	if (receipt.record_usage !== expected && String(receipt.record_usage) !== String(expected)) return null;
+	if (String(receipt.group_id) !== groupId) return null;
+	return `src/dev/${scope.recordUsage}/${scope.group}/function/${name}/${name}.groovy`;
+}
+/**
+* Function asset names that Git has in this scope and the bulk environment read
+* did not enumerate. Only Function paths are candidates: other kinds have no
+* reproduction, and rechecking a path the bulk read already matched is wasted.
+*/
+function omittedFunctionNames(scope, gitPaths, environmentPaths) {
+	const present = new Set(environmentPaths);
+	const names = /* @__PURE__ */ new Set();
+	for (const path of gitPaths) {
+		if (present.has(path)) continue;
+		const name = assetName(path, scope);
+		if (name !== void 0) names.add(name);
+	}
+	const sorted = [...names].sort((left, right) => left.localeCompare(right));
+	return {
+		names: sorted.slice(0, 24),
+		overBudget: sorted.slice(24)
+	};
+}
+/** Merge positively verified paths into the observed set, preserving order and uniqueness. */
+function mergeVerifiedPaths(environmentPaths, verified) {
+	const merged = new Set(environmentPaths);
+	for (const path of verified) merged.add(path);
+	return [...merged].sort((left, right) => left.localeCompare(right));
+}
+//#endregion
+//#region src/release/native-inventory.ts
+const levels = Object.freeze({
+	Platform: "platform",
+	BusinessCore: "business-core",
+	BusinessRegion: "business-region",
+	Tenant: "tenant"
+});
+const kinds = [
+	"api",
+	"function",
+	"model"
+];
+const segment$2 = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/;
+const sizeLimit = 16777216;
+const incomplete = () => /* @__PURE__ */ new Error("IMO did not return a verifiable scoped inventory.");
+const record$1 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const numericId = (value) => typeof value === "number" && Number.isSafeInteger(value) && value > 0 || typeof value === "string" && /^[1-9]\d{0,19}$/.test(value);
+/** An Active Profile that IMO refuses is a global failure, never one scope's failure. */
+var ProfileRejected = class extends Error {};
+/**
+* The Release target is the workspace's Active Profile, whatever it is. Nothing
+* here names an environment: the only requirement is that the trusted Host
+* resolved a complete target, and that the IMO process really resolves the same
+* profile tuple (see verifySelectedProfile).
+*/
+function assertNativeTarget(target) {
+	if (target.credentialScope !== "workspace" && target.credentialScope !== "global" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(target.profile) || !target.environment.trim() || !target.tenant.trim() || !target.gateway.trim()) throw new Error("Select a valid Active Profile target in the Profile Picker.");
+}
+/** Compare URL authority case-insensitively while preserving path and query case. */
+function sameGateway(left, right) {
+	try {
+		const a = new URL(left.trim());
+		const b = new URL(right.trim());
+		if (a.username || a.password || b.username || b.password) return false;
+		const path = (u) => u.pathname.replace(/\/+$/u, "") || "/";
+		return a.protocol === b.protocol && a.host === b.host && path(a) === path(b) && a.search === b.search && a.hash === b.hash;
+	} catch {
+		return false;
+	}
+}
+/** The scratch process must resolve the same credential record, not merely its name. */
+function classifyProfileMetadata(target, output) {
+	const fields = {};
+	for (const line of output.split(/\r?\n/)) {
+		const match = /^\s*([A-Za-z_]+)\s*=\s*(.*?)\s*$/u.exec(line);
+		if (match) fields[match[1].toLowerCase()] = match[2];
+	}
+	if (!fields.profile) return {
+		ok: false,
+		reason: "not-visible",
+		message: "The selected Profile is not available to the isolated inventory process. Select an accessible Profile and retry."
+	};
+	if (!fields.scope || !["workspace", "global"].includes(fields.scope) || !fields.env && !fields.env_id || !fields.tenant || !fields.gateway) return {
+		ok: false,
+		reason: "metadata-unreadable",
+		message: "The selected Profile identity or credential scope could not be verified. Reselect it and retry."
+	};
+	if (fields.profile !== target.profile || fields.scope !== target.credentialScope || (fields.env_id || fields.env) !== target.environment || fields.tenant !== target.tenant || !sameGateway(fields.gateway, target.gateway)) return {
+		ok: false,
+		reason: "target-mismatch",
+		message: "The isolated inventory process resolved a different Profile identity or credential scope. Workspace-scoped credentials cannot be used from the disposable directory; select an accessible Profile and retry."
+	};
+	return {
+		ok: true,
+		scope: fields.scope
+	};
+}
+/** One read-only metadata check per request; no inventory command runs first. */
+async function verifySelectedProfile(root, target, run, signal) {
+	const scratch = await mkdtemp(join(root, "workbench-profile-"));
+	try {
+		const result = await run(scratch, [
+			"auth",
+			"profile",
+			"get",
+			"--profile",
+			target.profile
+		], signal);
+		signal?.throwIfAborted();
+		if (result.authRejected) throw new ProfileRejected("IMO rejected the Active Profile. Restore access and retry the preview.");
+		if (!result.ok) return {
+			ok: false,
+			reason: "not-visible",
+			message: `The selected Profile ${target.profile} is not available to the IMO inventory process. Workspace-scoped Profiles are resolved from the working directory, so reselect a global Profile with the same environment and tenant.`
+		};
+		return classifyProfileMetadata(target, result.stdout);
+	} finally {
+		await rm(scratch, {
+			recursive: true,
+			force: true
+		});
+	}
+}
+function scopeLevel(scope) {
+	return Object.hasOwn(levels, scope.recordUsage) ? levels[scope.recordUsage] : void 0;
+}
+async function directory$1(root, parts) {
+	for (const part of parts) {
+		root = join(root, part);
+		try {
+			const entry = await lstat(root);
+			if (!entry.isDirectory() || entry.isSymbolicLink()) throw incomplete();
+		} catch (error) {
+			if (error.code === "ENOENT") return null;
+			throw error;
+		}
+	}
+	return root;
+}
+/**
+* Enumerate the scoped download as project-relative code paths. File bodies are
+* never opened: the comparison is path membership, so a `.groovy` or `.json`
+* name is all this side contributes. Any entry the contract cannot represent
+* makes the scope incomplete instead of shrinking it silently.
+*/
+async function readScopePaths(root, scope, signal) {
+	const paths = [];
+	let entryCount = 0;
+	let fileCount = 0;
+	let issue;
+	async function walk(current, prefix, depth) {
+		if (depth > 16) {
+			issue ??= "the scoped download nests too deeply";
+			return;
+		}
+		for (const entry of await readdir(current, { withFileTypes: true })) {
+			signal?.throwIfAborted();
+			if (++entryCount > 1e4 || !segment$2.test(entry.name) || entry.isSymbolicLink()) {
+				issue ??= "the scoped download contains an entry this comparison cannot represent";
+				if (entry.isSymbolicLink() || !entry.isDirectory()) continue;
+			}
+			const path = join(current, entry.name);
+			if (entry.isDirectory()) await walk(path, `${prefix}${entry.name}/`, depth + 1);
+			else if (entry.isFile()) {
+				if (!/\.(groovy|json)$/.test(entry.name)) {
+					issue ??= "the scoped download contains a file type outside api, function and model sources";
+					continue;
+				}
+				if (++fileCount > 5e3) {
+					issue ??= "the scoped download exceeds the file limit";
+					continue;
+				}
+				if (!(await lstat(path)).isFile()) {
+					issue ??= "the scoped download contains an entry this comparison cannot represent";
+					continue;
+				}
+				paths.push(`${prefix}${entry.name}`);
+			} else issue ??= "the scoped download contains an entry this comparison cannot represent";
+		}
+	}
+	for (const kind of kinds) {
+		const directory_ = await directory$1(root, [
+			"src",
+			"dev",
+			scope.recordUsage,
+			scope.group,
+			kind
+		]);
+		if (!directory_) continue;
+		for (const entry of await readdir(directory_, { withFileTypes: true })) {
+			signal?.throwIfAborted();
+			if (!entry.isDirectory() || entry.isSymbolicLink() || !segment$2.test(entry.name)) {
+				issue ??= "the scoped download contains an asset entry this comparison cannot represent";
+				continue;
+			}
+			if (paths.length >= 2e4) {
+				issue ??= "the scoped download exceeds the path limit";
+				break;
+			}
+			const prefix = `${scope.recordUsage}/${scope.group}/${kind}/${entry.name}/`;
+			await walk(join(directory_, entry.name), prefix, 0);
+		}
+	}
+	const attested = attestedPaths(paths.map((path) => `src/dev/${path}`), false);
+	if (attested.issue) issue ??= attested.issue;
+	return {
+		paths: attested.paths,
+		complete: issue === void 0,
+		...issue ? { issue } : {}
+	};
+}
+/** Run one read-only IMO command in an isolated directory and parse its stdout. */
+async function runJson(scratch, args, target, run, signal) {
+	const result = await run(scratch, [
+		...args,
+		"--profile",
+		target.profile
+	], signal);
+	signal?.throwIfAborted();
+	if (result.authRejected) throw new ProfileRejected("IMO rejected the Active Profile. Restore access and retry the preview.");
+	if (!result.ok || Buffer.byteLength(result.stdout) > sizeLimit) throw incomplete();
+	try {
+		return JSON.parse(result.stdout);
+	} catch {
+		throw incomplete();
+	}
+}
+/**
+* Classify the scoped reload receipt. A receipt that names another module,
+* group or level means the CLI answered for a different scope, so its paths
+* cannot be attributed and the load is refused. A receipt that only reports
+* unresolved resources, conflicts or merge markers is a *partial* load: its
+* paths are real, so they are enumerated and marked incomplete, which keeps the
+* comparison from claiming that an absent path was deleted.
+*/
+function receiptIssue(summary, moduleId, groupId, level) {
+	if (!record$1(summary) || !Array.isArray(summary.module_ids) || summary.module_ids.length !== 1 || String(summary.module_ids[0]) !== moduleId || String(summary.group_id) !== groupId || summary.level !== level) throw incomplete();
+	const issues = [];
+	if (typeof summary.module_unresolved === "number" && summary.module_unresolved > 0) issues.push(`${summary.module_unresolved} downloaded resources could not be attributed to a module`);
+	if (Array.isArray(summary.conflict_files) && summary.conflict_files.length > 0) issues.push("the download wrote conflicting files");
+	if (Array.isArray(summary.marker_files) && summary.marker_files.length > 0) issues.push("the download wrote merge markers");
+	const covered = Array.isArray(summary.resource_types) ? summary.resource_types : [];
+	const missing = kinds.filter((kind) => !covered.includes(kind));
+	if (missing.length > 0) issues.push(`the download did not cover ${missing.join(", ")}`);
+	return issues.length > 0 ? issues.join("; ") : void 0;
+}
+/** Load one resolved scope into its own scratch project; nothing touches the user's checkout. */
+async function reloadScope(root, target, scope, moduleId, groupId, run, signal) {
+	const level = scopeLevel(scope);
+	if (!level) throw incomplete();
+	const scratch = await mkdtemp(join(root, "workbench-scope-"));
+	try {
+		await runJson(scratch, [
+			"icomposer",
+			"init",
+			"--group-id",
+			groupId,
+			"--skip-code",
+			"--skip-sdk",
+			"--skip-utils",
+			"--json"
+		], target, run, signal);
+		const receipt = receiptIssue(await runJson(scratch, [
+			"icomposer",
+			"reload",
+			"all",
+			"--module-id",
+			moduleId,
+			"--group-id",
+			groupId,
+			"--level",
+			level,
+			"--type",
+			kinds.join(","),
+			"--fail-on-conflict",
+			"--json"
+		], target, run, signal), moduleId, groupId, level);
+		const read = await readScopePaths(scratch, scope, signal);
+		const issues = [receipt, read.issue].filter((issue) => issue !== void 0);
+		return {
+			paths: read.paths,
+			complete: issues.length === 0,
+			...issues.length ? { issue: issues.join("; ") } : {}
+		};
+	} finally {
+		await rm(scratch, {
+			recursive: true,
+			force: true
+		});
+	}
+}
+/**
+* Bounded exact-name recheck for Function paths the bulk read omitted.
+*
+* One scratch project is initialized for the scope, then each name is read with
+* `reload by-name --type function`. A path is accepted only when the receipt
+* reports this kind, this record usage and this group id *and* the expected
+* canonical file exists as a regular file in the scratch. A name that resolves
+* elsewhere, fails, or writes nothing is simply not verified — never counted as
+* present and never treated as proof of absence. Cancellation and a rejected
+* Profile propagate; the caller decides what that means.
+*/
+async function recheckFunctionPaths(root, target, scope, groupId, names, run, signal) {
+	const summary = {
+		checked: 0,
+		verified: 0,
+		failed: 0,
+		overBudget: 0
+	};
+	if (names.length === 0) return {
+		paths: [],
+		summary
+	};
+	const [first, ...rest] = names;
+	const scratch = await mkdtemp(join(root, "workbench-recheck-"));
+	try {
+		try {
+			await runJson(scratch, [
+				"icomposer",
+				"init",
+				"--group-id",
+				groupId,
+				"--skip-code",
+				"--skip-sdk",
+				"--skip-utils",
+				"--json"
+			], target, run, signal);
+		} catch (error) {
+			if (error instanceof ProfileRejected || signal?.aborted) throw error;
+			return {
+				paths: [],
+				summary,
+				unavailable: error instanceof Error && error.message.trim() ? error.message.trim() : "the exact-name recheck could not start"
+			};
+		}
+		const paths = [];
+		for (const name of [first, ...rest]) {
+			signal?.throwIfAborted();
+			summary.checked += 1;
+			let receipt;
+			try {
+				receipt = await runJson(scratch, [
+					"icomposer",
+					"reload",
+					"by-name",
+					"--type",
+					"function",
+					"--name",
+					name,
+					"--json"
+				], target, run, signal);
+			} catch (error) {
+				if (error instanceof ProfileRejected || signal?.aborted) throw error;
+				summary.failed += 1;
+				continue;
+			}
+			const canonical = record$1(receipt) ? verifiedFunctionPath(scope, name, groupId, receipt) : null;
+			if (canonical === null) {
+				summary.failed += 1;
+				continue;
+			}
+			const absolute = join(scratch, ...canonical.split("/"));
+			try {
+				const stat = await lstat(absolute);
+				if (!stat.isFile() || stat.isSymbolicLink() || stat.size === 0) {
+					summary.failed += 1;
+					continue;
+				}
+			} catch {
+				summary.failed += 1;
+				continue;
+			}
+			paths.push(canonical);
+			summary.verified += 1;
+		}
+		return {
+			paths,
+			summary
+		};
+	} finally {
+		await rm(scratch, {
+			recursive: true,
+			force: true
+		});
+	}
+}
+/** Run the bounded recheck for one scope and merge positive results into its observed set. */
+async function reconcileScope(root, target, scope, groupId, load, gitPaths, run, signal) {
+	if (gitPaths === void 0 || gitPaths.length === 0) return load;
+	const plan = omittedFunctionNames(scope, gitPaths, load.paths);
+	if (plan.names.length === 0) return {
+		...load,
+		overBudget: plan.overBudget.length
+	};
+	const result = await recheckFunctionPaths(root, target, scope, groupId, plan.names, run, signal);
+	const overBudget = result.summary.overBudget + plan.overBudget.length;
+	if (result.unavailable !== void 0) return {
+		...load,
+		issue: [load.issue, `exact-name recheck unavailable: ${result.unavailable}`].filter((part) => part !== void 0).join("; "),
+		recheck: {
+			checked: 0,
+			verified: 0,
+			failed: 0,
+			overBudget
+		},
+		overBudget
+	};
+	return {
+		...load,
+		paths: mergeVerifiedPaths(load.paths, result.paths),
+		recheck: {
+			...result.summary,
+			overBudget
+		},
+		overBudget
+	};
+}
+/** One read-only catalog read of the verified target: no reload, no cache. */
+async function loadNativeCatalog(root, target, run, signal) {
+	assertNativeTarget(target);
+	signal?.throwIfAborted();
+	const scratch = await mkdtemp(join(root, "workbench-catalog-"));
+	try {
+		return parseCatalog(await runJson(scratch, [
+			"icomposer",
+			"module",
+			"list",
+			"--format",
+			"json"
+		], target, run, signal), await runJson(scratch, [
+			"icomposer",
+			"init",
+			"--list-groups",
+			"--json"
+		], target, run, signal), target, (/* @__PURE__ */ new Date()).toISOString());
+	} finally {
+		await rm(scratch, {
+			recursive: true,
+			force: true
+		});
+	}
+}
+/** Load one already-resolved scope's environment paths; the catalog read is reused. */
+async function loadNativeScopeBaseline(root, target, scope, resolution, run, signal, gitPaths) {
+	assertNativeTarget(target);
+	if (!scopeLevel(scope) || !segment$2.test(scope.module) || !segment$2.test(scope.group)) throw new Error("Choose a supported record usage and explicit module and group codes.");
+	signal?.throwIfAborted();
+	const load = await reloadScope(root, target, scope, resolution.moduleId, resolution.groupId, run, signal);
+	const reconciled = await reconcileScope(root, target, scope, resolution.groupId, load, gitPaths, run, signal);
+	return {
+		scope: { ...scope },
+		paths: reconciled.paths,
+		complete: reconciled.complete,
+		...reconciled.issue ? { issue: reconciled.issue } : {},
+		...reconciled.recheck ? { recheck: reconciled.recheck } : {},
+		observed: true
+	};
+}
+/**
+* Resolve every repository scope against the environment group list, then load
+* each resolved scope in its own scratch project. A scope whose group is unknown
+* or ambiguous, or whose reload fails, is reported as that one scope only.
+*/
+async function loadNativeScopes(root, target, buckets, run, signal) {
+	assertNativeTarget(target);
+	if (!buckets.length) throw new Error("No api, function, or model paths were found under src/dev in the fetched branch");
+	signal?.throwIfAborted();
+	const scratch = await mkdtemp(join(root, "workbench-scopes-"));
+	try {
+		const modulesDoc = await runJson(scratch, [
+			"icomposer",
+			"module",
+			"list",
+			"--format",
+			"json"
+		], target, run, signal);
+		const groupsDoc = await runJson(scratch, [
+			"icomposer",
+			"init",
+			"--list-groups",
+			"--json"
+		], target, run, signal);
+		if (!record$1(modulesDoc) || !Array.isArray(modulesDoc.modules) || !record$1(groupsDoc) || !Array.isArray(groupsDoc.groups)) throw incomplete();
+		const modules = modulesDoc.modules.filter(record$1);
+		const groups = groupsDoc.groups.filter(record$1);
+		const scopes = [];
+		for (const bucket of buckets) {
+			signal?.throwIfAborted();
+			const { group } = bucket.scope;
+			const blocked = (reason, module) => ({
+				scope: { ...bucket.scope },
+				state: "blocked",
+				reason,
+				...module ? { module } : {}
+			});
+			const codes = [...new Set(groups.filter((row) => row.Code === group && typeof row.ModuleCode === "string").map((row) => String(row.ModuleCode)))];
+			if (codes.length !== 1) {
+				scopes.push(blocked(codes.length > 1 ? "ambiguous-group" : "unknown-group", codes.length > 1 ? codes.join(", ") : void 0));
+				continue;
+			}
+			const moduleId = String(codes[0]);
+			const moduleRows = modules.filter((row) => row.code === moduleId);
+			const groupRows = groups.filter((row) => row.Code === group && row.ModuleCode === moduleId && numericId(row.GroupId));
+			if (moduleRows.length !== 1 || !numericId(moduleRows[0].module_id) || groupRows.length !== 1) {
+				scopes.push(blocked(groupRows.length > 1 ? "ambiguous-group" : "unknown-group", moduleId));
+				continue;
+			}
+			try {
+				const load = await reloadScope(root, target, bucket.scope, String(moduleRows[0].module_id), String(groupRows[0].GroupId), run, signal);
+				const scoped = await reconcileScope(root, target, bucket.scope, String(groupRows[0].GroupId), load, bucket.paths, run, signal);
+				scopes.push({
+					scope: { ...bucket.scope },
+					module: moduleId,
+					state: "observed",
+					paths: scoped.paths,
+					complete: scoped.complete,
+					...scoped.issue ? { issue: scoped.issue } : {}
+				});
+			} catch (error) {
+				if (error instanceof ProfileRejected || signal?.aborted) throw error;
+				scopes.push(blocked("scope-load-failed", moduleId));
+			}
+		}
+		return {
+			observed: true,
+			scopes
+		};
+	} finally {
+		await rm(scratch, {
+			recursive: true,
+			force: true
+		});
+	}
+}
+//#endregion
+//#region src/release/auto-scope.ts
+/**
+* Enumerate every `src/dev/<Level>/<Group>/` bucket the fetched branch holds for
+* the kinds the Release scope owns. Paths only: buckets carry path lists, so a
+* group's environment download is compared path for path. A layout this
+* contract cannot read completely fails the preview; it never narrows silently.
+*/
+function enumerateSourcePathScopes(paths) {
+	const buckets = /* @__PURE__ */ new Map();
+	for (const path of paths) {
+		if (!path.startsWith("src/dev/")) continue;
+		const parsed = parseCodePath(path);
+		if ("reason" in parsed) {
+			if (parsed.reason === "unsupported-kind") continue;
+			if (parsed.reason === "unknown-level") continue;
+			throw new Error("Source scope is unproven. Check the src/dev asset layout in the fetched branch.");
+		}
+		const bucketKey = `${parsed.recordUsage}/${parsed.group}`;
+		let bucket = buckets.get(bucketKey);
+		if (!bucket) {
+			bucket = {
+				scope: {
+					recordUsage: parsed.recordUsage,
+					module: "",
+					group: parsed.group
+				},
+				paths: []
+			};
+			buckets.set(bucketKey, bucket);
+		}
+		bucket.paths.push(parsed.path);
+	}
+	return [...buckets.values()].sort((left, right) => left.scope.recordUsage.localeCompare(right.scope.recordUsage) || left.scope.group.localeCompare(right.scope.group)).map(({ scope, paths: bucketPaths }) => ({
+		scope,
+		paths: attestedPaths(bucketPaths, true).paths
+	}));
+}
+/** Build the automatic source view of one fresh fetch. */
+function sourcePathAuto(tree) {
+	return {
+		provenance: {
+			repository: tree.repository,
+			branch: tree.branch,
+			commit: tree.commit,
+			subdirectory: tree.subdirectory,
+			fetchedAt: tree.fetchedAt
+		},
+		buckets: enumerateSourcePathScopes(tree.paths)
+	};
+}
+//#endregion
+//#region src/release/sync-local.ts
+/** Offline-capable Git snapshot staging and recoverable source switch primitives.
+* These are not wired to the Release Host. The caller supplies a bounded,
+* noninteractive, binary-safe Git executor and owns the scratch lifetime. */
+const sha = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u;
+const segment$1 = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/u;
+/** `.metadata` is the one committed hidden directory source trees may carry. */
+const safeParts = (s) => s.split("/").every((part) => (segment$1.test(part) || part === ".metadata") && part.toLowerCase() !== ".git");
+async function checked(git, cwd, args) {
+	const result = await git(cwd, args);
+	if (result.code !== 0) throw new Error("Git snapshot operation failed");
+	return Buffer.from(result.stdout);
+}
+/** Fetch once and retain its bare repository for byte materialization. */
+async function fetchPinnedSyncSnapshot(git, scratchRoot, input) {
+	const repository = repositoryAddress(input.repository);
+	if (!repository) throw new Error("Unsupported Git repository address");
+	if (!input.branch || input.branch.startsWith("-") || input.branch.length > 255 || /[\x00-\x20\x7f]/u.test(input.branch)) throw new Error("Invalid Git branch");
+	if (input.subdirectory && !safeParts(input.subdirectory)) throw new Error("Invalid Git source subdirectory");
+	const gitDir = await mkdtemp(join(scratchRoot, "sync-git-"));
+	await checked(git, gitDir, ["init", "--bare"]);
+	const ref = `refs/heads/${input.branch}`;
+	await checked(git, gitDir, ["check-ref-format", ref]);
+	await checked(git, gitDir, [
+		"fetch",
+		"--no-tags",
+		"--no-recurse-submodules",
+		"--depth=1",
+		"--",
+		repository,
+		ref
+	]);
+	const commit = (await checked(git, gitDir, [
+		"rev-parse",
+		"--verify",
+		"FETCH_HEAD^{commit}"
+	])).toString("utf8").trim();
+	if (!sha.test(commit)) throw new Error("Invalid Git commit");
+	return {
+		repository,
+		branch: input.branch,
+		commit,
+		gitDir,
+		subdirectory: input.subdirectory
+	};
+}
+/** Validate each tree record before reading blobs; reject links and gitlinks. */
+function parseSyncTree(data, snapshot) {
+	const buf = Buffer.from(data);
+	if (buf.length > 16777216) throw new Error("Git tree exceeds the size limit");
+	if (buf.length && buf.at(-1) !== 0) throw new Error("Truncated Git tree");
+	const text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
+	const prefix = `${snapshot.subdirectory ? snapshot.subdirectory + "/" : ""}src/dev/`;
+	const result = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const record of text.split("\0")) {
+		if (!record) continue;
+		const match = /^(\d{6}) (\w+) ([a-f0-9]{40}|[a-f0-9]{64})\t(.+)$/u.exec(record);
+		if (!match) throw new Error("Invalid Git tree record");
+		const [, mode, type, oid, full] = match;
+		if (!full.startsWith(prefix)) continue;
+		const path = full.slice(prefix.length);
+		if (mode !== "100644" || type !== "blob") throw new Error("Unsupported managed source file mode");
+		if (!path || path.length > 4096 || !safeParts(path) || seen.has(path)) throw new Error("Unsafe or duplicate managed source path");
+		seen.add(path);
+		result.push({
+			path,
+			oid
+		});
+		if (result.length > 2e4) throw new Error("Managed source exceeds the file limit");
+	}
+	if (!result.length) throw new Error("Pinned snapshot has no managed source files");
+	return result.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+}
+/** Validate workspace roots and source tree ancestry without following symlinks. */
+async function checkRoots(workspace) {
+	if (!isAbsolute(workspace) || await realpath(workspace) !== workspace) throw new Error("Workspace path is not canonical");
+	const src = join(workspace, "src");
+	const dev = join(src, "dev");
+	const srcStat = await lstat(src);
+	const devStat = await lstat(dev);
+	if (!srcStat.isDirectory() || srcStat.isSymbolicLink() || !devStat.isDirectory() || devStat.isSymbolicLink()) throw new Error("Managed source roots must be directories");
+	if (await realpath(src) !== src || await realpath(dev) !== dev) throw new Error("Managed source root changed");
+	return src;
+}
+/** Stage tracked bytes using Git blobs rather than checkout filters or hooks. */
+async function stagePinnedSyncSnapshot(git, snapshot, workspace, progress) {
+	if (!sha.test(snapshot.commit)) throw new Error("Invalid Git commit");
+	const src = await checkRoots(workspace);
+	const entries = parseSyncTree(await checked(git, snapshot.gitDir, [
+		"ls-tree",
+		"-r",
+		"-z",
+		"--full-tree",
+		snapshot.commit
+	]), snapshot);
+	const stage = await mkdtemp(join(src, ".sync-stage-"));
+	let totalBytes = 0;
+	for (const [index, entry] of entries.entries()) {
+		if (entry.path.split("/").includes(".metadata")) {
+			progress?.(index + 1, entries.length);
+			continue;
+		}
+		const target = join(stage, ...entry.path.split("/"));
+		const rel = relative(stage, target);
+		if (!rel || rel.startsWith(".." + sep) || isAbsolute(rel)) throw new Error("Staged path escapes source root");
+		await mkdir(dirname(target), { recursive: true });
+		const bytes = await checked(git, snapshot.gitDir, [
+			"cat-file",
+			"blob",
+			entry.oid
+		]);
+		totalBytes += bytes.length;
+		if (bytes.length > 33554432 || totalBytes > 268435456) throw new Error("Managed source exceeds the byte limit");
+		await writeFile(target, bytes, {
+			flag: "wx",
+			mode: 420
+		});
+		progress?.(index + 1, entries.length);
+	}
+	return {
+		stage,
+		paths: entries.filter((entry) => !entry.path.split("/").includes(".metadata")).map((entry) => `src/dev/${entry.path}`)
+	};
+}
+/** Read committed `.metadata` documents from the pinned tree, without staging them. */
+async function readCommittedMetadata(git, snapshot) {
+	const entries = parseSyncTree(await checked(git, snapshot.gitDir, [
+		"ls-tree",
+		"-r",
+		"-z",
+		"--full-tree",
+		snapshot.commit
+	]), snapshot);
+	const documents = /* @__PURE__ */ new Map();
+	for (const entry of entries) {
+		if (!entry.path.split("/").includes(".metadata")) continue;
+		const bytes = await checked(git, snapshot.gitDir, [
+			"cat-file",
+			"blob",
+			entry.oid
+		]);
+		if (bytes.length > 1048576) continue;
+		documents.set(`src/dev/${entry.path}`, new TextDecoder("utf-8", { fatal: false }).decode(bytes));
+	}
+	return documents;
+}
+//#endregion
+//#region src/release/sync-scoped-local.ts
+/** Offline scoped source transition prototype; not registered with the Host. */
+const segment = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/u;
+async function directory(path) {
+	try {
+		const stat = await lstat(path);
+		if (stat.isSymbolicLink() || !stat.isDirectory() || await realpath(path) !== path) throw new Error("Unsafe source directory");
+		return true;
+	} catch (error) {
+		if (error.code === "ENOENT") return false;
+		throw error;
+	}
+}
+async function rootDirectory(workspace, root) {
+	if (await realpath(workspace) !== workspace || ![
+		"BusinessCore",
+		"BusinessRegion",
+		"Tenant"
+	].includes(root.recordUsage) || !segment.test(root.group)) throw new Error("Invalid scoped source root");
+	for (const path of [
+		join(workspace, "src"),
+		join(workspace, "src", "dev"),
+		join(workspace, "src", "dev", root.recordUsage)
+	]) if (!await directory(path)) throw new Error("Scoped source parent is unavailable");
+	return join(workspace, "src", "dev", root.recordUsage, root.group);
+}
+/**
+* A collocated `.metadata` directory is workspace data the user keeps next to
+* the source. It is never managed source: it does not contribute to the source
+* hash, it is never replaced, and it is preserved byte-for-byte across a group
+* switch. Only its safety is checked, never its contents.
+*/
+async function inspectMetadata(directory) {
+	const stat = await lstat(directory);
+	if (stat.isSymbolicLink()) throw new Error(`Local metadata is a link: ${directory}`);
+	if (!stat.isDirectory()) throw new Error(`Local metadata is not a directory: ${directory}`);
+	for (const name of await readdir(directory)) {
+		const path = join(directory, name);
+		const entry = await lstat(path);
+		if (entry.isSymbolicLink()) throw new Error(`Local metadata contains a link: ${path}`);
+		if (entry.isDirectory()) await inspectMetadata(path);
+		else if (!entry.isFile()) throw new Error(`Local metadata contains an unsupported entry: ${path}`);
+	}
+}
+/** Relative paths of every collocated `.metadata` directory inside one group. */
+async function metadataDirectories(root) {
+	const found = [];
+	const visit = async (directory, prefix) => {
+		for (const name of (await readdir(directory)).sort()) {
+			const path = join(directory, name);
+			const stat = await lstat(path);
+			if (stat.isSymbolicLink()) throw new Error(`Scoped source contains a link: ${path}`);
+			if (!stat.isDirectory()) continue;
+			const relative = `${prefix}/${name}`;
+			if (name === ".metadata") {
+				await inspectMetadata(path);
+				found.push(relative);
+				continue;
+			}
+			await visit(path, relative);
+		}
+	};
+	if (await directory(root)) await visit(root, "");
+	return found;
+}
+/** Hash file paths and contents without following any links. */
+async function treeHash(root, scope) {
+	if (!await directory(root)) return "missing";
+	const hash = createHash("sha256");
+	let count = 0, bytes = 0;
+	const visit = async (dir, prefix) => {
+		for (const name of (await readdir(dir)).sort()) {
+			if (name === ".metadata") {
+				await inspectMetadata(join(dir, name));
+				continue;
+			}
+			if (!segment.test(name) || ++count > 3e4) throw new Error("Unsafe or excessive scoped source entries");
+			const path = join(dir, name);
+			const stat = await lstat(path);
+			if (stat.isSymbolicLink()) throw new Error("Scoped source contains a link");
+			const relative = `${prefix}/${name}`;
+			if (stat.isDirectory()) await visit(path, relative);
+			else if (stat.isFile()) {
+				if ("reason" in parseCodePath(`src/dev/${scope.recordUsage}/${scope.group}${relative}`)) throw new Error("Scoped source contains an unmanaged or unsupported file");
+				const data = await readFile(path);
+				bytes += data.length;
+				if (bytes > 268435456) throw new Error("Scoped source exceeds byte limit");
+				hash.update(`f:${relative}:${data.length}\0`);
+				hash.update(data);
+			} else throw new Error("Scoped source contains an unsupported entry");
+		}
+	};
+	await visit(root, "");
+	return hash.digest("hex");
+}
+/** Review captures both live and staged trees for every fully attributed scope. */
+async function reviewScopedTransition(workspace, stage, roots) {
+	if (!roots.length || new Set(roots.map((x) => JSON.stringify(x))).size !== roots.length) throw new Error("Select at least one unique eligible scope");
+	if (dirname(stage) !== join(workspace, "src") || !/^\.sync-stage-[A-Za-z0-9]+$/u.test(stage.slice(dirname(stage).length + 1)) || !await directory(stage)) throw new Error("Invalid staged source tree");
+	const reviewed = [];
+	for (const root of roots) {
+		const live = await rootDirectory(workspace, root);
+		const stageHash = await treeHash(join(stage, root.recordUsage, root.group), root);
+		if (stageHash === "missing") throw new Error("Selected source scope is absent from the pinned snapshot");
+		reviewed.push({
+			root,
+			oldHash: await treeHash(live, root),
+			stageHash
+		});
+	}
+	return {
+		workspace,
+		stage,
+		roots: reviewed
+	};
+}
+/** Verify live source still equals the reviewed Git stage after the switch. */
+async function verifyInstalledScopedTransition(review) {
+	for (const item of review.roots) if (await treeHash(await rootDirectory(review.workspace, item.root), item.root) !== item.stageHash) throw new Error("Installed source differs from the reviewed Git snapshot");
+}
+/** Switch only reviewed group roots, rollback already switched roots on failure. */
+async function applyScopedTransition(review, move = rename) {
+	const check = async (item) => {
+		const live = await rootDirectory(review.workspace, item.root);
+		const staged = join(review.stage, item.root.recordUsage, item.root.group);
+		if (await treeHash(live, item.root) !== item.oldHash || await treeHash(staged, item.root) !== item.stageHash) throw new Error("Scoped source changed after review");
+		return {
+			live,
+			staged
+		};
+	};
+	for (const item of review.roots) await check(item);
+	const changed = review.roots.filter((item) => item.oldHash !== item.stageHash).length;
+	if (!changed) return {
+		backup: null,
+		changed: 0,
+		unchanged: review.roots.length
+	};
+	const backup = await mkdtemp(join(review.workspace, "src", ".sync-scoped-backup-"));
+	const done = [];
+	let currentRestoreFailed = false;
+	const carry = async (from, to, relative) => {
+		await mkdir(dirname(join(to, relative)), { recursive: true });
+		if (await directory(join(from, relative))) await move(join(from, relative), join(to, relative));
+	};
+	try {
+		for (const [index, item] of review.roots.entries()) {
+			const { live, staged } = await check(item);
+			if (item.oldHash === item.stageHash) continue;
+			const saved = join(backup, String(index));
+			const hadOld = item.oldHash !== "missing";
+			const metadata = hadOld ? await metadataDirectories(live) : [];
+			if (hadOld) await move(live, saved);
+			try {
+				await move(staged, live);
+			} catch (error) {
+				if (hadOld) try {
+					await move(saved, live);
+				} catch {
+					currentRestoreFailed = true;
+				}
+				throw error;
+			}
+			for (const relative of metadata) await carry(saved, live, relative);
+			done.push({
+				live,
+				staged,
+				saved,
+				hadOld,
+				metadata
+			});
+		}
+	} catch {
+		try {
+			for (const item of done.reverse()) {
+				for (const relative of item.metadata) if (await directory(join(item.live, relative))) await move(join(item.live, relative), join(item.saved, relative));
+				await move(item.live, item.staged);
+				if (item.hadOld) await move(item.saved, item.live);
+			}
+		} catch {
+			throw new Error(`Scoped replacement failed; inspect recovery data at ${backup}`);
+		}
+		if (currentRestoreFailed) throw new Error(`Scoped replacement failed; inspect recovery data at ${backup}`);
+		throw new Error("Scoped replacement failed; original source restored");
+	}
+	return {
+		backup,
+		changed,
+		unchanged: review.roots.length - changed
+	};
+}
+//#endregion
+//#region src/release/sync-execute.ts
+var SyncRun = class {
+	#phase = "claimed";
+	#replaced = 0;
+	#batch = 0;
+	#processed = 0;
+	#succeeded = 0;
+	#failed = 0;
+	#unknown = 0;
+	#startedAt = 0;
+	#message;
+	#conflicts = [];
+	#planId;
+	#batches;
+	#replaceTotal;
+	#pushTotal;
+	#ports;
+	#clock;
+	constructor(input) {
+		this.#planId = input.planId;
+		this.#batches = input.batches.map((batch) => [...batch]);
+		this.#replaceTotal = input.replaceTotal;
+		this.#ports = input.ports;
+		this.#pushTotal = this.#batches.reduce((sum, batch) => sum + batch.length, 0);
+		this.#clock = input.now;
+		this.#startedAt = input.now();
+	}
+	status() {
+		return {
+			planId: this.#planId,
+			phase: this.#phase,
+			replaced: this.#replaced,
+			replaceTotal: this.#replaceTotal,
+			batches: this.#batches.length,
+			batch: this.#batch,
+			processed: this.#processed,
+			pushTotal: this.#pushTotal,
+			succeeded: this.#succeeded,
+			failed: this.#failed,
+			unknown: this.#unknown,
+			skipped: this.#pushTotal - this.#processed,
+			elapsedMs: Math.max(0, this.#clock() - this.#startedAt),
+			conflicts: this.#conflicts,
+			receiptContract: "verified-dry-run",
+			...this.#message ? { message: this.#message } : {}
+		};
+	}
+	/** Run to completion. Only the owning Host may call this, exactly once. */
+	async run() {
+		if (!await this.#ports.current()) {
+			this.#phase = "blocked";
+			this.#message = "Release draft, scope or Active Profile changed after review";
+			return this.status();
+		}
+		this.#phase = "preflight";
+		let preflight;
+		try {
+			preflight = await this.#ports.preflight();
+		} catch {
+			preflight = {
+				ok: false,
+				conflicts: [],
+				message: "The native dry-run could not be completed; nothing was changed"
+			};
+		}
+		this.#conflicts = preflight.conflicts;
+		if (!preflight.ok) {
+			this.#phase = "blocked";
+			this.#message = preflight.message ?? (preflight.conflicts.length ? `${preflight.conflicts.length} file(s) need a conflict strategy; nothing was changed` : "The native dry-run did not report every file as clean; nothing was changed");
+			return this.status();
+		}
+		if (!await this.#ports.current()) {
+			this.#phase = "blocked";
+			this.#message = "Release draft, workspace or Active Profile changed during preflight";
+			return this.status();
+		}
+		this.#phase = "replacing";
+		try {
+			await this.#ports.replace((done) => {
+				this.#replaced = Math.min(this.#replaceTotal, Math.max(this.#replaced, done));
+			});
+		} catch (error) {
+			this.#phase = "blocked";
+			this.#message = error instanceof Error ? error.message : "Local replacement failed";
+			return this.status();
+		}
+		for (const batch of this.#batches) {
+			if (!await this.#ports.current()) {
+				this.#phase = "blocked";
+				this.#message = "Release draft or Active Profile changed before this batch";
+				return this.status();
+			}
+			this.#phase = "pushing";
+			this.#batch += 1;
+			let items;
+			try {
+				const result = await this.#ports.push(batch);
+				items = Array.isArray(result?.items) ? result.items : [];
+			} catch {
+				items = [];
+			}
+			let stop = false;
+			for (const path of batch) {
+				const status = items.find((item) => item.path === path)?.status ?? "unknown";
+				if (status === "success") this.#succeeded += 1;
+				else if (status === "failed") {
+					this.#failed += 1;
+					stop = true;
+				} else {
+					this.#unknown += 1;
+					stop = true;
+				}
+			}
+			this.#processed += batch.length;
+			if (stop) {
+				this.#phase = "blocked";
+				this.#message = "A batch did not report every requested file as pushed; no further batch was attempted";
+				return this.status();
+			}
+		}
+		this.#phase = "finished";
+		return this.status();
+	}
+};
+//#endregion
+//#region src/release/sync-receipt.ts
+/**
+* Per-file IMO batch receipt mapping. Live evidence for the real-push row shape:
+* output/release-sync/live-ptdev-uw-3 (11 API assets) and live-ptdev-fn-2 (16
+* Function assets). Both kinds report the same row: action "push", conflict
+* false, dry_run false, remote_saved true, compiled true. No model, hook or
+* batch row has ever been observed, so those kinds are never inferred.
+*/
+const FAILED_ACTIONS = /* @__PURE__ */ new Set([
+	"conflict-needs-strategy",
+	"failed",
+	"error",
+	"rejected"
+]);
+function record(value) {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function normalise(file, root) {
+	if (!root.startsWith("/") || !file || file.includes("\0")) return void 0;
+	const prefix = root.endsWith("/") ? root : `${root}/`;
+	if (!file.startsWith(prefix)) return void 0;
+	const relative = file.slice(prefix.length);
+	return !relative || relative.split("/").some((part) => !part || part === "." || part === "..") ? void 0 : relative;
+}
+/** Map exact rows only; the real `push` result is verified for api and function assets. */
+function classifyReceipt(text, requested, options) {
+	const blank = () => ({
+		items: requested.map((path) => ({
+			path,
+			status: "unknown",
+			conflict: false,
+			dryRun: false
+		})),
+		contract: "verified-dry-run",
+		dryRun: options.dryRun,
+		conflicts: [],
+		unmapped: true
+	});
+	let parsed;
+	try {
+		parsed = JSON.parse(text);
+	} catch {
+		return blank();
+	}
+	const root = record(parsed) && record(parsed.result) ? parsed.result : parsed;
+	if (!record(root) || root.dry_run !== options.dryRun || !Array.isArray(root.successes) || !Array.isArray(root.failures)) return blank();
+	const wanted = new Set(requested), byPath = /* @__PURE__ */ new Map(), conflicts = [];
+	let unmapped = false;
+	const rows = [...root.successes.map((row) => ({
+		row,
+		failure: false
+	})), ...root.failures.map((row) => ({
+		row,
+		failure: true
+	}))];
+	if (!rows.length && requested.length) return blank();
+	for (const { row, failure } of rows) {
+		if (!record(row) || typeof row.file !== "string" || typeof row.action !== "string") {
+			unmapped = true;
+			continue;
+		}
+		const path = normalise(row.file, options.root);
+		if (!path || !wanted.has(path)) {
+			unmapped = true;
+			continue;
+		}
+		const conflict = row.conflict === true, dryRun = row.dry_run === true, action = row.action;
+		if (byPath.has(path)) {
+			unmapped = true;
+			byPath.set(path, {
+				path,
+				status: "unknown",
+				action,
+				conflict,
+				dryRun
+			});
+			continue;
+		}
+		const expectedKind = path.split("/")[4];
+		let status = "unknown";
+		if (conflict || FAILED_ACTIONS.has(action) || failure) status = "failed";
+		else if (row.conflict === false && row.dry_run === options.dryRun && row.kind === expectedKind) {
+			if (options.dryRun && action === "dry-run-push" && row.name === path.split("/")[5] && typeof row.remote_id === "string" && row.remote_id.length > 0 && typeof row.remote_version === "string" && row.remote_version.length > 0) status = "success";
+			else if (!options.dryRun && (expectedKind === "api" || expectedKind === "function") && action === "push" && row.remote_saved === true && row.compiled === true) status = "success";
+		}
+		if (conflict) conflicts.push(path);
+		const identityDigest = options.dryRun && status === "success" ? createHash("sha256").update(JSON.stringify([row.remote_id, row.remote_version])).digest("hex") : void 0;
+		byPath.set(path, {
+			path,
+			status,
+			action,
+			conflict,
+			dryRun,
+			...identityDigest ? { identityDigest } : {}
+		});
+	}
+	return {
+		items: requested.map((path) => byPath.get(path) ?? {
+			path,
+			status: "unknown",
+			conflict: false,
+			dryRun: false
+		}),
+		contract: "verified-dry-run",
+		dryRun: options.dryRun,
+		conflicts,
+		unmapped
+	};
+}
+//#endregion
+//#region src/release/service.ts
+const empty = {
+	revision: 0,
+	repository: "",
+	branch: "",
+	subdirectory: "",
+	scopes: []
+};
+const scopeKey = (scope) => JSON.stringify([
+	scope.recordUsage,
+	scope.module,
+	scope.group
+]);
+/**
+* Errors that make the whole request unusable, rather than one scope: a cancelled
+* request, a changed draft/identity, or an Active Profile the environment rejects.
+*/
+function fatalPreviewError(error) {
+	if (!(error instanceof Error)) return false;
+	return /stale|Release draft changed|workspace is unavailable|rejected the Active Profile|Select a valid Active Profile target|cancelled|aborted/i.test(error.message);
+}
+const complete = (scope) => [
+	scope.recordUsage,
+	scope.module,
+	scope.group
+].every((part) => part.trim().length > 0);
+/**
+* Normalize a stored draft: an explicit tuple list wins; a legacy single scope
+* converts when complete, stays automatic when empty, and is surfaced for repair
+* when only partially filled. Nothing is dropped silently and nothing is guessed.
+*/
+function normalizeDraft(stored) {
+	const scopes = Array.isArray(stored.scopes) ? dedupeScopes(stored.scopes.filter(complete)) : [];
+	if (scopes.length > 0) return {
+		...stored,
+		scopes
+	};
+	const legacy = stored.legacyScope ?? stored.scope;
+	if (legacy === void 0) return {
+		...stored,
+		scopes: []
+	};
+	if (complete(legacy)) return {
+		...stored,
+		scopes: [{ ...legacy }],
+		legacyScope: void 0,
+		scope: void 0
+	};
+	const anyValue = [
+		legacy.recordUsage,
+		legacy.module,
+		legacy.group
+	].some((part) => part.trim().length > 0);
+	return {
+		...stored,
+		scopes: [],
+		scope: void 0,
+		...anyValue ? { legacyScope: { ...legacy } } : { legacyScope: void 0 }
+	};
+}
+/** Distinct tuples, first occurrence wins, order preserved. */
+function dedupeScopes(scopes) {
+	const seen = /* @__PURE__ */ new Set();
+	const result = [];
+	for (const scope of scopes) {
+		const key = scopeKey(scope);
+		if (seen.has(key)) continue;
+		seen.add(key);
+		result.push({
+			recordUsage: scope.recordUsage,
+			module: scope.module,
+			group: scope.group
+		});
+	}
+	return result;
+}
+const keyOf = (workspace) => fingerprint([workspace.id, workspace.canonicalPath]);
+const targetKey = (target) => fingerprint(target);
+function draftFields(fields) {
+	const repository = fields.repository ? repositoryAddress(fields.repository) : "";
+	if (repository === null) throw new Error("Repository must be a supported URL without credentials");
+	const { branch, subdirectory, scopes, legacyScope } = fields;
+	for (const value of [branch, subdirectory]) if (typeof value !== "string" || value.length > 255 || /[\x00-\x1f]/.test(value)) throw new Error("Invalid release draft field");
+	const requested = Array.isArray(scopes) ? scopes : [];
+	if (requested.length > 24) throw new Error("Select at most 24 Release scopes");
+	const checked = [];
+	for (const scope of requested) {
+		if (scope === null || typeof scope !== "object") throw new Error("Invalid release draft field");
+		const { recordUsage, module, group } = scope;
+		for (const value of [
+			recordUsage,
+			module,
+			group
+		]) if (typeof value !== "string" || value.length > 255 || /[\x00-\x1f]/.test(value)) throw new Error("Invalid release draft field");
+		if (![
+			recordUsage,
+			module,
+			group
+		].every((part) => part.trim().length > 0)) continue;
+		checked.push({
+			recordUsage,
+			module,
+			group
+		});
+	}
+	const repaired = legacyScope === void 0 ? void 0 : {
+		recordUsage: typeof legacyScope.recordUsage === "string" && legacyScope.recordUsage.length <= 255 ? legacyScope.recordUsage : "",
+		module: typeof legacyScope.module === "string" && legacyScope.module.length <= 255 ? legacyScope.module : "",
+		group: typeof legacyScope.group === "string" && legacyScope.group.length <= 255 ? legacyScope.group : ""
+	};
+	return {
+		repository,
+		branch,
+		subdirectory,
+		scopes: dedupeScopes(checked),
+		...repaired !== void 0 && !complete(repaired) ? { legacyScope: repaired } : {}
+	};
+}
+/**
+* Read-only Release preview: compares the set of project-relative iComposer
+* code paths the latest fetch of the selected branch holds against the set the
+* scoped environment download holds. Contents are never read on either side.
+*/
+var ReleasePreviewService = class {
+	#plans = /* @__PURE__ */ new Map();
+	/** Claims live only as long as their original in-memory plan can be reached. */
+	#deletionClaims = /* @__PURE__ */ new WeakMap();
+	/**
+	* Both sides of the current comparison, kept with the plan so an asset's
+	* completeness can be proven: the diff rows alone cannot show a file that is
+	* unchanged on both sides.
+	*/
+	#sides = /* @__PURE__ */ new Map();
+	#pending = /* @__PURE__ */ new Map();
+	#writes = /* @__PURE__ */ new Map();
+	#ports;
+	constructor(ports) {
+		this.#ports = ports;
+	}
+	async #eligible(id) {
+		const workspace = id ? await this.#ports.workspace(id) : null;
+		return workspace?.id === id && workspace.detectedIcomposer === true && workspace.canonicalPath ? workspace : null;
+	}
+	async #selection(id) {
+		const target = await this.#ports.target(id);
+		if (!target || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(target.profile) || !Number.isSafeInteger(target.revision) || target.revision < 0 || ![
+			target.environment,
+			target.gateway,
+			target.tenant
+		].every((value) => value.trim())) return null;
+		return structuredClone(target);
+	}
+	/** A missing target always carries a specific, actionable reason. */
+	async #issue(id) {
+		try {
+			return await this.#ports.targetIssue?.(id) ?? {
+				code: "profile-required",
+				message: "Select a Profile in the Profile Picker."
+			};
+		} catch {
+			return {
+				code: "profile-unavailable",
+				message: "The Active Profile could not be read. Retry; if it persists, reopen Settings → InsureMO."
+			};
+		}
+	}
+	async context(id) {
+		const workspace = await this.#eligible(id);
+		if (!workspace) return { eligible: false };
+		const key = keyOf(workspace);
+		const draft = normalizeDraft(await this.#ports.drafts.get(key) ?? empty);
+		const target = await this.#selection(id);
+		const targetIssue = target === null ? await this.#issue(id) : null;
+		const plan = this.#plans.get(key);
+		const current = plan && plan.revision === draft.revision && targetKey(target) === targetKey(plan.target);
+		if (plan && !current) {
+			this.#plans.delete(key);
+			this.#sides.delete(key);
+		}
+		return {
+			eligible: true,
+			draft: structuredClone(draft),
+			target,
+			targetIssue,
+			preview: current ? this.#summary(plan) : null
+		};
+	}
+	async saveDraft(id, revision, fields) {
+		const workspace = await this.#eligible(id);
+		if (!workspace) throw new Error("Release workspace is unavailable");
+		const key = keyOf(workspace);
+		const clean = draftFields(fields);
+		const next = (this.#writes.get(key) ?? Promise.resolve()).then(async () => {
+			const current = await this.#eligible(id);
+			if (!current || keyOf(current) !== key) throw new Error("Release workspace is unavailable");
+			if (revision !== normalizeDraft(await this.#ports.drafts.get(key) ?? empty).revision || revision >= Number.MAX_SAFE_INTEGER) throw new Error("Release draft changed");
+			const draft = {
+				...clean,
+				revision: revision + 1
+			};
+			await this.#ports.drafts.put(key, structuredClone(draft));
+			this.#pending.delete(key);
+			this.#plans.delete(key);
+			return draft;
+		});
+		const settled = next.catch(() => void 0);
+		this.#writes.set(key, settled);
+		try {
+			return await next;
+		} finally {
+			if (this.#writes.get(key) === settled) this.#writes.delete(key);
+		}
+	}
+	async prepare(id, revision, signal, expectedTarget) {
+		signal?.throwIfAborted();
+		const workspace = await this.#eligible(id);
+		if (!workspace) throw new Error("Release workspace is unavailable");
+		const key = keyOf(workspace);
+		const request = Symbol();
+		this.#pending.set(key, request);
+		this.#plans.delete(key);
+		this.#sides.delete(key);
+		try {
+			const stored = await this.#ports.drafts.get(key);
+			if (!stored || stored.revision !== revision) throw new Error("Release draft changed");
+			const draft = normalizeDraft(stored);
+			const target = await this.#selection(id);
+			if (!target) throw new Error((await this.#issue(id)).message);
+			if (expectedTarget && targetKey(expectedTarget) !== targetKey(target)) throw new Error("Release preview is stale");
+			if (!draft.repository || !draft.branch) throw new Error("Specify repository, branch, and release scope");
+			if (draft.legacyScope !== void 0) throw new Error("Repair the legacy Release scope: select complete scopes or clear them");
+			const automatic = draft.scopes.length === 0;
+			const assertCurrent = async () => {
+				const currentWorkspace = await this.#eligible(id);
+				const currentDraft = await this.#ports.drafts.get(key);
+				const currentTarget = await this.#selection(id);
+				signal?.throwIfAborted();
+				if (this.#pending.get(key) !== request || !currentWorkspace || keyOf(currentWorkspace) !== key || currentDraft?.revision !== revision || targetKey(currentTarget) !== targetKey(target)) throw new Error("Release preview is stale");
+			};
+			if (automatic) {
+				const auto = this.#ports.auto;
+				if (!auto) throw new Error("Specify repository, branch, and release scope");
+				const source = await auto.source(workspace, draft, signal);
+				await assertCurrent();
+				const baseline = await auto.baseline(workspace, target, source, signal);
+				await assertCurrent();
+				const plan = makePathAutoPlan({
+					workspace: id,
+					revision,
+					target,
+					source,
+					baseline
+				});
+				this.#plans.set(key, plan);
+				this.#sides.set(key, {
+					git: source.buckets.flatMap((bucket) => bucket.paths),
+					env: baseline.scopes.flatMap((entry) => entry.state === "observed" ? entry.paths : []),
+					owners: baseline.scopes.flatMap((entry) => entry.state === "observed" ? entry.paths.map((path) => ({
+						path,
+						module: entry.module
+					})) : []),
+					envComplete: baseline.scopes.every((entry) => entry.state !== "observed" || entry.complete !== false)
+				});
+				return this.#summary(plan);
+			}
+			const fetched = await this.#ports.sourceAll(workspace, draft, signal);
+			await assertCurrent();
+			const catalog = await this.#ports.catalog(workspace, target, signal);
+			await assertCurrent();
+			const directoryOf = (scope) => JSON.stringify([scope.recordUsage, scope.group]);
+			const counts = /* @__PURE__ */ new Map();
+			for (const scope of draft.scopes) counts.set(directoryOf(scope), (counts.get(directoryOf(scope)) ?? 0) + 1);
+			const skipped = [];
+			const entries = [];
+			const unloaded = [];
+			for (const scope of draft.scopes) {
+				if ((counts.get(directoryOf(scope)) ?? 0) > 1) {
+					skipped.push({
+						scope,
+						reason: "ambiguous-ownership: another selected scope maps to the same Git directory"
+					});
+					continue;
+				}
+				const resolution = this.#ports.resolveScope(catalog, scope);
+				if (!resolution.ok) {
+					skipped.push({
+						scope,
+						reason: `${resolution.reason}: the selected scope is not in the current environment catalog`
+					});
+					continue;
+				}
+				const source = pathsForScope(fetched.paths, scope);
+				let baseline;
+				try {
+					baseline = await this.#ports.baseline(workspace, target, scope, resolution, source, signal);
+				} catch (error) {
+					if (signal?.aborted || fatalPreviewError(error)) throw error;
+					const reason = error instanceof Error && error.message.trim() ? error.message.trim() : "the scoped environment read failed";
+					skipped.push({
+						scope,
+						reason: `scope-load-failed: ${reason}`
+					});
+					unloaded.push(`${scope.recordUsage} / ${scope.module} / ${scope.group}: ${reason}`);
+					continue;
+				}
+				await assertCurrent();
+				entries.push({
+					scope,
+					source,
+					baseline
+				});
+			}
+			if (!entries.length) throw new Error(unloaded.length ? `No selected Release scope could be loaded: ${unloaded.join("; ")}` : "No selected Release scope could be attributed in this environment");
+			const plan = makePathScopesPlan({
+				workspace: id,
+				revision,
+				target,
+				provenance: fetched.provenance,
+				entries,
+				skipped
+			});
+			this.#plans.set(key, plan);
+			this.#sides.set(key, {
+				git: fetched.paths,
+				env: entries.flatMap((entry) => entry.baseline.paths),
+				owners: entries.flatMap((entry) => entry.baseline.paths.map((path) => ({
+					path,
+					module: entry.scope.module
+				}))),
+				envComplete: entries.every((entry) => entry.baseline.complete !== false)
+			});
+			return this.#summary(plan);
+		} finally {
+			if (this.#pending.get(key) === request) this.#pending.delete(key);
+		}
+	}
+	async #current(id, planId) {
+		const workspace = await this.#eligible(id);
+		if (!workspace) throw new Error("Release workspace is unavailable");
+		const key = keyOf(workspace);
+		const context = await this.context(id);
+		const plan = this.#plans.get(key);
+		if (!context.eligible || context.preview?.id !== planId || plan?.id !== planId) throw new Error("Release preview is stale");
+		return {
+			plan,
+			key
+		};
+	}
+	#summary({ rows: _rows, ...summary }) {
+		return structuredClone(summary);
+	}
+	/**
+	* The live plan for a deletion confirmation: only the current plan of the
+	* current draft/target is returned, so a stale id or digest can never delete.
+	*/
+	async planFor(id, planId, digest) {
+		const { plan, key } = await this.#current(id, planId);
+		if (plan.digest !== digest) throw new Error("Release preview is stale");
+		const sides = this.#sides.get(key);
+		return structuredClone({
+			target: plan.target,
+			digest: plan.digest,
+			rows: plan.rows,
+			revision: plan.revision,
+			...sides ? { sides } : {}
+		});
+	}
+	/** Claim the original current plan synchronously after the final identity check. */
+	async claimDeletion(id, planId, digest) {
+		const { plan, key } = await this.#current(id, planId);
+		if (this.#plans.get(key) !== plan || plan.id !== planId || plan.digest !== digest) throw new Error("Release preview is stale");
+		const existing = this.#deletionClaims.get(plan);
+		if (existing) return { status: existing.state };
+		const token = Symbol();
+		this.#deletionClaims.set(plan, {
+			state: "running",
+			token
+		});
+		return {
+			status: "claimed",
+			release: () => {
+				if (this.#deletionClaims.get(plan)?.token === token) this.#deletionClaims.delete(plan);
+			},
+			finish: () => {
+				if (this.#deletionClaims.get(plan)?.token === token) this.#deletionClaims.set(plan, {
+					state: "done",
+					token
+				});
+			}
+		};
+	}
+	/** Cheap freshness probe used immediately before each destructive request. */
+	async stillCurrent(id, planId, digest) {
+		try {
+			const { plan } = await this.#current(id, planId);
+			return plan.digest === digest;
+		} catch {
+			return false;
+		}
+	}
+	async page(id, planId, query) {
+		return pagePathPlan((await this.#current(id, planId)).plan, query);
+	}
+	async decide(id, request) {
+		const { plan, key } = await this.#current(id, request.id);
+		const decision = decidePathPlan(plan, {
+			...request,
+			workspace: id
+		});
+		if (decision.status === "rejected") {
+			this.#plans.delete(key);
+			this.#sides.delete(key);
+		}
+		return decision;
+	}
+};
+//#endregion
+//#region src/release/target.ts
+const fail = (code, message) => ({
+	ok: false,
+	issue: {
+		code,
+		message
+	}
+});
+/** IMO environment identifiers are lowercase, underscore-delimited slugs. */
+const ENVIRONMENT_ID_PATTERN = /^[a-z0-9][a-z0-9_.-]{2,127}$/iu;
+/**
+* Resolve the runtime environment from verified profile metadata. `env_id` wins
+* when the CLI emits it; otherwise the sanitized `env` field is used, because IMO
+* 0.2.39's `auth profile list` reports only `env` (already the full id). Any
+* syntactically valid identifier the Profile reports is accepted: the Release
+* comparison does not maintain an environment allowlist, and the inventory read
+* validates the resulting tuple against the CLI before using it.
+*/
+/**
+* The tenant origin the API lives on. Trusted profile metadata may carry only a
+* host (the sanitizer returns `parsed.host`), so an origin is constructed and
+* validated here: https, no userinfo, no path, query or fragment. Anything else
+* yields `undefined` and the deletion refuses instead of guessing a base URL.
+*/
+function tenantOriginOf(value) {
+	const text = value?.trim();
+	if (!text) return void 0;
+	let parsed;
+	try {
+		parsed = new URL(text.includes("://") ? text : `https://${text}`);
+	} catch {
+		return;
+	}
+	if (parsed.protocol !== "https:") return void 0;
+	if (parsed.username !== "" || parsed.password !== "") return void 0;
+	if (parsed.search !== "" || parsed.hash !== "") return void 0;
+	if (parsed.pathname !== "" && parsed.pathname !== "/") return void 0;
+	if (!parsed.hostname.includes(".") && parsed.hostname !== "localhost") return void 0;
+	return `https://${parsed.host}`;
+}
+function environmentIdOf(profile) {
+	for (const candidate of [profile.envId, profile.env]) {
+		if (typeof candidate !== "string") continue;
+		const value = candidate.trim();
+		if (!ENVIRONMENT_ID_PATTERN.test(value)) continue;
+		return value;
+	}
+}
+/** Build the immutable Release target, or the exact reason it cannot be built. */
+function targetFromProfile(profile, revision) {
+	if (profile === void 0) return fail("profile-missing", "The selected Profile is no longer available. Choose it again in the Profile Picker.");
+	if (profile.valid === false) return fail("profile-invalid", "The selected Profile is not valid. Sign in again, then reselect it.");
+	const name = profile.profileName?.trim();
+	if (!name) return fail("profile-missing", "The selected Profile is no longer available. Choose it again in the Profile Picker.");
+	const environment = environmentIdOf(profile);
+	if (environment === void 0) return fail("profile-env-missing", "The selected Profile has no environment identifier. Reselect it in the Profile Picker, or repair the CLI profile metadata.");
+	const tenant = profile.tenantCode?.trim();
+	if (!tenant) return fail("profile-tenant-missing", "The selected Profile has no tenant code. Reselect it in the Profile Picker, or repair the CLI profile metadata.");
+	const gateway = profile.gateway?.trim();
+	if (!gateway) return fail("profile-gateway-missing", "The selected Profile has no gateway URL. Reselect it in the Profile Picker, or repair the CLI profile metadata.");
+	if (profile.scope !== "workspace" && profile.scope !== "global") return fail("profile-scope-missing", "The selected Profile has no verified credential scope. Reselect it in the Profile Picker.");
+	const tenantDomain = tenantOriginOf(profile.tenantDomain);
+	return {
+		ok: true,
+		target: {
+			profile: name,
+			revision,
+			environment,
+			gateway,
+			tenant,
+			credentialScope: profile.scope,
+			...tenantDomain ? { tenantDomain } : {}
+		}
+	};
+}
+/** The Active Profile view reported that no usable selection exists. */
+function activeProfileIssue(status) {
+	switch (status) {
+		case "none": return {
+			code: "profile-none",
+			message: "Select a Profile in the Profile Picker for this workspace."
+		};
+		case "missing": return {
+			code: "profile-missing",
+			message: "The selected Profile is no longer available. Choose it again in the Profile Picker."
+		};
+		case "unavailable": return {
+			code: "profile-unavailable",
+			message: "The Active Profile list is unavailable. Retry; if it persists, reopen Settings → InsureMO."
+		};
+	}
+}
+//#endregion
+//#region src/release/deletion.ts
+/**
+* Release deletion: asset identity, eligibility, transport and outcomes.
+*
+* Three rules decide whether an asset may be deleted, and all three are proven
+* server-side from trusted data, never from what the browser sent:
+*
+*  1. Identity. `deleteBiz` addresses an asset by repository + branch +
+*     icmpGroup + name and nothing else, so two different owners that share a
+*     kind and name cannot be told apart. Such a selection is refused instead
+*     of deleting one of them.
+*  2. Completeness. The diff only lists differing paths, so an asset can have
+*     files that exist on both sides and therefore never appear as rows.
+*     Deleting the asset as a whole would remove those too: the asset is
+*     executable only when every file it owns in the environment is a deleted
+*     row.
+*  3. Outcome. An HTTP status is not proof. A response counts as deleted only
+*     with an explicit success envelope; anything unknown, pending, timed out or
+*     aborted is `unconfirmed` and stops the run.
+*/
+/**
+* The API's `icmpGroup` per asset kind.
+*
+* `api` comes from the confirmed `deleteBiz` example; `function` and `model` come
+* from the supported local tooling that talks to the same platform
+* (`icomposer-code/scripts/push.py` `ICMP_GROUP_MAP`, and `release.py` for
+* Function). They are documented source, not invention, but they are not part of
+* the confirmed delete contract either, which the report states plainly. Any
+* other kind stays unaddressable rather than guessed.
+*/
+const ICMP_GROUP_BY_KIND = Object.freeze({
+	api: {
+		group: "groovy-restful",
+		source: "delete-contract"
+	},
+	function: {
+		group: "groovy-function",
+		source: "supported-tooling"
+	},
+	model: {
+		group: "groovy-data-model",
+		source: "supported-tooling"
+	}
+});
+function selectedRows(rows, selection) {
+	const candidates = rows.filter((row) => row.category === "deleted");
+	const valid = new Set(candidates.map((row) => row.key));
+	if ((selection.kind === "keys" ? selection.keys : selection.exceptions ?? []).some((key) => !valid.has(key))) throw new Error("Invalid deletion selection");
+	if (selection.kind === "keys") {
+		const keys = new Set(selection.keys);
+		return candidates.filter((row) => keys.has(row.key));
+	}
+	const exceptions = new Set(selection.exceptions ?? []);
+	return candidates.filter((row) => !exceptions.has(row.key));
+}
+const assetPrefix = (assetPath) => `${assetPath}/`;
+/**
+* Resolve selected deletion rows into executable assets. Rows that are not
+* `deleted`, sit outside a scoped iComposer path, or name a kind without a known
+* `icmpGroup` are returned as rejected; assets that cannot be addressed
+* unambiguously or are not complete are returned as blocked with a reason. In no
+* case is a row dropped silently.
+*/
+function deletionUnits(rows, sides) {
+	const rejected = [];
+	const draft = /* @__PURE__ */ new Map();
+	for (const row of rows) {
+		if (row.category !== "deleted") continue;
+		const parsed = parseCodePath(row.path);
+		if ("reason" in parsed) {
+			rejected.push({
+				key: row.key,
+				path: row.path,
+				reason: `the path is not a scoped iComposer asset path: ${pathIssueText(parsed)}`
+			});
+			continue;
+		}
+		const mapping = ICMP_GROUP_BY_KIND[parsed.kind];
+		if (mapping === void 0) {
+			rejected.push({
+				key: row.key,
+				path: row.path,
+				reason: `the asset kind "${parsed.kind}" has no verified deletion group`
+			});
+			continue;
+		}
+		const owner = `${parsed.recordUsage}/${parsed.group}`;
+		const path = `src/dev/${owner}/${parsed.kind}/${parsed.asset}`;
+		const identity = `${owner}/${parsed.kind}/${parsed.asset}`;
+		const existing = draft.get(identity);
+		if (existing === void 0) draft.set(identity, {
+			owner,
+			name: parsed.asset,
+			icmpGroup: mapping.group,
+			path,
+			files: [row.path],
+			identity
+		});
+		else existing.files.push(row.path);
+	}
+	const byAddress = /* @__PURE__ */ new Map();
+	const addOwner = (path, module) => {
+		const parsed = parseCodePath(path);
+		if ("reason" in parsed) return;
+		const mapping = ICMP_GROUP_BY_KIND[parsed.kind];
+		if (!mapping) return;
+		const address = `${mapping.group}/${parsed.asset}`;
+		const owners = byAddress.get(address) ?? /* @__PURE__ */ new Set();
+		owners.add(JSON.stringify([
+			parsed.recordUsage,
+			parsed.group,
+			module ?? ""
+		]));
+		byAddress.set(address, owners);
+	};
+	const known = sides?.owners ?? rows.flatMap((row) => (row.scopes ?? [row.scope]).map((scope) => ({
+		path: row.path,
+		module: scope.module
+	})));
+	for (const entry of known) addOwner(entry.path, entry.module);
+	for (const path of [...sides?.git ?? [], ...sides?.env ?? []]) {
+		const parsed = parseCodePath(path);
+		if ("reason" in parsed) continue;
+		if (!known.some((entry) => {
+			const other = parseCodePath(entry.path);
+			return !("reason" in other) && other.recordUsage === parsed.recordUsage && other.group === parsed.group && other.kind === parsed.kind && other.asset === parsed.asset;
+		})) addOwner(path);
+	}
+	const units = [];
+	for (const unit of [...draft.values()].sort((left, right) => left.identity.localeCompare(right.identity))) {
+		const owners = byAddress.get(`${unit.icmpGroup}/${unit.name}`) ?? /* @__PURE__ */ new Set();
+		let blocked;
+		if (owners.size > 1) blocked = {
+			code: "ambiguous-owner",
+			reason: `another known asset named ${unit.name} has a different owner; the deletion API addresses only the name`
+		};
+		else if (sides !== void 0) {
+			if (!sides.envComplete) blocked = {
+				code: "incomplete-asset",
+				reason: "the environment inventory for this comparison is incomplete, so a complete asset cannot be proven"
+			};
+			else {
+				const prefix = assetPrefix(unit.path);
+				const owned = sides.env.filter((path) => path.startsWith(prefix));
+				const selected = new Set(unit.files);
+				const leftover = [.../* @__PURE__ */ new Set([...owned.filter((path) => !selected.has(path)), ...sides.git.filter((path) => path.startsWith(prefix))])];
+				if (leftover.length > 0) blocked = {
+					code: "incomplete-asset",
+					reason: `${leftover.length} other file(s) of this asset still exist on the compared branch (${leftover.slice(0, 3).join(", ")}), so deleting the asset would remove files you did not select`
+				};
+			}
+		}
+		units.push({
+			owner: unit.owner,
+			name: unit.name,
+			icmpGroup: unit.icmpGroup,
+			path: unit.path,
+			files: [...unit.files].sort(),
+			...blocked ? { blocked } : {}
+		});
+	}
+	return {
+		units,
+		rejected
+	};
+}
+function executableUnits(units) {
+	return units.filter((unit) => unit.blocked === void 0);
+}
+/** Headers the API expects, built from trusted target + account metadata only. */
+function deletionHeaders(target, account) {
+	const headers = {
+		Accept: "application/json",
+		"x-mo-env": target.environment,
+		"x-mo-tenant-id": target.tenant,
+		"x-mo-module-permission-code": "API-ORCHI-REST-QUERY"
+	};
+	const identity = account.identity?.trim();
+	if (identity) {
+		headers["x-mo-user-identity"] = identity;
+		headers["x-mo-user-name"] = account.name?.trim() || identity;
+	}
+	return headers;
+}
+/** `showGitRepos` returns an object mapping a logical label to its URL. */
+function parseRepositories(text) {
+	let parsed;
+	try {
+		parsed = JSON.parse(text);
+	} catch {
+		throw new Error("The repository list could not be read");
+	}
+	if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("The repository list could not be read");
+	const options = [];
+	for (const [label, url] of Object.entries(parsed)) {
+		if (typeof url !== "string" || url.trim().length === 0) continue;
+		options.push({
+			label,
+			url: url.trim()
+		});
+	}
+	return options.sort((left, right) => left.label.localeCompare(right.label));
+}
+/**
+* A value-free description of a response body: enough to report that a shape is
+* not the one this contract documents, without echoing repository data, tokens
+* or any other content.
+*/
+function describeShape(text) {
+	const trimmed = text.trim();
+	if (trimmed.length === 0) return "empty body";
+	let parsed;
+	try {
+		parsed = JSON.parse(trimmed);
+	} catch {
+		return "a body that is not JSON";
+	}
+	if (parsed === null) return "null";
+	const shape = (value) => {
+		const keys = Object.keys(value);
+		const shown = [
+			"success",
+			"status",
+			"code",
+			"data",
+			"message"
+		].filter((key) => Object.prototype.hasOwnProperty.call(value, key));
+		const other = keys.length - shown.length;
+		return `${shown.length ? shown.join(", ") : "none of the recognized keys"}${other ? `; ${Math.min(other, 1e3)} other key(s)${other > 1e3 ? "+" : ""}` : ""}`;
+	};
+	if (Array.isArray(parsed)) {
+		const first = parsed[0];
+		if (first === void 0) return "an empty array";
+		if (first !== null && typeof first === "object" && !Array.isArray(first)) return `an array of objects with keys ${shape(first)}`;
+		return `an array of ${typeof first} values`;
+	}
+	if (typeof parsed === "object") return `an object with keys ${shape(parsed)}`;
+	return `a bare ${typeof parsed}`;
+}
+/** `showGitBranch` returns a JSON array of branch names. */
+function parseBranches(text) {
+	let parsed;
+	try {
+		parsed = JSON.parse(text);
+	} catch {
+		throw new Error("The branch list could not be read");
+	}
+	if (!Array.isArray(parsed)) throw new Error("The branch list could not be read");
+	return [...new Set(parsed.filter((entry) => typeof entry === "string" && entry.trim().length > 0).map((entry) => entry.trim()))].sort();
+}
+function failureReason(status) {
+	if (status === 401 || status === 403) return "authorization was rejected";
+	if (status === 404) return "the asset or endpoint was not found";
+	if (status >= 500) return "the server reported an internal error";
+	return `the server rejected the request (HTTP ${status})`;
+}
+/** A repository or branch must be one the trusted server lists, not a caller's URL. */
+function untrustedPick(repository, branch, repositories, branches) {
+	if (!repositories.some((option) => option.url === repository)) return "Choose a repository from the list this environment provides.";
+	if (!branches.includes(branch)) return "Choose a branch from the list this repository provides.";
+	return null;
+}
+const object = (text) => {
+	try {
+		const parsed = JSON.parse(text);
+		return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+	} catch {
+		return null;
+	}
+};
+/** The user defines success as exactly upstream HTTP 200, independent of body. */
+function parseDeletionOutcome(status, text) {
+	if (status === 200) return {
+		status: "deleted",
+		reply: describeShape(text)
+	};
+	if (status === 0) return {
+		status: "unconfirmed",
+		reason: "the request ended without an upstream response"
+	};
+	if (status >= 400) return {
+		status: "failed",
+		reason: failureReason(status)
+	};
+	const reply = describeShape(text);
+	const body = object(text);
+	if (status === 202 || status === 102) return {
+		status: "unconfirmed",
+		reply,
+		reason: `the upstream request is asynchronous (${reply})`
+	};
+	if (body === null) return {
+		status: "unconfirmed",
+		reply,
+		reason: `the upstream response has no recognized terminal result (${reply})`
+	};
+	const code = typeof body.code === "string" ? body.code.toUpperCase() : "";
+	if ([
+		"PENDING",
+		"PROCESSING",
+		"RUNNING"
+	].includes(code)) return {
+		status: "unconfirmed",
+		reply,
+		reason: `the upstream response is pending (${reply})`
+	};
+	if (body.success === false || body.status === 0) return {
+		status: "unconfirmed",
+		reply,
+		reason: `the upstream response indicates failure (${reply})`
+	};
+	return {
+		status: "unconfirmed",
+		reply,
+		reason: `the upstream response has no verified terminal result (${reply})`
+	};
+}
+function deleteUrl(base, request) {
+	const query = new URLSearchParams({
+		repository: request.repository,
+		branch: request.branch,
+		icmpGroup: request.icmpGroup,
+		name: request.name,
+		commitMessage: request.commitMessage,
+		bizAsset: "true"
+	});
+	return `${base.replace(/\/+$/u, "")}/api/platform/api-orchestration-test/v1/ide/deleteBiz?${query.toString()}`;
+}
+/**
+* Run the confirmed deletion. Sequential by design: one request per asset, so an
+* outcome is attributable to exactly one asset. A rejected authorization or an
+* unproven outcome stops the run; the remaining assets are reported as skipped
+* rather than attempted.
+*/
+async function runDeletion(transport, base, units, request, hooks = {}) {
+	const results = [];
+	const record = (unit, status, reason, reply, upstreamStatus) => results.push({
+		name: unit.name,
+		icmpGroup: unit.icmpGroup,
+		owner: unit.owner,
+		status,
+		...reason ? { reason } : {},
+		...reply ? { reply } : {},
+		...upstreamStatus !== void 0 ? { upstreamStatus } : {}
+	});
+	let stopped = false;
+	let stoppedReason;
+	for (const unit of units) {
+		hooks.signal?.throwIfAborted();
+		if (stopped) {
+			record(unit, "skipped", "the run stopped before this asset was attempted");
+			continue;
+		}
+		if (unit.blocked !== void 0) {
+			record(unit, "skipped", unit.blocked.reason);
+			continue;
+		}
+		if (hooks.beforeEach) try {
+			await hooks.beforeEach();
+		} catch {
+			stopped = true;
+			stoppedReason = "the Release preview or target changed before this asset was attempted";
+			record(unit, "skipped", stoppedReason);
+			continue;
+		}
+		const response = await transport({
+			method: "POST",
+			url: deleteUrl(base, {
+				...request,
+				icmpGroup: unit.icmpGroup,
+				name: unit.name
+			}),
+			headers: request.headers
+		});
+		hooks.signal?.throwIfAborted();
+		const outcome = parseDeletionOutcome(response.status, response.text);
+		record(unit, outcome.status, outcome.reason, outcome.reply, Number.isInteger(response.status) && response.status >= 100 && response.status <= 599 ? response.status : void 0);
+		if (outcome.status === "unconfirmed") {
+			stopped = true;
+			stoppedReason = "a deletion outcome could not be proven, so the remaining assets were not attempted";
+		}
+		if (outcome.status === "failed" && (response.status === 401 || response.status === 403)) {
+			stopped = true;
+			stoppedReason = "authorization was rejected before every asset was deleted";
+		}
+	}
+	const count = (status) => results.filter((result) => result.status === status).length;
+	const deleted = count("deleted");
+	return {
+		results,
+		deleted,
+		failed: count("failed"),
+		unconfirmed: count("unconfirmed"),
+		skipped: count("skipped"),
+		stopped,
+		...stoppedReason ? { stoppedReason } : {},
+		complete: stopped === false && deleted === units.length
+	};
+}
+/**
+* Compare the lease's actual identity with the frozen target before any request.
+* The lease is the only credential source; if it prepared a different profile,
+* scope, environment, tenant, gateway or origin, nothing may be sent.
+*/
+function leaseIdentityIssue(target, lease) {
+	const mismatch = (what) => `The prepared credential belongs to a different ${what}. Reselect the Active Profile and retry.`;
+	if (lease.profileName !== target.profile) return mismatch("Profile");
+	if (lease.scope !== null && lease.scope !== target.credentialScope) return mismatch("credential scope");
+	const environment = lease.envId ?? lease.env;
+	if (environment !== null && environment !== target.environment) return mismatch("environment");
+	if (lease.tenantCode !== null && lease.tenantCode !== target.tenant) return mismatch("tenant");
+	if (lease.gateway !== null && !sameOrigin(lease.gateway, target.gateway)) return mismatch("gateway");
+	if (target.tenantDomain !== void 0 && lease.tenantDomain !== null && !sameOrigin(lease.tenantDomain.startsWith("http") ? lease.tenantDomain : `https://${lease.tenantDomain}`, target.tenantDomain)) return mismatch("tenant domain");
+	return null;
+}
+/** Scheme/host/port equality; a path is significant and never ignored. */
+function sameOrigin(left, right) {
+	try {
+		const a = new URL(left.trim());
+		const b = new URL(right.trim());
+		if (a.username || a.password || b.username || b.password) return false;
+		return a.protocol === b.protocol && a.host === b.host && a.pathname.replace(/\/+$/u, "") === b.pathname.replace(/\/+$/u, "");
+	} catch {
+		return false;
+	}
+}
+//#endregion
+//#region src/release/host.ts
+const field = string().max(255);
+const scopeTuple = object$1({
+	recordUsage: field,
+	module: field,
+	group: field
+}).strict();
+const fields = object$1({
+	repository: string().max(2048),
+	branch: field,
+	subdirectory: field,
+	/** Distinct complete scopes; an empty list is the automatic comparison. */
+	scopes: array(scopeTuple).max(24),
+	/** A legacy partially-filled single scope kept for repair; never compared. */
+	legacyScope: scopeTuple.optional()
+}).strict();
+const revision = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+/** The pane's selection model: all deletion rows minus exclusions, or explicit keys. */
+const selection = discriminatedUnion("kind", [object$1({
+	kind: literal("all"),
+	exceptions: array(string().max(4096)).max(2e3).optional()
+}).strict(), object$1({
+	kind: literal("keys"),
+	keys: array(string().max(4096)).max(2e3)
+}).strict()]);
+const draft = object$1({
+	repository: string().max(2048),
+	branch: field,
+	subdirectory: field,
+	scopes: array(scopeTuple).max(24).optional(),
+	legacyScope: scopeTuple.optional(),
+	scope: scopeTuple.optional()
+}).strict().extend({ revision });
+const request = discriminatedUnion("operation", [
+	...previewRequest,
+	object$1({
+		operation: literal("context"),
+		workspaceId: string()
+	}).strict(),
+	object$1({
+		operation: literal("sync-prepare"),
+		workspaceId: string(),
+		revision,
+		target
+	}).strict(),
+	object$1({
+		operation: literal("sync-execute"),
+		workspaceId: string(),
+		planId: string().max(128),
+		digest: field,
+		reviewKey: field,
+		revision,
+		target,
+		originSessionId: string().max(128).optional()
+	}).strict(),
+	object$1({
+		operation: literal("sync-status"),
+		workspaceId: string(),
+		planId: string().max(128)
+	}).strict(),
+	object$1({
+		operation: literal("sync-check-staged"),
+		workspaceId: string(),
+		planId: string().max(128),
+		digest: field,
+		revision,
+		target
+	}).strict(),
+	object$1({
+		operation: literal("save"),
+		workspaceId: string(),
+		revision,
+		fields
+	}).strict(),
+	object$1({
+		operation: literal("repositories"),
+		workspaceId: string()
+	}).strict(),
+	object$1({
+		operation: literal("branches"),
+		workspaceId: string(),
+		repository: string().max(2048)
+	}).strict(),
+	object$1({
+		operation: literal("catalog"),
+		workspaceId: string()
+	}).strict(),
+	object$1({
+		operation: literal("directories"),
+		workspaceId: string(),
+		repository: string().max(2048),
+		branch: field
+	}).strict(),
+	object$1({
+		operation: literal("delete-context"),
+		workspaceId: string(),
+		planId: string().max(128),
+		digest: field,
+		selection
+	}).strict(),
+	object$1({
+		operation: literal("delete-repositories"),
+		workspaceId: string()
+	}).strict(),
+	object$1({
+		operation: literal("delete-branches"),
+		workspaceId: string(),
+		repository: string().max(2048)
+	}).strict(),
+	object$1({
+		operation: literal("delete-execute"),
+		workspaceId: string(),
+		planId: string().max(128),
+		digest: field,
+		selection,
+		repository: string().max(2048),
+		branch: field,
+		commitMessage: string().max(255)
+	}).strict()
+]);
+const domainDefinition = defineDomain({
+	name: "workbench_release_drafts",
+	version: 1,
+	tables: { drafts: domainTable(draft) }
+});
+/**
+* One bounded non-interactive Git invocation surface. The listing cap is well
+* above a full iComposer tree listing, and a capped/lossy read is refused
+* rather than silently truncated: a short path list must never look like a
+* deletion. `timeoutMs` is per port so a fresh network fetch is not held to the
+* same deadline as a local query.
+*/
+function noninteractiveGit(runtime, signal, limits = {}) {
+	const deadline = AbortSignal.any([signal, AbortSignal.timeout(limits.timeoutMs ?? 1e4)]);
+	const stdoutBytes = limits.stdoutBytes ?? 65536;
+	return async (cwd, args) => {
+		const unavailable = {
+			code: 1,
+			stdout: "",
+			diagnostic: "unavailable"
+		};
+		const osEnvironment = /^(?:PATH|HOME|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES(?:\(X86\))?|SYSTEMROOT|WINDIR|COMSPEC|PATHEXT|HOMEDRIVE|HOMEPATH|TMPDIR|TMP|TEMP|XDG_CONFIG_HOME|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS|SSH_AUTH_SOCK)$/i;
+		const env = {
+			...Object.fromEntries(Object.entries(process.env).filter(([key]) => osEnvironment.test(key))),
+			LC_ALL: "C",
+			GIT_TERMINAL_PROMPT: "0",
+			GIT_ASKPASS: "",
+			GCM_INTERACTIVE: "Never",
+			GIT_ALLOW_PROTOCOL: "https:ssh",
+			SSH_ASKPASS_REQUIRE: "never",
+			GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o StrictHostKeyChecking=yes",
+			...args[0] === "ls-remote" ? { GIT_DIR: process.platform === "win32" ? "NUL" : "/dev/null" } : {}
+		};
+		let executable;
+		try {
+			executable = await runtime.resolveExecutable("git", env, deadline);
+		} catch {
+			return deadline.aborted ? unavailable : {
+				code: 1,
+				stdout: "",
+				diagnostic: "missing"
+			};
+		}
+		if (/\.(cmd|bat)$/i.test(executable)) return unavailable;
+		const run = async (gitArgs) => {
+			const process = runtime.spawn({
+				argv: [executable, ...gitArgs],
+				cwd,
+				env,
+				signal: deadline,
+				graceMs: 1e3,
+				stdio: {
+					stdin: "ignore",
+					stdout: { maxBytes: stdoutBytes },
+					stderr: { maxBytes: 16384 }
+				}
+			});
+			const result = await process.done;
+			deadline.throwIfAborted();
+			return {
+				...result,
+				stdout: process.collected.stdout?.readFrom(0),
+				stderr: process.collected.stderr?.readFrom(0)
+			};
+		};
+		try {
+			if (args[0] === "ls-remote" || args[0] === "fetch") {
+				const address = args[args.indexOf("--") + 1];
+				if (!address) return unavailable;
+				const expanded = await run([
+					"ls-remote",
+					"--get-url",
+					"--",
+					address
+				]);
+				if (expanded.exitCode !== 0 || expanded.stdout?.lossy || expanded.stdout?.text.trim() !== address) return unavailable;
+			}
+			const result = await run(args);
+			if (result.signal || result.stdout?.lossy) return unavailable;
+			if (result.exitCode === 0) return {
+				code: 0,
+				stdout: result.stdout?.text ?? ""
+			};
+			const diagnostic = result.stderr?.lossy ? void 0 : classifyGitFailure(result.stderr?.text ?? "", args[0]);
+			return {
+				code: result.exitCode ?? 1,
+				stdout: "",
+				...diagnostic ? { diagnostic } : {}
+			};
+		} catch {
+			return unavailable;
+		}
+	};
+}
+var ReleaseDraftHost = class extends Service {
+	static inject = [
+		"workspaceBinding",
+		"imoActiveProfile",
+		"imoAuth",
+		"storageDomain",
+		"webServer",
+		"subprocess",
+		"workspaceRegistry",
+		"sessions"
+	];
+	constructor(ctx) {
+		super(ctx, "workbenchReleaseDrafts");
+	}
+	async [Service.init]() {
+		const ctx = this.ctx;
+		const binding = ctx.get("workspaceBinding");
+		const profiles = ctx.get("imoActiveProfile");
+		const auth = ctx.get("imoAuth");
+		const registry = ctx.get("workspaceRegistry");
+		const sessions = ctx.get("sessions");
+		const domain = await ctx.storageDomain.open(domainDefinition);
+		ctx.effect(() => async () => {
+			await domain.close();
+		}, "release draft storage");
+		const drafts = domain.table("drafts");
+		/** One read-only IMO invocation in an isolated directory; only a fixed auth category escapes. */
+		const nativeRun = (signal) => async (cwd, args, cancel) => {
+			const result = await runCaptureDetailed(ctx.subprocess, {
+				command: "imo",
+				cwd,
+				args,
+				timeoutMs: 9e4,
+				signal: cancel ?? signal
+			});
+			if (!result.ok) return {
+				ok: false,
+				stdout: "",
+				authRejected: result.error.httpStatus !== void 0 || /expired or invalid|invalid or expired/i.test(result.detail?.stderr ?? "")
+			};
+			return {
+				ok: !result.value.stdout.truncated,
+				stdout: result.value.stdout.text
+			};
+		};
+		/**
+		* Cheap request-level proof that the IMO process resolves the selected tuple.
+		* One metadata read per request (never per scope or per Function), read-only,
+		* in the same isolated directory shape the inventory commands use.
+		*/
+		const profileIssue = (verification) => ({
+			ok: false,
+			error: {
+				code: verification.reason === "not-visible" ? "profile-not-visible" : verification.reason === "target-mismatch" ? "profile-target-mismatch" : "profile-unavailable",
+				message: verification.message
+			}
+		});
+		const checkProfile = async (target, signal) => {
+			try {
+				return await verifySelectedProfile(tmpdir(), target, nativeRun(signal), signal);
+			} catch (error) {
+				if (error instanceof Error && /rejected the Active Profile/i.test(error.message)) return {
+					ok: false,
+					error: {
+						code: "profile-rejected",
+						message: "IMO rejected the Active Profile. Restore access and retry the preview."
+					}
+				};
+				throw error;
+			}
+		};
+		/**
+		* Resolve the Release target from trusted Active Profile metadata. IMO 0.2.39
+		* reports the environment as `env` and emits no `env_id`, and the sanitized
+		* catalog is cached, so a freshly created profile can read as "missing": fall
+		* back to one uncached list before declaring the selection unavailable.
+		*/
+		const resolveTarget = async (id) => {
+			const active = await profiles.get(void 0, id);
+			if (!active.ok) return {
+				target: null,
+				issue: {
+					code: "profile-unavailable",
+					message: "The Active Profile could not be read. Retry; if it persists, reopen Settings → InsureMO."
+				}
+			};
+			const view = active.value;
+			if (view.status === "active" && view.profile) {
+				const resolved = targetFromProfile(view.profile, view.revision);
+				return resolved.ok ? {
+					target: resolved.target,
+					issue: null
+				} : {
+					target: null,
+					issue: resolved.issue
+				};
+			}
+			if (view.status === "none") return {
+				target: null,
+				issue: activeProfileIssue("none")
+			};
+			if (view.status === "unavailable") return {
+				target: null,
+				issue: activeProfileIssue("unavailable")
+			};
+			const fresh = await auth.listProfiles(void 0, id).catch(() => null);
+			const row = fresh?.ok ? fresh.value.profiles.find((candidate) => candidate.profileName === view.storedProfileName && (view.storedCredentialScope === void 0 || candidate.scope === view.storedCredentialScope)) : void 0;
+			if (row) {
+				const resolved = targetFromProfile(row, view.revision);
+				return resolved.ok ? {
+					target: resolved.target,
+					issue: null
+				} : {
+					target: null,
+					issue: resolved.issue
+				};
+			}
+			return {
+				target: null,
+				issue: activeProfileIssue("missing")
+			};
+		};
+		const fetchGit = (signal) => noninteractiveGit(ctx.subprocess, signal ?? new AbortController().signal, {
+			timeoutMs: 3e5,
+			stdoutBytes: 16777216
+		});
+		const preview = new ReleasePreviewService({
+			workspace: async (id) => {
+				const result = await binding.get(id);
+				return result.ok && result.value.status === "ok" ? {
+					id: result.value.workspaceId,
+					canonicalPath: result.value.canonicalPath,
+					detectedIcomposer: result.value.detectedIcomposer
+				} : null;
+			},
+			target: async (id) => (await resolveTarget(id)).target,
+			targetIssue: async (id) => (await resolveTarget(id)).issue ?? {
+				code: "profile-required",
+				message: "Select a Profile in the Profile Picker."
+			},
+			drafts: {
+				get: async (key) => drafts.get(key),
+				put: async (key, value) => {
+					await drafts.put(key, value);
+				}
+			},
+			sourceAll: async (_workspace, saved, signal) => {
+				const tree = await fetchGitTree(fetchGit(signal), tmpdir(), saved, (path) => path.startsWith("src/dev/"));
+				return {
+					provenance: {
+						repository: tree.repository,
+						branch: tree.branch,
+						commit: tree.commit,
+						subdirectory: tree.subdirectory,
+						fetchedAt: tree.fetchedAt
+					},
+					paths: tree.paths
+				};
+			},
+			catalog: async (_workspace, target, signal) => loadNativeCatalog(tmpdir(), target, nativeRun(signal), signal),
+			resolveScope: (catalog, scope) => resolveCatalogScope(catalog, scope),
+			baseline: async (_workspace, target, scope, resolution, sourcePaths, signal) => loadNativeScopeBaseline(tmpdir(), target, scope, resolution, nativeRun(signal), signal, sourcePaths),
+			auto: {
+				source: async (_workspace, saved, signal) => sourcePathAuto(await fetchGitTree(fetchGit(signal), tmpdir(), saved, (path) => path.startsWith("src/dev/"))),
+				baseline: async (_workspace, target, source, signal) => loadNativeScopes(tmpdir(), target, source.buckets, nativeRun(signal), signal)
+			}
+		});
+		/**
+		* Byte-oriented Git for staged materialization. The subprocess reader is
+		* text-oriented, so a lossy read is refused rather than silently re-encoded:
+		* non-UTF-8 blob content is not proven preserved through this adapter.
+		*/
+		const binaryGit = (signal) => async (cwd, args) => {
+			const deadline = AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(12e4)]);
+			const osEnvironment = /^(?:PATH|HOME|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES(?:\(X86\))?|SYSTEMROOT|WINDIR|COMSPEC|PATHEXT|HOMEDRIVE|HOMEPATH|TMPDIR|TMP|TEMP|XDG_CONFIG_HOME|XDG_RUNTIME_DIR|DBUS_SESSION_BUS_ADDRESS|SSH_AUTH_SOCK)$/i;
+			const env = {
+				...Object.fromEntries(Object.entries(process.env).filter(([key]) => osEnvironment.test(key))),
+				LC_ALL: "C",
+				GIT_TERMINAL_PROMPT: "0",
+				GIT_ASKPASS: "",
+				GCM_INTERACTIVE: "Never",
+				GIT_ALLOW_PROTOCOL: "https:ssh",
+				SSH_ASKPASS_REQUIRE: "never",
+				GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o StrictHostKeyChecking=yes"
+			};
+			let executable;
+			try {
+				executable = await ctx.subprocess.resolveExecutable("git", env, deadline);
+			} catch {
+				return {
+					code: 1,
+					stdout: /* @__PURE__ */ new Uint8Array()
+				};
+			}
+			if (/\.(cmd|bat)$/i.test(executable)) return {
+				code: 1,
+				stdout: /* @__PURE__ */ new Uint8Array()
+			};
+			const run = (gitArgs) => {
+				const handle = ctx.subprocess.spawn({
+					argv: [executable, ...gitArgs],
+					cwd,
+					env,
+					signal: deadline,
+					graceMs: 1e3,
+					stdio: {
+						stdin: "ignore",
+						stdout: { maxBytes: 33554432 },
+						stderr: { maxBytes: 16384 }
+					}
+				});
+				return {
+					handle,
+					done: handle.done
+				};
+			};
+			try {
+				if (args[0] === "fetch") {
+					const address = args[args.indexOf("--") + 1];
+					const check = run([
+						"ls-remote",
+						"--get-url",
+						"--",
+						address ?? ""
+					]);
+					const checked = await check.done;
+					const read = check.handle.collected.stdout?.readFrom(0);
+					if (checked.exitCode !== 0 || !read || read.lossy || read.text.trim() !== address) return {
+						code: 1,
+						stdout: /* @__PURE__ */ new Uint8Array()
+					};
+				}
+				const { handle, done } = run(args);
+				const outcome = await done;
+				const read = handle.collected.stdout?.readFrom(0);
+				if (!read || read.lossy) return {
+					code: 1,
+					stdout: /* @__PURE__ */ new Uint8Array()
+				};
+				return {
+					code: outcome.exitCode ?? 1,
+					stdout: new Uint8Array(Buffer.from(read.text, "utf8"))
+				};
+			} catch {
+				return {
+					code: 1,
+					stdout: /* @__PURE__ */ new Uint8Array()
+				};
+			}
+		};
+		const held = /* @__PURE__ */ new Map();
+		const changing = /* @__PURE__ */ new Set();
+		const activeRun = (id) => [...held.entries()].some(([key, entry]) => key.startsWith(`${id}|`) && entry.started && (!entry.run || !["finished", "blocked"].includes(entry.run.status().phase)));
+		const heldKey = (workspaceId, planId) => `${workspaceId}|${planId}`;
+		const dropHeld = async (workspaceId) => {
+			for (const [key, entry] of held) if (key.startsWith(`${workspaceId}|`)) {
+				held.delete(key);
+				await entry.stagedRun.cleanup().catch(() => void 0);
+				await rm(entry.stage, {
+					recursive: true,
+					force: true
+				}).catch(() => void 0);
+			}
+		};
+		/** Record one status fact on the originating Session; never another Session. */
+		const recordedTerminals = /* @__PURE__ */ new Set();
+		const recordSessionStatus = (sessionId, record) => {
+			try {
+				const session = sessions?.get(sessionId);
+				if (session === void 0) return false;
+				if (record.phase !== "started" && !shouldRecordTerminal(recordedTerminals, record.runId)) return false;
+				session.append("plugin:workbench/sync-status", syncStatusRecord(record));
+				if (record.phase !== "started") recordedTerminals.add(record.runId);
+				return true;
+			} catch {
+				return false;
+			}
+		};
+		const pushBatch = async (profile, cwd, batch, dryRun, signal) => {
+			const deadline = AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(3e5)]);
+			const empty = {
+				items: [],
+				conflicts: [],
+				unmapped: true
+			};
+			let executable;
+			try {
+				executable = await ctx.subprocess.resolveExecutable("imo", void 0, deadline);
+			} catch {
+				return empty;
+			}
+			const argv = [
+				executable,
+				"icomposer",
+				"push",
+				"batch",
+				...batch,
+				"--json",
+				"--profile",
+				profile,
+				...dryRun ? ["--dry-run"] : []
+			];
+			const handle = ctx.subprocess.spawn({
+				argv,
+				cwd,
+				signal: deadline,
+				graceMs: 1e3,
+				stdio: {
+					stdin: "ignore",
+					stdout: { maxBytes: 8388608 },
+					stderr: { maxBytes: 65536 }
+				}
+			});
+			const outcome = await handle.done.catch(() => null);
+			const read = handle.collected.stdout?.readFrom(0);
+			if (!outcome || !read || read.lossy) return empty;
+			const receipt = classifyReceipt(read.text, batch, {
+				root: cwd,
+				dryRun
+			});
+			return {
+				items: receipt.items,
+				conflicts: receipt.conflicts,
+				unmapped: receipt.unmapped || dryRun && (outcome.exitCode !== 0 || outcome.signal !== null)
+			};
+		};
+		/** Read-only staged preflight for each uniquely attributed group. */
+		const checkStaged = async (input, signal) => {
+			const scratch = await mkdtemp(join(tmpdir(), "workbench-sync-preflight-"));
+			const projects = /* @__PURE__ */ new Map();
+			const conflicts = [];
+			const updates = [];
+			const unconfirmed = [];
+			const hashes = /* @__PURE__ */ new Map();
+			const identities = /* @__PURE__ */ new Map();
+			let retained = false;
+			const keyOf = (level, group) => JSON.stringify([level, group]);
+			const runner = nativeRun(void 0);
+			const verify = async (cwd) => {
+				const result = await runner(cwd, [
+					"auth",
+					"profile",
+					"get",
+					"--profile",
+					input.target.profile
+				]);
+				if (!result.ok || !classifyProfileMetadata(input.target, result.stdout).ok) throw new Error("The staged or workspace Profile identity could not be verified");
+			};
+			try {
+				await verify(input.workspace);
+				for (const [index, root] of input.roots.entries()) {
+					const groups = input.catalog.groups.filter((group) => group.group === root.group);
+					if (groups.length !== 1 || groups[0].ambiguous) throw new Error("Source group ownership is ambiguous");
+					const group = groups[0];
+					const resolution = resolveCatalogScope(input.catalog, {
+						recordUsage: root.recordUsage,
+						module: group.module,
+						group: root.group
+					});
+					if (!resolution.ok) throw new Error("Source group ownership could not be verified");
+					const cwd = await realpath(await mkdtemp(join(scratch, `scope-${index}-`)));
+					await verify(cwd);
+					if (!(await runner(cwd, [
+						"icomposer",
+						"init",
+						"--group-id",
+						resolution.groupId,
+						"--skip-code",
+						"--skip-sdk",
+						"--skip-utils",
+						"--json",
+						"--profile",
+						input.target.profile
+					], signal)).ok) throw new Error("The isolated scope could not be initialized");
+					await verify(cwd);
+					projects.set(keyOf(root.recordUsage, root.group), cwd);
+				}
+				for (const path of input.batches.flat()) {
+					const parts = path.split("/");
+					const cwd = projects.get(keyOf(parts[2], parts[3]));
+					if (!cwd || parts[0] !== "src" || parts[1] !== "dev" || parts.some((part) => !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/u.test(part))) throw new Error("Invalid reviewed source path");
+					const bytes = await readFile(join(input.stage, ...parts.slice(2)));
+					const destination = join(cwd, ...parts);
+					await mkdir(dirname(destination), { recursive: true });
+					if (await realpath(dirname(destination)) !== dirname(destination)) throw new Error("Unsafe isolated source directory");
+					await writeFile(destination, bytes, { flag: "wx" });
+					if (!bytes.equals(await readFile(destination))) throw new Error("Staged source bytes differ");
+					hashes.set(path, createHash("sha256").update(bytes).digest("hex"));
+				}
+				const again = await reviewScopedTransition(input.workspace, input.stage, input.roots);
+				if (JSON.stringify(again.roots) !== JSON.stringify(input.review.roots)) throw new Error("Reviewed source changed before preflight");
+				for (const batch of input.batches) {
+					let start = 0;
+					while (start < batch.length) {
+						const parts = batch[start].split("/");
+						const key = keyOf(parts[2], parts[3]);
+						let end = start + 1;
+						while (end < batch.length) {
+							const p = batch[end].split("/");
+							if (keyOf(p[2], p[3]) !== key) break;
+							end++;
+						}
+						const cwd = projects.get(key);
+						if (!cwd) throw new Error("Staged scope is unavailable");
+						await verify(cwd);
+						const result = await pushBatch(input.target.profile, cwd, batch.slice(start, end), true, signal);
+						conflicts.push(...result.conflicts);
+						const requested = batch.slice(start, end);
+						for (const path of requested) {
+							const item = result.items.find((row) => row.path === path);
+							if (!result.unmapped && item?.status === "success" && item.identityDigest) {
+								updates.push(path);
+								identities.set(path, item.identityDigest);
+							} else unconfirmed.push({
+								path,
+								reason: result.conflicts.includes(path) ? "Conflict requires a strategy" : "Existing target identity could not be verified; absence and creation are not proven"
+							});
+						}
+						start = end;
+					}
+				}
+				await verify(input.workspace);
+				const last = await reviewScopedTransition(input.workspace, input.stage, input.roots);
+				if (JSON.stringify(last.roots) !== JSON.stringify(input.review.roots)) throw new Error("Reviewed source changed during preflight");
+				if (unconfirmed.length) return {
+					ok: false,
+					conflicts,
+					updates,
+					unconfirmed,
+					message: "Some assets could not be verified. Creation requires proven absence and reviewed source metadata."
+				};
+				retained = true;
+				const cwdFor = async (batch) => {
+					if (!batch.length) throw new Error("Empty staged batch");
+					const parts = batch[0].split("/");
+					const key = keyOf(parts[2], parts[3]);
+					const cwd = projects.get(key);
+					if (!cwd) throw new Error("Staged scope is unavailable");
+					await verify(cwd);
+					for (const path of batch) {
+						const p = path.split("/");
+						const stagedPath = join(cwd, ...p);
+						if (keyOf(p[2], p[3]) !== key || await realpath(stagedPath) !== stagedPath || hashes.get(path) !== createHash("sha256").update(await readFile(stagedPath)).digest("hex")) throw new Error("Staged batch bytes changed after preflight");
+					}
+					return cwd;
+				};
+				return {
+					ok: true,
+					updates,
+					cleanup: () => rm(scratch, {
+						recursive: true,
+						force: true
+					}),
+					cwdFor,
+					recheck: async () => {
+						try {
+							const freshConflicts = [];
+							for (const batch of input.batches) {
+								const cwd = await cwdFor(batch);
+								const result = await pushBatch(input.target.profile, cwd, batch, true);
+								freshConflicts.push(...result.conflicts);
+								if (result.unmapped || result.items.length !== batch.length || result.items.some((item) => item.status !== "success" || !item.identityDigest || identities.get(item.path) !== item.identityDigest)) return {
+									ok: false,
+									conflicts: freshConflicts,
+									message: "The reviewed target changed or an asset could not be verified; prepare again."
+								};
+							}
+							return {
+								ok: true,
+								conflicts: freshConflicts
+							};
+						} catch {
+							return {
+								ok: false,
+								conflicts: [],
+								message: "Staged source or selected Profile changed; prepare again."
+							};
+						}
+					}
+				};
+			} catch (error) {
+				const message = error instanceof Error ? error.message : "Staged preflight failed";
+				const accounted = /* @__PURE__ */ new Set([...updates, ...unconfirmed.map((item) => item.path)]);
+				for (const path of input.batches.flat()) if (!accounted.has(path)) unconfirmed.push({
+					path,
+					reason: message
+				});
+				return {
+					ok: false,
+					conflicts,
+					updates,
+					unconfirmed,
+					message
+				};
+			} finally {
+				if (!retained) await rm(scratch, {
+					recursive: true,
+					force: true
+				});
+			}
+		};
+		const route = actionRoute(`${OVERVIEW_PATH}/actions/release-draft`, async (body, signal) => {
+			const parsed = request.safeParse(body);
+			const id = parsed.success ? parseWorkspaceId(parsed.data.workspaceId) : void 0;
+			if (!parsed.success || id === void 0) return {
+				ok: false,
+				error: {
+					code: "invalid-release-draft",
+					message: "Invalid release draft request"
+				}
+			};
+			if (parsed.data.operation === "context") {
+				const context = await preview.context(id);
+				const latest = [...held.entries()].filter(([key, entry]) => key.startsWith(`${id}|`) && entry.run).at(-1)?.[1];
+				const latestRun = latest?.run?.status() ?? null;
+				return {
+					ok: true,
+					result: {
+						...context,
+						previewAvailable: context.eligible,
+						...latestRun ? {
+							syncStatus: latestRun,
+							...latest?.origin ? { syncOrigin: latest.origin } : {}
+						} : {}
+					}
+				};
+			}
+			if (parsed.data.operation === "sync-prepare") {
+				if (changing.has(id) || activeRun(id)) return {
+					ok: false,
+					error: {
+						code: "sync-busy",
+						message: "A Sync or draft change is already running."
+					}
+				};
+				changing.add(id);
+				let stage;
+				let preparedRun;
+				try {
+					const context = await preview.context(id);
+					if (!context.eligible || !context.target) return {
+						ok: false,
+						error: {
+							code: "profile-required",
+							message: "Select a valid Active Profile and workspace."
+						}
+					};
+					if (context.draft.revision !== parsed.data.revision || fingerprint(context.target) !== fingerprint(parsed.data.target)) return {
+						ok: false,
+						error: {
+							code: "stale-preview",
+							message: "Release draft or Active Profile changed. Refresh and retry."
+						}
+					};
+					if (!context.draft.repository || !context.draft.branch || context.draft.legacyScope) return {
+						ok: false,
+						error: {
+							code: "sync-draft-incomplete",
+							message: "Save a repository, branch and valid scope selection before preparing Sync."
+						}
+					};
+					const workspace = await binding.get(id, signal);
+					if (!workspace.ok || workspace.value.status !== "ok" || !workspace.value.detectedIcomposer) return {
+						ok: false,
+						error: {
+							code: "release-workspace-unavailable",
+							message: "Release workspace is unavailable."
+						}
+					};
+					const verified = await checkProfile(context.target, signal);
+					if (verified.ok === false) return "reason" in verified ? profileIssue(verified) : verified;
+					const catalog = await loadNativeCatalog(tmpdir(), context.target, nativeRun(signal), signal);
+					const snapshot = await fetchPinnedSyncSnapshot(binaryGit(signal), tmpdir(), context.draft);
+					let stagedPaths = [];
+					let committedMetadata = /* @__PURE__ */ new Map();
+					try {
+						committedMetadata = await readCommittedMetadata(binaryGit(signal), snapshot);
+						const staged = await stagePinnedSyncSnapshot(binaryGit(signal), snapshot, workspace.value.canonicalPath);
+						stage = staged.stage;
+						stagedPaths = staged.paths;
+					} finally {
+						await rm(snapshot.gitDir, {
+							recursive: true,
+							force: true
+						}).catch(() => void 0);
+					}
+					if (stage === void 0) return {
+						ok: false,
+						error: {
+							code: "sync-preview-unavailable",
+							message: "Sync could not stage the pinned source."
+						}
+					};
+					const local = await scanSyncLocal(workspace.value.canonicalPath, context.draft.scopes);
+					const overlay = planSyncOverlay({
+						git: stagedPaths,
+						local,
+						scopes: context.draft.scopes,
+						catalog,
+						revision: context.draft.revision,
+						targetKey: fingerprint(context.target),
+						commit: snapshot.commit
+					});
+					const metadataScan = scanCreationMetadata(overlay.git, (metadataPath) => committedMetadata.get(metadataPath));
+					const roots = [...new Set(overlay.git.map((path) => {
+						const [recordUsage, group] = path.split("/").slice(2, 4);
+						return JSON.stringify([recordUsage, group]);
+					}))].map((key) => {
+						const [recordUsage, group] = JSON.parse(key);
+						return {
+							recordUsage,
+							group
+						};
+					});
+					if (!roots.length) {
+						await rm(stage, {
+							recursive: true,
+							force: true
+						}).catch(() => void 0);
+						stage = void 0;
+						await dropHeld(id);
+						return {
+							ok: true,
+							result: {
+								commit: snapshot.commit,
+								repository: snapshot.repository,
+								branch: snapshot.branch,
+								profile: context.target.profile,
+								tenant: context.target.tenant,
+								scopes: context.draft.scopes,
+								selectedFiles: 0,
+								replaceLocal: 0,
+								removeLocal: 0,
+								batches: 0,
+								roots: 0,
+								issues: overlay.issues,
+								remote: {
+									create: [],
+									update: [],
+									unconfirmed: overlay.issues.flatMap((issue) => issue.path ? [{
+										path: issue.path,
+										reason: issue.reason
+									}] : [])
+								},
+								executable: false,
+								blockedReason: "No eligible non-Platform source in the selected scope; nothing to sync."
+							}
+						};
+					}
+					const current = await preview.context(id);
+					const currentWorkspace = await binding.get(id, void 0);
+					if (!current.eligible || !current.target || !currentWorkspace.ok || currentWorkspace.value.canonicalPath !== workspace.value.canonicalPath || fingerprint(current.draft) !== fingerprint(context.draft) || fingerprint(current.target) !== fingerprint(context.target)) return {
+						ok: false,
+						error: {
+							code: "stale-preview",
+							message: "Release draft, workspace or Active Profile changed. Refresh and retry."
+						}
+					};
+					await dropHeld(id);
+					const planId = crypto.randomUUID();
+					const digest = `sha256:${createHash("sha256").update(JSON.stringify([
+						overlay.reviewKey,
+						snapshot.commit,
+						overlay.batches,
+						roots,
+						context.draft.revision,
+						fingerprint(context.target)
+					])).digest("hex")}`;
+					const unverified = overlay.git.filter((path) => !["api", "function"].includes(path.split("/")[4])).map((path) => ({
+						path,
+						reason: "Sync push is verified only for existing API and Function assets."
+					}));
+					if (overlay.issues.length || unverified.length || !overlay.batches.length) {
+						await rm(stage, {
+							recursive: true,
+							force: true
+						});
+						stage = void 0;
+						return {
+							ok: true,
+							result: {
+								commit: snapshot.commit,
+								repository: snapshot.repository,
+								branch: snapshot.branch,
+								profile: context.target.profile,
+								tenant: context.target.tenant,
+								scopes: context.draft.scopes,
+								selectedFiles: overlay.git.length,
+								replaceLocal: 0,
+								removeLocal: overlay.removeLocal.length,
+								batches: 0,
+								roots: roots.length,
+								issues: [...overlay.issues, ...unverified],
+								remote: {
+									create: [],
+									update: [],
+									unconfirmed: [.../* @__PURE__ */ new Set([...overlay.git, ...overlay.issues.flatMap((issue) => issue.path ? [issue.path] : [])])].map((path) => ({
+										path,
+										reason: [...overlay.issues, ...unverified].find((issue) => issue.path === path)?.reason ?? "Target identity was not checked because the plan has blockers"
+									}))
+								},
+								executable: false,
+								blockedReason: "Resolve the listed blockers before Sync can run."
+							}
+						};
+					}
+					const partitions = [];
+					for (const batch of overlay.batches) for (const path of batch) {
+						const previous = partitions.at(-1);
+						const scope = path.split("/").slice(2, 4).join("/");
+						if (!previous || previous.length >= 200 || previous[0].split("/").slice(2, 4).join("/") !== scope) partitions.push([path]);
+						else previous.push(path);
+					}
+					const review = await reviewScopedTransition(workspace.value.canonicalPath, stage, roots);
+					const remote = await checkStaged({
+						stage,
+						roots,
+						batches: partitions,
+						target: context.target,
+						catalog,
+						workspace: workspace.value.canonicalPath,
+						review
+					}, signal);
+					if (!remote.ok) {
+						await rm(stage, {
+							recursive: true,
+							force: true
+						});
+						stage = void 0;
+						return {
+							ok: true,
+							result: {
+								commit: snapshot.commit,
+								repository: snapshot.repository,
+								branch: snapshot.branch,
+								profile: context.target.profile,
+								tenant: context.target.tenant,
+								scopes: context.draft.scopes,
+								selectedFiles: overlay.git.length,
+								replaceLocal: 0,
+								removeLocal: 0,
+								batches: partitions.length,
+								roots: roots.length,
+								issues: remote.unconfirmed,
+								remote: {
+									create: [],
+									update: remote.updates,
+									unconfirmed: remote.unconfirmed
+								},
+								executable: false,
+								blockedReason: remote.message
+							}
+						};
+					}
+					preparedRun = remote;
+					const afterRemote = await preview.context(id);
+					const afterBinding = await binding.get(id, signal);
+					if (!afterRemote.eligible || !afterRemote.target || fingerprint(afterRemote.draft) !== fingerprint(context.draft) || fingerprint(afterRemote.target) !== fingerprint(context.target) || !afterBinding.ok || afterBinding.value.canonicalPath !== workspace.value.canonicalPath) return {
+						ok: false,
+						error: {
+							code: "stale-preview",
+							message: "Release draft, workspace or Active Profile changed during preflight."
+						}
+					};
+					const key = heldKey(id, planId);
+					held.set(key, {
+						id: planId,
+						digest,
+						reviewKey: overlay.reviewKey,
+						canonicalPath: workspace.value.canonicalPath,
+						revision: context.draft.revision,
+						target: structuredClone(context.target),
+						commit: snapshot.commit,
+						stage,
+						review,
+						batches: partitions,
+						roots: roots.length,
+						rootScopes: roots,
+						catalog,
+						stagedRun: preparedRun,
+						expiresAt: Date.now() + 9e5,
+						started: false
+					});
+					preparedRun = void 0;
+					setTimeout(() => {
+						const expired = held.get(key);
+						if (expired && !expired.started) {
+							held.delete(key);
+							expired.stagedRun.cleanup().catch(() => void 0);
+							rm(expired.stage, {
+								recursive: true,
+								force: true
+							}).catch(() => void 0);
+						}
+					}, 9e5).unref();
+					const pushTotal = partitions.reduce((sum, batch) => sum + batch.length, 0);
+					const changedRoots = review.roots.filter((item) => item.oldHash !== item.stageHash);
+					const changedKeys = new Set(changedRoots.map((item) => `${item.root.recordUsage}/${item.root.group}`));
+					return {
+						ok: true,
+						result: {
+							planId,
+							digest,
+							reviewKey: overlay.reviewKey,
+							commit: snapshot.commit,
+							repository: snapshot.repository,
+							branch: snapshot.branch,
+							profile: context.target.profile,
+							tenant: context.target.tenant,
+							scopes: context.draft.scopes,
+							selectedFiles: overlay.git.length,
+							pushFiles: pushTotal,
+							replaceLocal: overlay.git.filter((path) => local.includes(path) && changedKeys.has(path.split("/").slice(2, 4).join("/"))).length,
+							removeLocal: overlay.removeLocal.length,
+							changedRoots: changedRoots.length,
+							unchangedRoots: roots.length - changedRoots.length,
+							batches: partitions.length,
+							roots: roots.length,
+							issues: overlay.issues,
+							remote: {
+								create: [],
+								update: remote.updates,
+								unconfirmed: []
+							},
+							creation: {
+								metadata: metadataScan.issues.length ? "invalid" : metadataScan.coverage.some((item) => item.metadataPath !== null) ? "present" : "absent",
+								tracked: metadataScan.coverage.filter((item) => item.metadataPath !== null).length,
+								missing: missingCreationFields(metadataScan),
+								proved: [...new Set(metadataScan.coverage.flatMap((item) => Object.keys(item.fields).filter((field) => item.fields[field])))],
+								issues: metadataScan.issues,
+								blocked: "Creation needs authoritative absence plus every required field from committed metadata."
+							},
+							executable: true
+						}
+					};
+				} catch (error) {
+					if (stage !== void 0) await rm(stage, {
+						recursive: true,
+						force: true
+					}).catch(() => void 0);
+					const reason = error instanceof Error ? error.message : "";
+					const actionable = /^(Unsafe|Local metadata|Scoped source|Invalid|Selected source|Committed)/u.test(reason);
+					return {
+						ok: false,
+						error: {
+							code: actionable ? "sync-source-unsafe" : "sync-preview-unavailable",
+							message: actionable ? reason : "Sync could not read or stage the pinned source. Check access and retry."
+						}
+					};
+				} finally {
+					if (preparedRun) {
+						await preparedRun.cleanup().catch(() => void 0);
+						if (stage) await rm(stage, {
+							recursive: true,
+							force: true
+						}).catch(() => void 0);
+					}
+					changing.delete(id);
+				}
+			}
+			if (parsed.data.operation === "sync-check-staged") {
+				const entry = held.get(heldKey(id, parsed.data.planId));
+				const context = await preview.context(id);
+				if (!entry || entry.started || entry.digest !== parsed.data.digest || entry.expiresAt < Date.now() || !context.eligible || !context.target || context.draft.revision !== entry.revision || parsed.data.revision !== entry.revision || fingerprint(context.target) !== fingerprint(entry.target) || fingerprint(parsed.data.target) !== fingerprint(entry.target)) return {
+					ok: false,
+					error: {
+						code: "stale-preview",
+						message: "The reviewed Sync plan or Active Profile changed."
+					}
+				};
+				const bindingNow = await binding.get(id, signal);
+				if (!bindingNow.ok || bindingNow.value.canonicalPath !== entry.canonicalPath) return {
+					ok: false,
+					error: {
+						code: "stale-preview",
+						message: "The workspace changed."
+					}
+				};
+				const checked = await checkStaged({
+					stage: entry.stage,
+					roots: entry.rootScopes,
+					batches: entry.batches,
+					target: entry.target,
+					catalog: entry.catalog,
+					workspace: entry.canonicalPath,
+					review: entry.review
+				}, signal);
+				if (checked.ok) await checked.cleanup();
+				const current = await preview.context(id);
+				if (!current.eligible || !current.target || current.draft.revision !== entry.revision || fingerprint(current.target) !== fingerprint(entry.target)) return {
+					ok: false,
+					error: {
+						code: "stale-preview",
+						message: "Release draft or Active Profile changed during preflight."
+					}
+				};
+				return checked.ok ? {
+					ok: true,
+					result: {
+						clean: true,
+						executable: false
+					}
+				} : {
+					ok: false,
+					error: {
+						code: "sync-staged-preflight-failed",
+						message: checked.message
+					}
+				};
+			}
+			if (parsed.data.operation === "sync-execute") {
+				const context = await preview.context(id);
+				if (!context.eligible || !context.target) return {
+					ok: false,
+					error: {
+						code: "profile-required",
+						message: "Select a valid Active Profile and workspace."
+					}
+				};
+				if (context.draft.revision !== parsed.data.revision || fingerprint(context.target) !== fingerprint(parsed.data.target)) return {
+					ok: false,
+					error: {
+						code: "stale-preview",
+						message: "Release draft or Active Profile changed. Refresh and retry."
+					}
+				};
+				const entry = held.get(heldKey(id, parsed.data.planId));
+				if (!entry || entry.digest !== parsed.data.digest || entry.reviewKey !== parsed.data.reviewKey || entry.expiresAt < Date.now()) return {
+					ok: false,
+					error: {
+						code: "stale-preview",
+						message: "The reviewed Sync plan expired or changed. Prepare Sync again."
+					}
+				};
+				if (entry.started) return {
+					ok: false,
+					error: {
+						code: "sync-already-running",
+						message: "This Sync plan is already running or finished. Prepare a new plan."
+					}
+				};
+				if (changing.has(id) || activeRun(id)) return {
+					ok: false,
+					error: {
+						code: "sync-busy",
+						message: "A Sync or draft change is already running."
+					}
+				};
+				const workspaceSessions = registry?.get(id)?.sessionIds ?? [];
+				const originResolution = resolveOriginSession({
+					sessionId: parsed.data.originSessionId,
+					workspaceSessionIds: [...workspaceSessions],
+					hasSession: (sessionId) => sessions?.get(sessionId) !== void 0
+				});
+				entry.origin = originResolution.ok ? { sessionId: originResolution.sessionId } : { reason: originResolution.reason };
+				entry.started = true;
+				const workspace = await binding.get(id, void 0);
+				if (!workspace.ok || workspace.value.canonicalPath !== entry.canonicalPath) {
+					entry.started = false;
+					return {
+						ok: false,
+						error: {
+							code: "release-workspace-unavailable",
+							message: "Release workspace is unavailable."
+						}
+					};
+				}
+				const profile = entry.target.profile;
+				const stagedRun = entry.stagedRun;
+				const changedRoots = entry.review.roots.filter((item) => item.oldHash !== item.stageHash).length;
+				const run = new SyncRun({
+					planId: entry.id,
+					batches: entry.batches,
+					replaceTotal: changedRoots,
+					now: () => Date.now(),
+					ports: {
+						current: async () => {
+							try {
+								const now = await preview.context(id);
+								const bound = await binding.get(id, void 0);
+								const metadata = await nativeRun(void 0)(entry.canonicalPath, [
+									"auth",
+									"profile",
+									"get",
+									"--profile",
+									profile
+								]);
+								return held.get(heldKey(id, entry.id)) === entry && now.eligible && now.target !== null && fingerprint(now.target) === fingerprint(entry.target) && now.draft.revision === entry.revision && bound.ok && bound.value.canonicalPath === entry.canonicalPath && metadata.ok && classifyProfileMetadata(entry.target, metadata.stdout).ok;
+							} catch {
+								return false;
+							}
+						},
+						preflight: async () => stagedRun.recheck(),
+						replace: async (progress) => {
+							if (!stagedRun) throw new Error("Staged preflight is unavailable");
+							for (const batch of entry.batches) await stagedRun.cwdFor(batch);
+							const applied = await applyScopedTransition(entry.review);
+							await verifyInstalledScopedTransition(entry.review);
+							progress(applied.changed);
+							await rm(entry.stage, {
+								recursive: true,
+								force: true
+							}).catch(() => void 0);
+						},
+						push: async (batch) => {
+							await verifyInstalledScopedTransition(entry.review);
+							if (!stagedRun) throw new Error("Staged preflight is unavailable");
+							const cwd = await stagedRun.cwdFor(batch);
+							const outcome = await pushBatch(profile, cwd, batch, false);
+							return outcome.unmapped ? { items: [] } : outcome;
+						}
+					}
+				});
+				entry.run = run;
+				const originId = originResolution.ok ? originResolution.sessionId : void 0;
+				const base = {
+					runId: entry.id,
+					planId: entry.id,
+					workspaceId: id
+				};
+				if (originId !== void 0) recordSessionStatus(originId, {
+					...base,
+					phase: "started",
+					batches: entry.batches.length,
+					processed: 0,
+					pushTotal: entry.batches.reduce((n, batch) => n + batch.length, 0),
+					succeeded: 0,
+					failed: 0,
+					unknown: 0,
+					skipped: 0
+				});
+				run.run().catch(() => void 0).finally(async () => {
+					const final = run.status();
+					if (originId !== void 0) recordSessionStatus(originId, {
+						...base,
+						phase: final.phase === "finished" ? "finished" : "blocked",
+						batches: final.batches,
+						processed: final.processed,
+						pushTotal: final.pushTotal,
+						succeeded: final.succeeded,
+						failed: final.failed,
+						unknown: final.unknown,
+						skipped: final.skipped,
+						...final.message === void 0 ? {} : { message: final.message }
+					});
+					if (stagedRun) await stagedRun.cleanup().catch(() => void 0);
+				});
+				return {
+					ok: true,
+					result: run.status()
+				};
+			}
+			if (parsed.data.operation === "sync-status") {
+				const entry = held.get(heldKey(id, parsed.data.planId));
+				return {
+					ok: true,
+					result: {
+						status: entry?.run?.status() ?? null,
+						...entry ? { origin: entry.origin } : {}
+					}
+				};
+			}
+			if (parsed.data.operation === "repositories" || parsed.data.operation === "branches") {
+				const result = await binding.get(id, signal);
+				if (!result.ok || result.value.status !== "ok" || result.value.detectedIcomposer !== true) return {
+					ok: false,
+					error: {
+						code: "release-workspace-unavailable",
+						message: "Release workspace is unavailable"
+					}
+				};
+				const cwd = result.value.canonicalPath;
+				const git = noninteractiveGit(ctx.subprocess, signal);
+				try {
+					return {
+						ok: true,
+						result: parsed.data.operation === "repositories" ? await discoverRepositories(git, cwd) : await listBranches(git, cwd, parsed.data.repository)
+					};
+				} catch {
+					return {
+						ok: false,
+						error: {
+							code: "release-git-unavailable",
+							message: "Git lookup failed. Check the repository, network and Git credentials."
+						}
+					};
+				}
+			}
+			if (parsed.data.operation === "catalog") {
+				const target = (await resolveTarget(id)).target;
+				if (!target) return {
+					ok: false,
+					error: {
+						code: "profile-required",
+						message: (await resolveTarget(id)).issue?.message ?? "Select a Profile in the Profile Picker."
+					}
+				};
+				try {
+					const verification = await checkProfile(target, signal);
+					if (verification.ok === false) return "reason" in verification ? profileIssue(verification) : verification;
+					const current = (await resolveTarget(id)).target;
+					if (fingerprint(current) !== fingerprint(target)) return {
+						ok: false,
+						error: {
+							code: "stale-preview",
+							message: "Release preview is stale"
+						}
+					};
+					const catalog = await loadNativeCatalog(tmpdir(), target, nativeRun(signal), signal);
+					if (fingerprint((await resolveTarget(id)).target) !== fingerprint(target)) return {
+						ok: false,
+						error: {
+							code: "stale-preview",
+							message: "Release preview is stale"
+						}
+					};
+					return {
+						ok: true,
+						result: {
+							modules: catalog.modules.map((module) => ({
+								code: module.code,
+								name: module.name,
+								...module.ambiguous ? { ambiguous: true } : {}
+							})),
+							groups: catalog.groups.map((group) => ({
+								module: group.module,
+								group: group.group,
+								name: group.name,
+								...group.ambiguous ? { ambiguous: true } : {}
+							})),
+							conflicts: catalog.conflicts,
+							environment: catalog.environment,
+							tenant: catalog.tenant,
+							observedAt: catalog.observedAt
+						}
+					};
+				} catch (error) {
+					const auth = error instanceof Error && /rejected the Active Profile/i.test(error.message);
+					return {
+						ok: false,
+						error: {
+							code: auth ? "profile-rejected" : "catalog-unavailable",
+							message: auth ? "IMO rejected the Active Profile. Restore access and retry." : "The environment catalog could not be read. Retry."
+						}
+					};
+				}
+			}
+			if (parsed.data.operation === "directories") {
+				const result = await binding.get(id, signal);
+				if (!result.ok || result.value.status !== "ok" || result.value.detectedIcomposer !== true) return {
+					ok: false,
+					error: {
+						code: "release-workspace-unavailable",
+						message: "Release workspace is unavailable"
+					}
+				};
+				const saved = {
+					repository: parsed.data.repository,
+					branch: parsed.data.branch,
+					subdirectory: ""
+				};
+				try {
+					const tree = await fetchGitTree(fetchGit(signal), tmpdir(), saved, (path) => path.startsWith("src/dev/"));
+					return {
+						ok: true,
+						result: {
+							directories: projectDirectories(tree.paths),
+							commit: tree.commit,
+							fetchedAt: tree.fetchedAt
+						}
+					};
+				} catch {
+					return {
+						ok: false,
+						error: {
+							code: "release-git-unavailable",
+							message: "Git lookup failed. Check the repository, network and Git credentials."
+						}
+					};
+				}
+			}
+			/**
+			* Deletion shares one trusted path: the Active Profile target, a verified
+			* profile identity, the profile's own HTTPS tenant origin as the API base,
+			* and the profile lease as the only credential source. The lease is compared
+			* with the frozen target before a single request leaves the process.
+			*/
+			const deleteFailure = (code, message) => ({
+				ok: false,
+				error: {
+					code,
+					message
+				}
+			});
+			const deletionTarget = async (id) => {
+				const target = (await resolveTarget(id)).target;
+				if (!target) return deleteFailure("profile-required", (await resolveTarget(id)).issue?.message ?? "Select a Profile in the Profile Picker.");
+				const verification = await checkProfile(target, signal);
+				if (verification.ok === false) return profileIssue(verification);
+				if (target.tenantDomain === void 0) return deleteFailure("profile-target-mismatch", "The selected Profile has no usable HTTPS tenant domain, so asset deletion cannot be addressed in this environment. Reselect the Profile and retry.");
+				return {
+					ok: true,
+					target
+				};
+			};
+			/** One bounded call with the leased bearer token; never echoes the body. */
+			const deletionCall = (token) => async (request) => {
+				const controller = new AbortController();
+				const timer = setTimeout(() => controller.abort(), 6e4);
+				try {
+					const response = await fetch(request.url, {
+						method: request.method,
+						headers: {
+							...request.headers,
+							Authorization: `Bearer ${token}`
+						},
+						signal: controller.signal,
+						redirect: "error"
+					});
+					const text = await response.text().catch(() => "");
+					return {
+						status: response.status,
+						text
+					};
+				} catch {
+					return {
+						status: 0,
+						text: ""
+					};
+				} finally {
+					clearTimeout(timer);
+				}
+			};
+			const withCredential = async (id, target, run) => {
+				let prepared;
+				try {
+					prepared = await auth.prepare({
+						profile: target.profile,
+						env: target.environment,
+						workspaceId: id
+					}, signal);
+				} catch {
+					return deleteFailure("profile-credential-unavailable", "The Active Profile credential could not be prepared. Restore access in the Profile Picker and retry.");
+				}
+				if (!prepared.ok) return deleteFailure("profile-credential-unavailable", "The Active Profile credential could not be prepared. Restore access in the Profile Picker and retry.");
+				const view = prepared.value.view;
+				const mismatch = leaseIdentityIssue(target, view);
+				if (mismatch !== null) return deleteFailure("profile-target-mismatch", mismatch);
+				const account = view.accountName ?? void 0;
+				return {
+					ok: true,
+					value: await prepared.value.use(async (secret) => run(deletionCall(secret.accessToken), target.tenantDomain.replace(/\/+$/u, ""), deletionHeaders(target, {
+						identity: account,
+						name: account
+					})))
+				};
+			};
+			const deletionPlan = async (id, planId, digest) => {
+				try {
+					return {
+						ok: true,
+						plan: await preview.planFor(id, planId, digest)
+					};
+				} catch {
+					return deleteFailure("stale-preview", "Release preview is stale");
+				}
+			};
+			/**
+			* The confirmed example calls `/api/platform/...`, while the DataIO reference
+			* documents `/platform/...`. One read-only read tries the confirmed prefix and
+			* then the documented one on 404; a mutating call never gets a fallback.
+			*/
+			const dataioGet = async (transport, base, headers, path) => {
+				const tried = [];
+				let response = {
+					status: 0,
+					text: ""
+				};
+				for (const prefix of ["/api", ""]) {
+					response = await transport({
+						method: "GET",
+						url: `${base}${prefix}${path}`,
+						headers
+					});
+					tried.push(response.status);
+					if (response.status !== 404) break;
+				}
+				return {
+					...response,
+					tried
+				};
+			};
+			/** A read failure keeps its sanitized status trace so the cause is actionable. */
+			class DeletionReadError extends Error {
+				what;
+				detail;
+				constructor(what, detail) {
+					super(what);
+					this.what = what;
+					this.detail = detail;
+				}
+			}
+			/**
+			* A sanitized reason for a failed read. The values are fixed strings or a
+			* described shape; no body, header, token or URL content is included.
+			*/
+			const readFailureDetail = (error) => {
+				if (error instanceof DeletionReadError) return error.detail;
+				if (error instanceof Error) return `${error.name}: ${error.message}`;
+				return `unexpected ${typeof error}`;
+			};
+			const trustedRepositories = async (transport, base, headers) => {
+				const response = await dataioGet(transport, base, headers, "/platform/dataio-gateway/git/v1/showGitRepos");
+				if (response.status < 200 || response.status >= 300) throw new DeletionReadError("repositories", `HTTP ${response.tried.join(" then ")}`);
+				try {
+					return parseRepositories(response.text);
+				} catch {
+					throw new DeletionReadError("repositories", `HTTP ${response.status}; ${describeShape(response.text)}`);
+				}
+			};
+			const trustedBranches = async (transport, base, headers, repository, repositories) => {
+				if (!repositories.some((option) => option.url === repository)) throw new Error("untrusted-repository");
+				const response = await dataioGet(transport, base, headers, `/platform/dataio-gateway/git/v1/showGitBranch?repository=${encodeURIComponent(repository)}`);
+				if (response.status < 200 || response.status >= 300) throw new DeletionReadError("branches", `HTTP ${response.tried.join(" then ")}`);
+				try {
+					return parseBranches(response.text);
+				} catch {
+					throw new DeletionReadError("branches", `HTTP ${response.status}; ${describeShape(response.text)}`);
+				}
+			};
+			const repositoriesOutcome = async (id) => {
+				const resolved = await deletionTarget(id);
+				if (resolved.ok === false) return resolved;
+				try {
+					const outcome = await withCredential(id, resolved.target, async (transport, base, headers) => ({ repositories: await trustedRepositories(transport, base, headers) }));
+					if (outcome.ok === false) return outcome;
+					return {
+						ok: true,
+						repositories: outcome.value.repositories
+					};
+				} catch (error) {
+					const detail = readFailureDetail(error);
+					return {
+						ok: false,
+						error: {
+							code: "delete-repositories-unavailable",
+							message: "The repository list could not be read from this environment. Check the Profile access and retry.",
+							...detail !== void 0 ? { detail } : {}
+						}
+					};
+				}
+			};
+			if (parsed.data.operation === "delete-context") {
+				const resolved = await deletionTarget(id);
+				if (resolved.ok === false) return resolved;
+				const plan = await deletionPlan(id, parsed.data.planId, parsed.data.digest);
+				if (plan.ok === false) return plan;
+				let selected;
+				try {
+					selected = selectedRows(plan.plan.rows, parsed.data.selection);
+				} catch {
+					return deleteFailure("selection-invalid", "The selection contains an unknown or non-deletion row. Regenerate the diff and select again.");
+				}
+				const { units, rejected } = deletionUnits(selected, plan.plan.sides);
+				const executable = executableUnits(units);
+				if (units.length === 0) return deleteFailure("selection-empty", "Select at least one deletion that maps to an iComposer asset.");
+				const projected = units.map((unit) => ({
+					owner: unit.owner,
+					name: unit.name,
+					icmpGroup: unit.icmpGroup,
+					path: unit.path,
+					files: unit.files,
+					...unit.blocked ? { blocked: unit.blocked } : {}
+				}));
+				const reps = await repositoriesOutcome(id);
+				if (reps.ok === false) return {
+					ok: true,
+					result: {
+						environment: plan.plan.target.environment,
+						tenant: plan.plan.target.tenant,
+						units: projected,
+						rejected,
+						assets: executable.length,
+						selected: units.length,
+						files: executable.reduce((sum, unit) => sum + unit.files.length, 0),
+						repositories: [],
+						repositoryIssue: reps.error.message
+					}
+				};
+				return {
+					ok: true,
+					result: {
+						environment: plan.plan.target.environment,
+						tenant: plan.plan.target.tenant,
+						units: projected,
+						rejected,
+						assets: executable.length,
+						selected: units.length,
+						files: executable.reduce((sum, unit) => sum + unit.files.length, 0),
+						repositories: reps.repositories
+					}
+				};
+			}
+			if (parsed.data.operation === "delete-repositories") {
+				const reps = await repositoriesOutcome(id);
+				if (reps.ok === false) return reps;
+				return {
+					ok: true,
+					result: { repositories: reps.repositories }
+				};
+			}
+			if (parsed.data.operation === "delete-branches") {
+				const resolved = await deletionTarget(id);
+				if (resolved.ok === false) return resolved;
+				try {
+					const outcome = await withCredential(id, resolved.target, async (transport, base, headers) => {
+						const repositories = await trustedRepositories(transport, base, headers);
+						return { branches: await trustedBranches(transport, base, headers, parsed.data.repository, repositories) };
+					});
+					if (outcome.ok === false) return outcome;
+					return {
+						ok: true,
+						result: { branches: outcome.value.branches }
+					};
+				} catch (error) {
+					if (error instanceof Error && error.message === "untrusted-repository") return deleteFailure("delete-destination-untrusted", "Choose a repository from the list this environment provides.");
+					const detail = readFailureDetail(error);
+					return {
+						ok: false,
+						error: {
+							code: "delete-branches-unavailable",
+							message: "The branch list could not be read for this repository. Check access and retry.",
+							...detail !== void 0 ? { detail } : {}
+						}
+					};
+				}
+			}
+			if (parsed.data.operation === "delete-execute") return (async () => {
+				const resolved = await deletionTarget(id);
+				if (resolved.ok === false) return resolved;
+				const target = resolved.target;
+				const plan = await deletionPlan(id, parsed.data.planId, parsed.data.digest);
+				if (plan.ok === false) return plan;
+				let selected;
+				try {
+					selected = selectedRows(plan.plan.rows, parsed.data.selection);
+				} catch {
+					return deleteFailure("selection-invalid", "The selection contains an unknown or non-deletion row. Regenerate the diff and select again.");
+				}
+				const { units, rejected } = deletionUnits(selected, plan.plan.sides);
+				const executable = executableUnits(units);
+				if (units.length === 0) return deleteFailure("selection-empty", "Select at least one deletion that maps to an iComposer asset.");
+				if (rejected.length > 0) return deleteFailure("selection-unmapped", `${rejected.length} selected row(s) cannot be mapped to an iComposer asset. Clear them from the selection and retry.`);
+				const blocked = units.filter((unit) => unit.blocked !== void 0);
+				if (blocked.length > 0) return deleteFailure("selection-ineligible", `${blocked.length} selected asset(s) cannot be deleted safely: ${blocked[0].blocked.reason}. Clear them from the selection and retry.`);
+				if (executable.length > 200) return deleteFailure("selection-too-large", `Select at most 200 assets for one deletion (${executable.length} selected).`);
+				if (!parsed.data.commitMessage.trim()) return deleteFailure("delete-request-invalid", "Enter a commit message.");
+				let claim;
+				try {
+					claim = await preview.claimDeletion(id, parsed.data.planId, parsed.data.digest);
+				} catch {
+					return deleteFailure("stale-preview", "Release preview is stale");
+				}
+				if (claim.status === "running") return deleteFailure("delete-already-running", "A deletion for this preview is already running. Wait for it to finish before retrying.");
+				if (claim.status === "done") return deleteFailure("delete-already-completed", "This preview already ran a deletion. Regenerate the diff before deleting again.");
+				let destructive = false;
+				try {
+					const outcome = await withCredential(id, target, async (transport, base, headers) => {
+						const repositories = await trustedRepositories(transport, base, headers);
+						const branches = await trustedBranches(transport, base, headers, parsed.data.repository, repositories);
+						const untrusted = untrustedPick(parsed.data.repository, parsed.data.branch, repositories, branches);
+						if (untrusted !== null) return { refusal: untrusted };
+						return { run: await runDeletion(transport, base, executable, {
+							repository: parsed.data.repository,
+							branch: parsed.data.branch,
+							commitMessage: parsed.data.commitMessage,
+							headers
+						}, {
+							signal,
+							beforeEach: async () => {
+								const current = (await resolveTarget(id)).target;
+								if (!current || fingerprint(current) !== fingerprint(target)) throw new Error("Release target changed");
+								if (!await preview.stillCurrent(id, parsed.data.planId, parsed.data.digest)) throw new Error("Release preview is stale");
+								destructive = true;
+							}
+						}) };
+					});
+					if (outcome.ok === false) {
+						if (destructive) claim.finish();
+						else claim.release();
+						return outcome;
+					}
+					if ("refusal" in outcome.value) {
+						claim.release();
+						return deleteFailure("delete-destination-untrusted", outcome.value.refusal);
+					}
+					claim.finish();
+					const run = outcome.value.run;
+					return {
+						ok: true,
+						result: {
+							results: run.results,
+							deleted: run.deleted,
+							failed: run.failed,
+							unconfirmed: run.unconfirmed,
+							skipped: run.skipped,
+							requested: executable.length,
+							stopped: run.stopped,
+							...run.stoppedReason ? { stoppedReason: run.stoppedReason } : {},
+							complete: run.complete
+						}
+					};
+				} catch (error) {
+					if (destructive) claim.finish();
+					else claim.release();
+					if (error instanceof Error && error.message === "untrusted-repository") return deleteFailure("delete-destination-untrusted", "Choose a repository from the list this environment provides.");
+					return deleteFailure("delete-request-failed", "The deletion could not be completed. Regenerate the diff and review what remains before retrying.");
+				}
+			})();
+			if (parsed.data.operation === "prepare") {
+				const target = (await resolveTarget(id)).target;
+				if (!target) return {
+					ok: false,
+					error: {
+						code: "profile-required",
+						message: (await resolveTarget(id)).issue?.message ?? "Select a Profile in the Profile Picker."
+					}
+				};
+				if (fingerprint(parsed.data.target) !== fingerprint(target)) return {
+					ok: false,
+					error: {
+						code: "stale-preview",
+						message: "Release preview is stale"
+					}
+				};
+				const verification = await checkProfile(target, signal);
+				if (verification.ok === false) return "reason" in verification ? profileIssue(verification) : verification;
+				return previewAction(preview, {
+					...parsed.data,
+					target
+				}, signal);
+			}
+			if (parsed.data.operation === "page") return previewAction(preview, parsed.data, signal);
+			if (changing.has(id) || activeRun(id)) return {
+				ok: false,
+				error: {
+					code: "sync-busy",
+					message: "A Sync or draft change is already running."
+				}
+			};
+			changing.add(id);
+			try {
+				const saved = await preview.saveDraft(id, parsed.data.revision, parsed.data.fields);
+				await dropHeld(id);
+				return {
+					ok: true,
+					result: saved
+				};
+			} catch {
+				return {
+					ok: false,
+					error: {
+						code: "release-draft-rejected",
+						message: "Draft was not saved. Check the workspace, repository and draft revision."
+					}
+				};
+			} finally {
+				changing.delete(id);
+			}
+		});
+		ctx.effect(() => {
+			const dispose = ctx.webServer.register({
+				kind: "exact",
+				path: route.path,
+				handler: route.handle
+			});
+			return async () => {
+				dispose();
+				for (const entry of held.values()) if (!entry.started) {
+					await entry.stagedRun.cleanup().catch(() => void 0);
+					await rm(entry.stage, {
+						recursive: true,
+						force: true
+					}).catch(() => void 0);
+				}
+			};
+		}, "release draft route");
+	}
+};
+//#endregion
 //#region ../ui-insuremo-status/src/brand-assets-server.ts
 /** Stable public namespace shared by standalone and aggregate Workbench bundles. */
 const BRAND_ASSET_ROUTE = "/api/icomposer-workbench/ui/assets";
@@ -35836,6 +41210,7 @@ var WorkbenchDistService = class extends Service {
 		await ctx.plugin(insuremoServiceMount, this.#config.insuremoService);
 		await ctx.plugin(src_exports$5);
 		await ctx.plugin(src_exports$4);
+		await ctx.plugin(ReleaseDraftHost);
 		await ctx.plugin(src_exports$3);
 		await ctx.plugin(src_exports$2);
 		await ctx.plugin(src_exports$1, this.#config.lifecycle);
