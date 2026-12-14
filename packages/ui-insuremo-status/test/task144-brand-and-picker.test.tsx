@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-import type { ReactNode } from "react";
-import { act } from "react-dom/test-utils";
+import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { fireEvent, render, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";

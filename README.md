@@ -359,26 +359,25 @@ tsdown 会在每次构建时重写共享的源 `lib/`，Git 目标通过 staging
 
 ### Prerequisites
 
-- Node.js `^22.19.0 || >=24.0.0`
-- pnpm `11.7.0`
-- the isolated Harness worktree at `../deepseek-harness`, commit
-  `687f282e8625c6b8d11ff58211a90524be2e4317` (npm `0.2.1-rc.2`).
+- Node.js `^24.22.3 || >=26.13.1`
+- pnpm `11.28.5`
+- the Harness checkout at `../deepseek-harness`, commit
+  `bb6cdc38265d7e445b9ae6e18ff025cc918a9b87` (tag `dsh-v0.3.0-rc.1`).
 
 ### Isolated upgrade setup and validation
 
-Use **only** the two worktrees under `upgrade-dsh-0.2.1`; do not modify an
-existing installation or `~/.dsh`. See [migration setup and smoke instructions](docs/dsh-0.2.1-migration.md).
-No global install/link or desktop build is needed. Setup does not start a service.
+Use adjacent Workbench and Harness checkouts to validate the source against the
+pinned release. Install Harness dependencies in its checkout with
+`pnpm install --frozen-lockfile --ignore-scripts`, then run these commands from Workbench.
 
 ```sh
-node scripts/setup-isolated.mjs
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm check
 pnpm typecheck
 pnpm bundle
 pnpm pack:dist
 pnpm pack:git-dist
 pnpm check:git-dist
-node scripts/test-migration.mjs
 ```
 
 `pnpm check` validates the local Harness commit and the Node/pnpm versions
@@ -386,13 +385,7 @@ against `compatibility.json`. `pnpm typecheck` checks all TypeScript package
 sources. `pnpm test` runs the operation-log storage tests and generates/checks
 the contract JSON Schema artifacts.
 
-In a clean checkout the Harness preset must be checked out beside Workbench at
-`../deepseek-harness` at the exact `compatibility.json` commit, `687f282e86`.
-The isolated setup recipe above installs the minimal preset/test requirements
-and a separately pinned npm runtime without building the harness. For this
-upgrade, use the exact-runtime isolated CLI and real browser/HTTP smoke in
-[the migration guide](docs/dsh-0.2.1-migration.md), not the legacy source-launch
-`verify-standard-install.mjs` utility.
+The [DSH 0.2.1 migration guide](docs/dsh-0.2.1-migration.md) records the previous release's isolated CLI and browser validation.
 
 To generate schemas directly:
 

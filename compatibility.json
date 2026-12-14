@@ -1,12 +1,12 @@
 {
-  "harnessCommit": "687f282e8625c6b8d11ff58211a90524be2e4317",
+  "harnessCommit": "bb6cdc38265d7e445b9ae6e18ff025cc918a9b87",
   "harnessPath": "../deepseek-harness",
-  "node": "^22.19.0 || >=24.0.0",
-  "pnpm": "11.7.0",
-  "harnessVersion": "0.2.1-rc.2",
+  "node": "^24.22.3 || >=26.13.1",
+  "pnpm": "11.28.5",
+  "harnessVersion": "0.3.0-rc.1",
   "imoVersion": "0.2.37",
   "skillsToolVersion": "1.1.2",
   "workbenchVersion": "0.1.3",
-  "distributionBranch": "plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37",
+  "distributionBranch": "plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37",
   "sourceBranch": "main"
 }

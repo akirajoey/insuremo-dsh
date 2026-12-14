@@ -15,6 +15,15 @@ import { useDismissOnOutsidePointer } from "../src/client/primitives/dismiss.ts"
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("TASK-168a Tooltip", () => {
+  it("preserves the anchor callback ref and calls its cleanup", () => {
+    const detach = vi.fn();
+    const attach = vi.fn((node: HTMLButtonElement | null) => node ? detach : undefined);
+    const view = render(<Tooltip label="hello"><button ref={attach}>anchor</button></Tooltip>);
+    expect(attach).toHaveBeenCalledWith(screen.getByRole("button", { name: "anchor" }));
+    view.unmount();
+    expect(detach).toHaveBeenCalledTimes(1);
+  });
+
   it("delays hover, cancels on leave, shows on focus, and wires role/aria", () => {
     vi.useFakeTimers();
     render(<Tooltip label="hello" delayMs={400}><button type="button">anchor</button></Tooltip>);

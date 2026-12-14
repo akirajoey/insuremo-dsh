@@ -32,6 +32,6 @@
     "@icomposer/icomposer-write": "file:../icomposer-write"
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || ^0.3.0-rc.1"
   }
 }

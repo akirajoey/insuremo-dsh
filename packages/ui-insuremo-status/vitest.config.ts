@@ -6,9 +6,7 @@ import { defineConfig } from "vitest/config";
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)));
 const harnessRoot = resolve(packageRoot, "../../../deepseek-harness");
-// The H2 checkout has no hoisted root React link; its ui-primitives package
-// carries the 18.3.1 pair. Pin the plugin sources, the H2 source packages and
-// the renderer's testing-library to that one pair so no second dispatcher loads.
+// Use the same React pair for Workbench and the Harness source renderer.
 const harnessReact = resolve(harnessRoot, "packages/client/ui-primitives/node_modules/react");
 const harnessReactDom = resolve(harnessRoot, "packages/client/ui-primitives/node_modules/react-dom");
 const harnessTestingReact = resolve(harnessRoot, "node_modules/@testing-library/react");
@@ -40,14 +38,6 @@ export default defineConfig({
       {
         find: "@deepseek-ai/dsh-client-ui-sidebar/client",
         replacement: resolve(harnessRoot, "packages/client/ui-sidebar/src/client/index.ts"),
-      },
-      {
-        find: "@deepseek-ai/dsh-client-ui-primitives",
-        replacement: resolve(harnessRoot, "packages/client/ui-primitives/src/index.ts"),
-      },
-      {
-        find: "@deepseek-ai/dsh-client-ui-slots",
-        replacement: resolve(harnessRoot, "packages/client/ui-slots/src/index.ts"),
       },
     ],
   },

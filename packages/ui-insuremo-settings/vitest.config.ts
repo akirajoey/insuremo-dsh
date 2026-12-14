@@ -28,10 +28,6 @@ export default defineConfig({
         find: "@deepseek-ai/dsh-client-test-runtime",
         replacement: resolve(harnessRoot, "packages/test-support/client-runtime/src/index.ts"),
       },
-      {
-        find: "@deepseek-ai/dsh-client-ui-slots",
-        replacement: resolve(harnessRoot, "packages/client/ui-slots/src/index.ts"),
-      },
     ],
   },
   test: {

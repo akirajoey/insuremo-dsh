@@ -16,6 +16,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  version,
   type FocusEvent,
   type FocusEventHandler,
   type MouseEvent,
@@ -135,12 +136,21 @@ export function Tooltip({
     };
   }, [open, side]);
 
-  const childRef = (children as ReactElement<AnchorProps> & { ref?: Ref<HTMLElement> }).ref;
+  const childRef = version.startsWith("18.")
+    ? (children as ReactElement<AnchorProps> & { ref?: Ref<HTMLElement> }).ref
+    : children.props.ref;
   const mergedRef = useCallback((element: HTMLElement | null) => {
     anchorRef.current = element;
-    if (typeof childRef === "function") childRef(element);
-    else if (childRef != null && typeof childRef === "object") {
-      (childRef as { current: HTMLElement | null }).current = element;
+    if (typeof childRef === "function") {
+      const cleanup = childRef(element);
+      if (typeof cleanup === "function") {
+        return () => {
+          anchorRef.current = null;
+          cleanup();
+        };
+      }
+    } else if (childRef != null) {
+      childRef.current = element;
     }
   }, [childRef]);
 
