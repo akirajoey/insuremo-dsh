@@ -11,7 +11,7 @@
  *     repo only — the real repository is never touched by git).
  *  2. Create an isolated DSH home whose absolute path contains spaces and
  *     CJK characters (Windows-safe by construction), then run the stock
- *     `dsh` CLI to install the 0.2.1-rc.2 web runtime deps and the plugin via the
+ *     `dsh` CLI to install the pinned web runtime deps and the plugin via the
  *     pinned selector `git+file://…#<commit-sha>&path:git-dist/icomposer-workbench`
  *     (identical selector parsing to the documented `github:…#<sha>&path:…`).
  *  3. Assert: the install resolves to a real physical copy INSIDE the
@@ -21,9 +21,10 @@
  *     deepseek-harness sibling anywhere under the profile, bundle layer
  *     reconciliation, and payload parity with the tracked directory.
  *
- * Stock dsh resolution: DSH_STOCK_DSH_BIN overrides; otherwise the sibling
- * checkout's node_modules (dev) or `pnpm add @deepseek-ai/dsh@0.1.0-0.2.1-rc.2`
- * into a temp prefix (CI).
+ * Stock dsh resolution: DSH_STOCK_DSH_BIN overrides the package directory;
+ * otherwise the sibling checkout's `.migration-tools` prefix, which
+ * `scripts/setup-isolated.mjs` (dev) or the workflow's provisioning step (CI)
+ * fills with `@deepseek-ai/dsh@<compatibility.json harnessVersion>`.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -46,16 +47,19 @@ if (!existsSync(gitDist)) {
 }
 
 const isolatedRoot = join(repoRoot, ".dsh-home");
-if (!repoRoot.includes("/upgrade-dsh-0.2.1/")) throw new Error("Use the isolated upgrade worktree");
 mkdirSync(isolatedRoot, { recursive: true });
 const work = mkdtempSync(join(isolatedRoot, "git-install-e2e-"));
 const home = join(work, "dsh e2e 中文 目录", "home"); // spaces + CJK, Windows-safe charset
 
 function stockDshBin() {
-  const prefix = resolve(repoRoot, "../deepseek-harness/.migration-tools/node_modules/@deepseek-ai/dsh");
-  const manifest = JSON.parse(readFileSync(join(prefix, "package.json"), "utf8"));
-  if (manifest.version !== "0.2.1-rc.2") throw new Error("Run scripts/setup-isolated.mjs for npm dsh 0.2.1-rc.2");
-  return join(prefix, "lib/bin.js");
+  const dir = process.env.DSH_STOCK_DSH_BIN
+    ?? resolve(repoRoot, "../deepseek-harness/.migration-tools/node_modules/@deepseek-ai/dsh");
+  const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  const expected = JSON.parse(readFileSync(join(repoRoot, "compatibility.json"), "utf8")).harnessVersion;
+  if (manifest.version !== expected) {
+    throw new Error(`stock dsh ${manifest.version} does not match the pinned ${expected}; install @deepseek-ai/dsh@${expected} into ${dirname(dir)}`);
+  }
+  return join(dir, "lib/bin.js");
 }
 
 const dsh = stockDshBin();

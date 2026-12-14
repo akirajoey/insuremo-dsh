@@ -33,15 +33,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: deepseek-ai/deepseek-harness
-          ref: dsh-v0.1.0-rc.7
+          ref: dsh-v0.3.0-rc.1
           path: deepseek-harness
           fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.22.3
       - uses: pnpm/action-setup@v4
         with:
-          version: 11.7.0
+          version: 11.28.5
       - name: Install Workbench dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
         working-directory: icomposer-workbench

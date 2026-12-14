@@ -18,19 +18,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: deepseek-ai/deepseek-harness
-          ref: dsh-v0.1.0-rc.7
+          ref: dsh-v0.3.0-rc.1
           path: deepseek-harness
           fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.22.3
       - uses: pnpm/action-setup@v4
         with:
-          version: 11.7.0
+          version: 11.28.5
       - name: Verify pinned Harness checkout
         working-directory: deepseek-harness
         run: |
-          node -e 'const expected = "99f6f02fecdb7dff40c3fbc9470f5907c29f74ca"; const actual = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(); if (actual !== expected) { throw new Error("Harness pin mismatch: " + actual + " != " + expected); }'
+          node -e 'const expected = "bb6cdc38265d7e445b9ae6e18ff025cc918a9b87"; const actual = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(); if (actual !== expected) { throw new Error("Harness pin mismatch: " + actual + " != " + expected); }'
       - name: Install pinned Harness preset dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
         working-directory: deepseek-harness
@@ -43,6 +43,8 @@ jobs:
           pnpm pack:git-dist
           pnpm check:git-dist
         working-directory: icomposer-workbench
+      - name: Provision the stock dsh CLI
+        run: npm install --prefix deepseek-harness/.migration-tools --no-audit --no-fund --save-exact "@deepseek-ai/dsh@0.3.0-rc.1"
       - name: Stock dsh git-selector install e2e (space + CJK temp paths)
         run: pnpm test:git-install
         working-directory: icomposer-workbench
