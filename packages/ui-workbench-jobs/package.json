@@ -31,8 +31,8 @@
     }
   },
   "scripts": {
-    "bundle": "tsc --project tsconfig.build.json && tsdown",
-    "watch": "tsdown --watch",
+    "bundle": "tsc --project tsconfig.build.json && node ../../scripts/harness-tsdown.mjs",
+    "watch": "node ../../scripts/harness-tsdown.mjs --watch",
     "typecheck": "tsc --project tsconfig.json",
     "test": "vitest run --config vitest.config.ts"
   },
@@ -56,7 +56,6 @@
     "lightningcss": "^1.32.0",
     "react": "^18.2.0 || ^19.3.1",
     "react-dom": "^18.2.0 || ^19.3.1",
-    "tsdown": "^0.22.2",
     "typescript": "^6.0.3",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.8",

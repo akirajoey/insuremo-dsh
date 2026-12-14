@@ -140,7 +140,7 @@ test("clean build removes stale retired chunks and emits only fresh artifacts", 
   const retiredService = "INTER" + "COM_SERVICE";
   await writeFile(stale, `// workbench-${retiredWord} ${retiredService} ${retiredWord}/\n`, "utf8");
   execFileSync(process.execPath, [join(distDir, "..", "..", "scripts", "clean-dist-lib.mjs")], { cwd: distDir, timeout: 120_000, stdio: "ignore" });
-  execFileSync(join(distDir, "node_modules", ".bin", process.platform === "win32" ? "tsdown.cmd" : "tsdown"), [], { cwd: distDir, timeout: 120_000, stdio: "ignore" });
+  execFileSync(process.execPath, [join(distDir, "..", "..", "scripts", "harness-tsdown.mjs")], { cwd: distDir, timeout: 120_000, stdio: "ignore" });
   const files = await readdir(libDir);
   assert.equal(files.includes("stale-retired-marker.js"), false);
   assert.ok(files.includes("index.js") && files.includes("client.js"));
