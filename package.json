@@ -7,6 +7,9 @@
   "engines": {
     "node": "^24.22.3 || >=26.13.1"
   },
+  "devDependencies": {
+    "yaml": "^2.9.0"
+  },
   "scripts": {
     "install": "pnpm install --ignore-scripts",
     "check": "node scripts/check-compatibility.mjs",
