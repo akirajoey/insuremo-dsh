@@ -29,7 +29,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const gitDist = join(repoRoot, "git-dist", "icomposer-workbench");
@@ -94,7 +94,9 @@ try {
   mkdirSync(osHome, { recursive: true });
   const env = { PATH: process.env.PATH, HOME: osHome, USERPROFILE: osHome, DSH_HOME: home };
   const dshRun = (...args) => run("node", [dsh, ...args], { env, cwd: work });
-  const spec = `git+file://${remote}#${commit}&path:git-dist/icomposer-workbench`;
+  // A bare Windows path is not a file URL: `D:\…\remote.git` must become
+  // `file:///D:/…/remote.git`, which is what the git selector accepts.
+  const spec = `git+${pathToFileURL(remote).href}#${commit}&path:git-dist/icomposer-workbench`;
   dshRun("plugin", "--profile", "web", "add", spec);
 
   // 3) Assertions.

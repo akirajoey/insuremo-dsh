@@ -4,6 +4,8 @@ on:
   push:
     branches: ["**"]
     paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
       - "config/bootstrap-channels.json"
       - "packages/insuremo-dsh-workbench-bootstrap/**"
       - "git-dist/icomposer-workbench/**"
