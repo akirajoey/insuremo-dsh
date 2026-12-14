@@ -127,7 +127,8 @@ test("aggregate emits and serves the owned raster brand assets", async () => {
   assert.ok(client.includes("/api/icomposer-workbench/ui/assets"));
   assert.ok(client.includes("insuremo-wordmark-light.png"));
   assert.doesNotMatch(client, /data:image|base64,/i);
-  assert.equal(client.includes("/Users/junjie.zhang/dsh/"), false);
+  // A host home path would leak the build machine; generic so it holds anywhere.
+  assert.doesNotMatch(client, /\/(?:Users|home)\/[^/"'\s]+\//, "the client bundle must not embed a host home path");
   const host = await readFile(join(libDir, "index.js"), "utf8");
   assert.ok(host.includes("/api/icomposer-workbench/ui/assets"));
 });

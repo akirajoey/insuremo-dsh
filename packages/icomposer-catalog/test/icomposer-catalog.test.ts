@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { mkdtemp, rm, mkdir, writeFile, symlink, readdir, stat as fstat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -210,8 +211,14 @@ test("absolute path outside workspace is contained", async () => {
   await rm(outside, { recursive: true, force: true });
 });
 
-test("real project smoke - strictly read-only", async () => {
-  const projectRoot = "/Users/junjie.zhang/skills/ssapocpa";
+/** A real iComposer project to smoke against; another machine skips instead of failing. */
+const REAL_PROJECT = process.env.WORKBENCH_REAL_PROJECT ?? "/Users/junjie.zhang/skills/ssapocpa";
+const SKIP_REAL_PROJECT = existsSync(REAL_PROJECT)
+	? false
+	: `no iComposer project at ${REAL_PROJECT}; set WORKBENCH_REAL_PROJECT`;
+
+test("real project smoke - strictly read-only", { skip: SKIP_REAL_PROJECT }, async () => {
+  const projectRoot = REAL_PROJECT;
   async function snapshot(dir: string): Promise<Map<string, number>> {
     const map = new Map<string, number>();
     async function walk(p: string) {

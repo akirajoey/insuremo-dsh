@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, rm, mkdir, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { fileURLToPath } from "node:url";
 import { Context } from "@deepseek-ai/cordis";
 import { mountWorkspacesStatusRoute, buildWorkspaceStatuses, WORKSPACES_STATUS_PATH } from "../src/overview/workspaces-status.ts";
 
@@ -152,9 +154,15 @@ test("overview ici section: service enrichment counts graph/explain workspaces",
   void execFileSync;
 });
 
-test("Harness core untouched (diff=0)", async () => {
+// The sibling Harness checkout lives where compatibility.json says (../deepseek-harness);
+// a machine without it skips instead of asserting against somebody else's working tree.
+const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
+const harnessRoot = join(repoRoot, JSON.parse(readFileSync(join(repoRoot, "compatibility.json"), "utf8")).harnessPath);
+const SKIP_HARNESS = existsSync(harnessRoot) ? false : `no Harness checkout at ${harnessRoot}`;
+
+test("Harness core untouched (diff=0)", { skip: SKIP_HARNESS }, async () => {
   const { execFileSync } = await import("node:child_process");
-  const status = execFileSync("git", ["-C", "/Users/junjie.zhang/dsh/deepseek-harness", "status", "--porcelain"], { encoding: "utf8" }).trim();
+  const status = execFileSync("git", ["-C", harnessRoot, "status", "--porcelain"], { encoding: "utf8" }).trim();
   assert.equal(status, "", `Harness working tree must stay clean, got:\n${status}`);
 });
 
