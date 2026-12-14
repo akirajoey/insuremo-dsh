@@ -16,8 +16,10 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { runInNewContext } from "node:vm";
 
 // vitest runs with cwd = the package root (see the theme test's process.cwd()).
 const packageRoot = process.cwd();
@@ -70,10 +72,7 @@ describe("client inject contract (TASK-088)", () => {
   });
 
   it("settings bundle built payload declares sessions and workspaces", () => {
-    // Guard the shipped artifact: the baked settings sub-union inside the
-    // aggregate client bundle must carry the render-time faces the card
-    // wrapper reads (sessions + workspaces) — the exact production crash
-    // bytes. Requires `pnpm pack:dist` to have produced dist-release.
+    // Inspect the shipped registration without depending on bundle formatting.
     const root = resolve(packageRoot, "../..");
     // Follow the manifest version: after a release bump this must guard the
     // NEW artifact, never a stale tarball left in dist-release.
@@ -84,13 +83,19 @@ describe("client inject contract (TASK-088)", () => {
     try {
       execFileSync("tar", ["-xzf", tgz, "-C", stage, "--strip-components=1"]);
       const client = readFileSync(join(stage, "lib/client.js"), "utf8");
-      // The settings sub-union precedes the settings.section registration
-      // and the InsuremoCardWithRuntime wrapper in the bundle.
-      const beforeCard = client.slice(0, client.indexOf("settings.section"));
-      expect(beforeCard.includes('"workspaces"')).toBe(true);
-      expect(beforeCard.includes('"uiWorkspace"')).toBe(true);
-      expect(beforeCard.includes('"slots"')).toBe(true);
-      expect(beforeCard.includes('"locale"')).toBe(true);
+      const requireClient = createRequire(import.meta.url);
+      const modules = new Map<string, readonly string[]>();
+      runInNewContext(client, { window: { __ModuleLoader__: {
+        load({ id, factory }: {
+          id: string;
+          factory: (require: NodeJS.Require) => { inject: readonly string[] };
+        }) {
+          modules.set(id, factory(requireClient).inject);
+        },
+      } } });
+      expect(modules.get("@icomposer/workbench")).toEqual(
+        expect.arrayContaining(["sessions", "workspaces", "uiWorkspace", "slots", "locale"]),
+      );
     } finally {
       rmSync(stage, { recursive: true, force: true });
     }
