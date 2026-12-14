@@ -46,6 +46,8 @@ jobs:
       - name: git-dist contract tests
         run: pnpm test:git-dist
         working-directory: icomposer-workbench
+      - name: Provision the stock dsh CLI
+        run: npm install --prefix deepseek-harness/.migration-tools --no-audit --no-fund --save-exact "@deepseek-ai/dsh@0.3.0-rc.1"
       - name: Stock dsh git-selector install e2e (Plugin Only)
         run: pnpm test:git-install
         working-directory: icomposer-workbench

@@ -42,6 +42,9 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 11.28.5
+      - name: Install pinned Harness preset dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: deepseek-harness
       - name: Install Workbench dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
         working-directory: icomposer-workbench
