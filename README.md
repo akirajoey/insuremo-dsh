@@ -8,46 +8,46 @@ Workbench 的包修改。
 
 ## 安装
 
-插件以分发分支 **`plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37`** 的 payload 根目录分发（该分支将快进到 0.1.3），
-或直接 `add` 候选 tgz。`main` 保留源码；`git-dist/` 是源码树中的预构建副本，
-不作为安装 spec。
+插件以分发分支 **`plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37`** 的 payload 根目录分发，
+或直接 `add` 候选 tgz。`main` 保留源码；本版源码分支为 `compat/dsh-0.3.0-rc.1`；
+`git-dist/` 是源码树中的预构建副本，不作为安装 spec。
 
-### 发布版本（0.1.3）
+### 发布版本（0.1.4）
 
 | 项 | 值 |
 |---|---|
-| Workbench | **0.1.3** |
-| 分发分支（安装用） | `plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37` |
-| 源码分支 | `main` |
-| 已验证组合（`testedWith`） | dsh `0.2.1-rc.2`、IMO `0.2.37`、`@insuremo/skills-tool` `1.1.2` |
-| 平台验证 | macOS Desktop/Web 隔离验证；Windows Skills 刷新、安装由用户复测通过 |
+| Workbench | **0.1.4** |
+| 分发分支（安装用） | `plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37` |
+| 源码分支 | `compat/dsh-0.3.0-rc.1` |
+| 已验证组合（`testedWith`） | dsh `0.3.0-rc.1`、IMO `0.2.37`、`@insuremo/skills-tool` `1.1.2` |
+| 平台验证 | macOS 本机构建与 git-dist 门禁通过；桌面端现场与 Windows 未在本版验证 |
 
 > `testedWith` 是**已验证组合**，不是硬约束；唯一硬约束是包里的
-> `engines.dsh`（`>=0.2.1-rc.2 <0.3.0-0`）。
+> `engines.dsh`（`>=0.2.1-rc.2 <0.3.0-0 || ^0.3.0-rc.1`）。
 >
-> 保留 `main`（源码）与本分发分支；`plugin-dist`、`plugin-dist-0.2`、`release/*`、
-> `desktop`、`upgrade/*` 已退役。安装以本分发分支或候选 tgz 为准。
+> 保留源码分支与本分发分支；`plugin-dist`、`plugin-dist-0.2`、`release/*`、
+> `desktop`、`upgrade/*`、`plugin-dist-dsh-0.2.1-rc.2-*` 已退役。安装以本分发分支或候选 tgz 为准。
 
-### 0.1.3 Windows containment 热修
-
-版本仍为 **0.1.3**（不升 0.1.4、不移动既有 tag）。本次热修对应源码 commit
-`2cd60d9c02cf41bcef8aa197d572e6fc7c2212db`：修复五处 workspace containment 在
-Windows 反斜杠路径下的误拒绝，已做 Win32 语义与 macOS 本机 fixture 回归；
-**Windows 现场 E2E 仍待用户测试**。此前 Windows Skills 安装复测不代表本次 ICI/Catalog
-修复已通过；dsh 仍为 `0.2.1-rc.2`，未声称 rc.5。
-
-主 spec：`github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37`
-可复现 pin：`github:akirajoey/insuremo-dsh#f5c8eeab3c46e5cdba72f5027a0e6b833de024df`（原 0.1.3 历史回退，不含本次 Windows containment 修复；测试热修请用分发分支新 SHA）
+主 spec：`github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37`
+可复现 pin：`github:akirajoey/insuremo-dsh#workbench-v0.1.4&path:git-dist/icomposer-workbench`
 
 > spec 建议整体加引号：`#`/`&` 在 shell 里都有特殊含义（Windows 上引号内即安全；
 > 含 `&path:` 的旧形式尤其必须加引号）。
+
+### 0.1.3 Windows containment 热修（历史）
+
+0.1.3 期间版本未变（未升 0.1.4、未移动既有 tag）。该热修对应源码 commit
+`2cd60d9c02cf41bcef8aa197d572e6fc7c2212db`：修复五处 workspace containment 在
+Windows 反斜杠路径下的误拒绝，已做 Win32 语义与 macOS 本机 fixture 回归；
+**Windows 现场 E2E 仍待用户测试**。此前 Windows Skills 安装复测不代表该次 ICI/Catalog
+修复已通过；当时 dsh 仍为 `0.2.1-rc.2`，未声称 rc.5。
 
 ### 官方 Desktop（默认 profile）
 
 前置：
 
-1. 已安装官方 **DeepSeek Harness Desktop**；本版本面向 **dsh >= 0.2.1-rc.2**
-   （包内 `engines.dsh` 为 `>=0.2.1-rc.2 <0.3.0-0`）。
+1. 已安装官方 **DeepSeek Harness Desktop**；本版本面向 **dsh `0.3.0-rc.1`**
+   （包内 `engines.dsh` 为 `>=0.2.1-rc.2 <0.3.0-0 || ^0.3.0-rc.1`）。
 2. **先启动一次 App**，让它初始化默认 profile（`desktop`）。
 3. 之后**完全退出 App**（macOS ⌘Q）再执行 CLI 命令：
    - profile 尚未被 App 初始化时，CLI 会提示 “Open DeepSeek Harness Desktop once to
@@ -65,10 +65,10 @@ Windows 反斜杠路径下的误拒绝，已做 Win32 语义与 macOS 本机 fix
 DESKTOP_DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 
 # 跟随发布分支（/usr/bin/env 用绝对路径，绕开 shell 别名与 grc 等包装）
-/usr/bin/env -u DSH_HOME "$DESKTOP_DSH" plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+/usr/bin/env -u DSH_HOME "$DESKTOP_DSH" plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 
-# 可复现：pin 到原 0.1.3（不含本次 Windows 修复；热修请用分发分支新 SHA）
-/usr/bin/env -u DSH_HOME "$DESKTOP_DSH" plugin --profile desktop add "github:akirajoey/insuremo-dsh#f5c8eeab3c46e5cdba72f5027a0e6b833de024df"
+# 可复现：pin 到 v0.1.4 tag 的 git-dist payload
+/usr/bin/env -u DSH_HOME "$DESKTOP_DSH" plugin --profile desktop add "github:akirajoey/insuremo-dsh#workbench-v0.1.4&path:git-dist/icomposer-workbench"
 ```
 
 `/usr/bin/env -u DSH_HOME` = 在不继承 shell 里残留 `DSH_HOME` 的情况下执行，让官方 CLI
@@ -88,40 +88,40 @@ PowerShell：
 
 ```powershell
 Remove-Item Env:DSH_HOME -ErrorAction SilentlyContinue
-dsh plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
-# pin（原 0.1.3，不含本次 Windows 修复；热修请用分发分支新 SHA）
-dsh plugin --profile desktop add "github:akirajoey/insuremo-dsh#f5c8eeab3c46e5cdba72f5027a0e6b833de024df"
+dsh plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
+# pin（v0.1.4 tag 的 git-dist payload）
+dsh plugin --profile desktop add "github:akirajoey/insuremo-dsh#workbench-v0.1.4&path:git-dist/icomposer-workbench"
 ```
 
 cmd.exe：
 
 ```bat
 set "DSH_HOME="
-dsh plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+dsh plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 ```
 
 `dsh` 还不可用（尚未注册或终端没重开）时，直接用安装目录里的 CLI：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\dsh.cmd" plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\dsh.cmd" plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 ```
 
 ```bat
-"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\dsh.cmd" plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\dsh.cmd" plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 ```
 
 ### Web UI（profile `web`）
 
-Web 宿主由本机安装的 `dsh` 启动，要求 **dsh >= 0.2.1-rc.2**；**0.1 的旧宿主不兼容**。
+Web 宿主由本机安装的 `dsh` 启动，本版在 **dsh `0.3.0-rc.1`** 上验证；**0.1 的旧宿主不兼容**。
 
 #### macOS / Linux
 
 ```bash
 # 安装到 web profile
-dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 
-# 或 pin（原 0.1.3，不含本次 Windows 修复；热修请用分发分支新 SHA）
-dsh plugin --profile web add "github:akirajoey/insuremo-dsh#f5c8eeab3c46e5cdba72f5027a0e6b833de024df"
+# 或 pin（v0.1.4 tag 的 git-dist payload）
+dsh plugin --profile web add "github:akirajoey/insuremo-dsh#workbench-v0.1.4&path:git-dist/icomposer-workbench"
 
 # 启动
 dsh --profile web
@@ -133,7 +133,7 @@ PowerShell：
 
 ```powershell
 Remove-Item Env:DSH_HOME -ErrorAction SilentlyContinue
-dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 dsh --profile web
 ```
 
@@ -141,7 +141,7 @@ cmd.exe：
 
 ```bat
 set "DSH_HOME="
-dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 dsh --profile web
 ```
 
@@ -158,13 +158,13 @@ dsh --profile web
 ( set -eu
   DESKTOP_DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
   /usr/bin/env -u DSH_HOME "$DESKTOP_DSH" plugin --profile desktop remove @icomposer/workbench
-  /usr/bin/env -u DSH_HOME "$DESKTOP_DSH" plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+  /usr/bin/env -u DSH_HOME "$DESKTOP_DSH" plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 )
 
 # macOS / Linux + Web
 ( set -eu
   dsh plugin --profile web remove @icomposer/workbench
-  dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+  dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 )
 ```
 
@@ -172,7 +172,7 @@ Windows（cmd.exe 同理，把 `set "DSH_HOME="` 放在最前）：
 
 ```powershell
 dsh plugin --profile desktop remove @icomposer/workbench
-dsh plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+dsh plugin --profile desktop add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 ```
 
 `set -eu` + 子 shell 保证任一步失败就停：remove 失败不会继续 add。
@@ -285,7 +285,7 @@ Windows 在 `%USERPROFILE%\.dsh\profiles\<profile>\pnpm-workspace.yaml`）。
 ( set -eu
   DESKTOP_DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
   WORKDIR="$(mktemp -d)"
-  git clone --depth 1 --branch plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37 https://github.com/akirajoey/insuremo-dsh "$WORKDIR/repo"
+  git clone --depth 1 --branch plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37 https://github.com/akirajoey/insuremo-dsh "$WORKDIR/repo"
 
   PACK_DIR="$WORKDIR/pack"
   mkdir -p "$PACK_DIR"
@@ -309,23 +309,25 @@ Windows 在 `%USERPROFILE%\.dsh\profiles\<profile>\pnpm-workspace.yaml`）。
 
 | 分支 | 版本 | 面向 | 说明 |
 |---|---|---|---|
-| `plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37` | **0.1.3** | dsh >= 0.2.1-rc.2 | **本版主路径（将快进到 0.1.3）** |
-| `main` | 0.1.3 | 源码 | 源码分支，不直接安装 |
-| `1369a924…`（commit pin） | 0.1.1 | dsh >= 0.2.1-rc.2 | 旧版冻结快照，仍有 15 秒目录刷新上限；当前分发分支为 0.1.3 |
+| `plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37` | **0.1.4** | dsh 0.3.0-rc.1 | **本版主路径** |
+| `compat/dsh-0.3.0-rc.1` | 0.1.4 | 源码 | 本版源码分支，不直接安装 |
+| `main` | 0.1.3 | 源码 | 上一个正式版的源码分支 |
+| `plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37` | 0.1.3 | dsh >= 0.2.1-rc.2 | 上一版分发分支，**保留原 SHA** |
+| `1369a924…`（commit pin） | 0.1.1 | dsh >= 0.2.1-rc.2 | 旧版冻结快照，仍有 15 秒目录刷新上限 |
 | `plugin-dist-0.2` | 0.1.0 | dsh >= 0.2.1-rc.2 | 更早版本，**保留原 SHA 不覆盖** |
 | `plugin-dist` | 0.1.0 | 0.1 宿主 | 旧通道，**保留原 SHA**，新宿主不要用 |
 
 分发分支与历史分支/commit 都对应 payload 根目录（根目录就是 `@icomposer/workbench` 包）；`main` 是源码。
-当前分发分支将快进到 0.1.3；0.1.1/0.1.2 历史记录保留，旧版仍可 pin 原始 commit，历史未被重写。
+当前分发分支对应 0.1.4；0.1.1/0.1.2/0.1.3 历史记录保留，旧版仍可 pin 原始 commit，历史未被重写。
 更早的 `plugin-dist-0.2`、`plugin-dist` 分支保持不动。
 
 ```sh
 # 主路径：分发分支根 spec（一条命令）
-dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37"
+dsh plugin --profile web add "github:akirajoey/insuremo-dsh#plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37"
 
-# 可复现：pin 到原 0.1.3（不含本次 Windows 修复；热修请用分发分支新 SHA）
+# 可复现：pin 到 v0.1.4 tag 的 git-dist payload
 DESKTOP_DSH="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
-/usr/bin/env -u DSH_HOME "$DESKTOP_DSH" plugin --profile desktop add "github:akirajoey/insuremo-dsh#f5c8eeab3c46e5cdba72f5027a0e6b833de024df"
+/usr/bin/env -u DSH_HOME "$DESKTOP_DSH" plugin --profile desktop add "github:akirajoey/insuremo-dsh#workbench-v0.1.4&path:git-dist/icomposer-workbench"
 
 # 备选：离线/无网时 clone 后 pack 成 tgz 再 add（见「备选：离线 / 无网」）
 

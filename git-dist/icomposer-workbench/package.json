@@ -1,11 +1,11 @@
 {
   "name": "@icomposer/workbench",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "workbenchRelease": {
-    "distributionBranch": "plugin-dist-dsh-0.2.1-rc.2-imo-0.2.37",
-    "sourceBranch": "main",
+    "distributionBranch": "plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37",
+    "sourceBranch": "compat/dsh-0.3.0-rc.1",
     "testedWith": {
-      "dsh": "0.2.1-rc.2",
+      "dsh": "0.3.0-rc.1",
       "imo": "0.2.37",
       "skillsTool": "1.1.2"
     }
@@ -64,10 +64,10 @@
     "@deepseek-ai/dsh-tools": "*",
     "@deepseek-ai/dsh-workspace": "*",
     "@deepseek-ai/schemastery": "*",
-    "react": "^18.2.0",
+    "react": "^18.2.0 || ^19.3.1",
     "@deepseek-ai/dsh-llm": "*"
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || ^0.3.0-rc.1"
   }
 }

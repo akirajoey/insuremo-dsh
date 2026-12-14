@@ -6,7 +6,7 @@
   "harnessVersion": "0.3.0-rc.1",
   "imoVersion": "0.2.37",
   "skillsToolVersion": "1.1.2",
-  "workbenchVersion": "0.1.3",
+  "workbenchVersion": "0.1.4",
   "distributionBranch": "plugin-dist-dsh-0.3.0-rc.1-imo-0.2.37",
-  "sourceBranch": "main"
+  "sourceBranch": "compat/dsh-0.3.0-rc.1"
 }
