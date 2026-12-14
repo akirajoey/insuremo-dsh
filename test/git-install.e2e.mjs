@@ -120,9 +120,12 @@ try {
   const installedFiles = walkFiles(installed).map(path => relative(installed, path)).sort();
   const sourceFiles = walkFiles(gitDist).map(path => relative(gitDist, path)).sort();
   if (installedFiles.join("\n") !== sourceFiles.join("\n")) fail("installed payload file set differs from git-dist");
+  // git may materialize the clone with the runner's line endings (Windows
+  // autocrlf yields CRLF), so compare text content, not bytes, for text files.
+  const textOf = file => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
   for (const name of sourceFiles) {
     if (!/\.(?:js|json|yml|md)$/u.test(name)) continue;
-    if (readFileSync(join(installed, name), "utf8") !== readFileSync(join(gitDist, name), "utf8")) fail(`payload content differs: ${name}`);
+    if (textOf(join(installed, name)) !== textOf(join(gitDist, name))) fail(`payload content differs: ${name}`);
   }
   const harnessSiblings = walkFiles(join(profileDir, "node_modules")).filter(path => path.includes("deepseek-harness"));
   if (harnessSiblings.length > 0) fail(`deepseek-harness siblings leaked into the profile: ${harnessSiblings[0]}`);
