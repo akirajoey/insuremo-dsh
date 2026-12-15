@@ -11,7 +11,16 @@ registerHooks({ resolve(name, context, next) {
 } });
 const React = anchor("react");
 const { SyncStatusDock, SyncStatusNotice, SyncRunController, describeSyncStatus, definitiveRefusal } = await import("../src/client/sync-status.ts");
-const { ReactCurrentDispatcher } = React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+// React 18 keeps the hook dispatcher in `ReactCurrentDispatcher.current`; React 19
+// exports the shared internals under a renamed symbol and keeps it in `H`. Accept
+// either so this fixture runs across the declared peer range.
+const ReactInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
+  ?? React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+/** Install the fixture dispatcher for one direct render. */
+const setDispatcher = (dispatcher) => {
+  if (ReactInternals.ReactCurrentDispatcher !== undefined) ReactInternals.ReactCurrentDispatcher.current = dispatcher;
+  else ReactInternals.H = dispatcher;
+};
 
 const running = (over = {}) => ({ planId: "run-1", phase: "pushing", replaced: 1, replaceTotal: 1, batches: 3, batch: 2,
   processed: 120, pushTotal: 405, succeeded: 118, failed: 0, unknown: 0, skipped: 0, elapsedMs: 900, conflicts: [], ...over });
@@ -24,16 +33,16 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 /** Render with a real-ish hook surface; the store read must be reference-stable. */
 function render(Component, props) {
   const hooks = []; let cursor = 0; const effects = [];
-  ReactCurrentDispatcher.current = {
+  setDispatcher({
     useState(initial) { const i = cursor++; if (!(i in hooks)) hooks[i] = typeof initial === "function" ? initial() : initial; return [hooks[i], next => { hooks[i] = typeof next === "function" ? next(hooks[i]) : next; }]; },
     useEffect(effect) { const i = cursor++; effects.push(() => { hooks[i]?.(); hooks[i] = effect(); }); },
     useSyncExternalStore(subscribe, snapshot) { return snapshot(); },
-  };
+  });
   try {
     Component(props);
     for (const run of effects.splice(0)) run();
     return Component(props);
-  } finally { ReactCurrentDispatcher.current = null; }
+  } finally { setDispatcher(null); }
 }
 
 const controller = (read, intervalMs = 0) => new SyncRunController(read, intervalMs, 50);

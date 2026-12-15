@@ -24,7 +24,16 @@ const testController = () => {
 };
 const { DiffPreview, mountReleaseDraftClient } = await import("../src/client/release-draft.ts");
 const { SyncRunController } = await import("../src/client/sync-status.ts");
-const { ReactCurrentDispatcher } = React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+// React 18 keeps the hook dispatcher in `ReactCurrentDispatcher.current`; React 19
+// exports the shared internals under a renamed symbol and keeps it in `H`. Accept
+// either so this fixture runs across the declared peer range.
+const ReactInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
+  ?? React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+/** Install the fixture dispatcher for one direct render. */
+const setDispatcher = (dispatcher) => {
+  if (ReactInternals.ReactCurrentDispatcher !== undefined) ReactInternals.ReactCurrentDispatcher.current = dispatcher;
+  else ReactInternals.H = dispatcher;
+};
 
 const target = { profile: "ptdev:gbsbaselineptdev", revision: 1, environment: "imo_kic_insuremo_ptdev", gateway: "gw", tenant: "gbsbaselineptdev" };
 const scope = { recordUsage: "BusinessCore", module: "PUB", group: "Test_Group" };
@@ -39,13 +48,13 @@ function dispatcher() {
   return {
     render(fn) {
       cursor = 0;
-      ReactCurrentDispatcher.current = {
+      setDispatcher({
         useState(initial) { const i = cursor++; if (!(i in hooks)) hooks[i] = initial; return [hooks[i], next => { hooks[i] = typeof next === "function" ? next(hooks[i]) : next; }]; },
         useRef(initial) { const i = cursor++; return hooks[i] ??= { current: initial }; },
         useEffect(effect, deps) { const i = cursor++; if (i in hooks && deps.every((value, j) => value === hooks[i].deps[j])) return; effects.push(() => { hooks[i]?.dispose?.(); hooks[i] = { deps, dispose: effect() }; }); },
         useSyncExternalStore(_subscribe, snapshot) { return snapshot(); },
-      };
-      try { return fn(); } finally { ReactCurrentDispatcher.current = null; for (const effect of effects.splice(0)) effect(); }
+      });
+      try { return fn(); } finally { setDispatcher(null); for (const effect of effects.splice(0)) effect(); }
     },
     unmount() { for (const hook of hooks) hook?.dispose?.(); },
   };

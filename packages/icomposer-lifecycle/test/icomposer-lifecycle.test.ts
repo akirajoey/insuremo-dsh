@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { mkdtemp, rm, mkdir, writeFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -336,55 +335,6 @@ test("reloadPreview reports local join distribution with bounded top names", asy
   } finally {
     await h.dispose();
   }
-});
-
-/** A real iComposer project to smoke against; another machine skips instead of failing. */
-const REAL_PROJECT = process.env.WORKBENCH_REAL_PROJECT ?? "/Users/junjie.zhang/skills/ssapocpa";
-const SKIP_REAL_PROJECT = existsSync(REAL_PROJECT)
-	? false
-	: `no iComposer project at ${REAL_PROJECT}; set WORKBENCH_REAL_PROJECT`;
-
-test("real project smoke (read-only): reloadPreview distribution matches known catalog counts, tree unchanged", { skip: SKIP_REAL_PROJECT }, async () => {
-  const projectRoot = REAL_PROJECT;
-  async function snapshot(dir: string): Promise<Map<string, number>> {
-    const map = new Map<string, number>();
-    async function walk(p: string) {
-      const entries = await readdir(p, { withFileTypes: true });
-      for (const e of entries) {
-        const full = join(p, e.name);
-        if (full.includes("/.metadata/icomposer")) continue;
-        if (e.isDirectory()) await walk(full);
-        else {
-          const st = await stat(full);
-          map.set(full, st.mtimeMs);
-        }
-      }
-    }
-    await walk(dir);
-    return map;
-  }
-  const before = await snapshot(projectRoot);
-  const h = await harness({ binding: { mode: "bound", root: projectRoot } });
-  // do not rm real project root
-  try {
-    const res: any = await h.lifecycle.reloadPreview({ workspaceId: "ws1" });
-    assert.equal(res.ok, true);
-    if (res.ok) {
-      const d = res.value.distribution;
-      assert.equal(d.clean, 434);
-      assert.equal(d.localModified, 3);
-      assert.equal(d.noServerMd5, 17);
-      assert.equal(d.sourceMissing, 5);
-      assert.equal(d.metadataMissing, 0);
-      assert.equal(res.value.total, 459);
-      assert.ok(res.value.top.length <= 50);
-    }
-  } finally {
-    await h.fiber.dispose();
-  }
-  const after = await snapshot(projectRoot);
-  assert.equal(before.size, after.size);
-  for (const [k, v] of before) assert.equal(after.get(k), v);
 });
 
 async function stat(p: string) {

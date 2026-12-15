@@ -18,7 +18,8 @@ test("dist package metadata declares the full dsh contract", async () => {
     assert.ok(clientInject.includes(service), `client inject missing ${service}`);
   }
   assert.equal(clientInject.includes("@deepseek-ai/dsh-client-runtime"), false);
-  assert.equal(manifest.engines.dsh, ">=0.2.1-rc.2 <0.3.0-0");
+  // 0.1.4 accepts the 0.3.0 prerelease line beside the 0.2.1 baseline it was built on.
+  assert.equal(manifest.engines.dsh, ">=0.2.1-rc.2 <0.3.0-0 || ^0.3.0-rc.1");
   // exports cover the loader contract
   for (const key of [".", "./client", "./cordis.patch.yml", "./locale/*.json", "./icon", "./package.json"]) {
     assert.ok(manifest.exports[key] !== undefined, `exports missing ${key}`);

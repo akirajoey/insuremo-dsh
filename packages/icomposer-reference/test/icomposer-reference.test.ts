@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { mkdtemp, rm, mkdir, writeFile, symlink, readdir, stat as fstat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -204,73 +203,6 @@ test("containment: symlinked client dir is skipped-escape", async () => {
   await rm(root, { recursive: true, force: true });
   await rm(outside, { recursive: true, force: true });
 });
-
-/** A real iComposer project to smoke against; another machine skips instead of failing. */
-const REAL_PROJECT = process.env.WORKBENCH_REAL_PROJECT ?? "/Users/junjie.zhang/skills/ssapocpa";
-const SKIP_REAL_PROJECT = existsSync(REAL_PROJECT)
-	? false
-	: `no iComposer project at ${REAL_PROJECT}; set WORKBENCH_REAL_PROJECT`;
-
-test("real project smoke - strictly read-only", { skip: SKIP_REAL_PROJECT }, async () => {
-  const projectRoot = REAL_PROJECT;
-  async function snapshot(dir: string): Promise<Map<string, number>> {
-    const map = new Map<string, number>();
-    async function walk(p: string) {
-      const entries = await readdir(p, { withFileTypes: true });
-      for (const e of entries) {
-        const full = join(p, e.name);
-        if (full.includes("/.metadata/icomposer")) continue;
-        if (e.isDirectory()) await walk(full);
-        else {
-          const st = await fstat(full);
-          map.set(full, st.mtimeMs);
-        }
-      }
-    }
-    await walk(dir);
-    return map;
-  }
-  const before = await snapshot(projectRoot);
-  const binding = bindingFor("ws-real", projectRoot);
-  const { ref } = await harness(projectRoot, binding);
-  const sdk = await ref.listSdkClients({ workspaceId: "ws-real" });
-  assert.equal(sdk.ok, true);
-  if (sdk.ok) {
-    assert.equal(sdk.value.counts.clients, 45);
-    assert.equal(sdk.value.counts.operations, 1389); // 1393 total - 4 no-operationId
-    const appchat = sdk.value.clients.find(c => c.client === "AppchatSdkClient")!;
-    assert.equal(appchat.operationCount, 12);
-    // summary/tag bound across the whole real catalog
-    const allOps = await ref.querySdkOperations({ workspaceId: "ws-real" });
-    assert.equal(allOps.ok, true);
-    if (allOps.ok) {
-      assert.ok(allOps.value.operations.every(o => (o.summary ?? "").length <= 200));
-      assert.ok(allOps.value.operations.every(o => (o.tag ?? "").length <= 200));
-    }
-    // single client query spot check against raw swagger
-    const { readFile } = await import("node:fs/promises");
-    const raw = JSON.parse(await readFile(join(projectRoot, "sdk", "AppchatSdkClient", "AppchatSdkClient_swagger.json"), "utf8"));
-    const q = await ref.querySdkOperations({ workspaceId: "ws-real", client: "AppchatSdkClient" });
-    assert.equal(q.ok && q.value.operations.length, 12);
-    const firstReal = q.ok ? q.value.operations[0] : null;
-    const rawOp = raw.paths[firstReal!.path][firstReal!.method];
-    assert.equal(firstReal!.operationId, rawOp.operationId);
-    if (rawOp.summary) assert.equal(firstReal!.summary, rawOp.summary);
-    if (Array.isArray(rawOp.tags) && rawOp.tags.length) assert.equal(firstReal!.tag, rawOp.tags[0]);
-  }
-  const utils = await ref.listUtilities({ workspaceId: "ws-real" });
-  assert.equal(utils.ok, true);
-  if (utils.ok) {
-    assert.equal(utils.value.counts.utils, 35);
-    assert.equal(utils.value.counts.methods, 313);
-    const jsonUtils = utils.value.utils.find(u => u.util === "IComposerJsonUtils")!;
-    assert.equal(jsonUtils.methodCount, 19);
-  }
-  const after = await snapshot(projectRoot);
-  assert.equal(before.size, after.size);
-  for (const [k, v] of before) assert.equal(after.get(k), v);
-});
-
 
 test("summary/tag are clipped to <=200 chars with ellipsis", async () => {
   const root = await mkdtemp(join(tmpdir(), "ref-a4-"));

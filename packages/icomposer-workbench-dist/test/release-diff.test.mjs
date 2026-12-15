@@ -187,18 +187,26 @@ function dispatcher() {
   const hooks = [];
   let cursor = 0;
   const effects = [];
-  const internals = React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+  // React 18 keeps the hook dispatcher in `ReactCurrentDispatcher.current`; React 19
+  // exports the shared internals under a renamed symbol and keeps it in `H`. Accept
+  // either so this fixture runs across the declared peer range.
+  const internals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
+    ?? React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED;
+  const setDispatcher = (value) => {
+    if (internals.ReactCurrentDispatcher !== undefined) internals.ReactCurrentDispatcher.current = value;
+    else internals.H = value;
+  };
   return {
     render(fn) {
       cursor = 0;
-      internals.ReactCurrentDispatcher.current = {
+      setDispatcher({
         useState(initial) { const i = cursor++; if (!(i in hooks)) hooks[i] = initial; return [hooks[i], next => { hooks[i] = typeof next === "function" ? next(hooks[i]) : next; }]; },
         useRef(initial) { const i = cursor++; return hooks[i] ??= { current: initial }; },
         useEffect(effect, deps) { const i = cursor++; if (i in hooks && deps.every((value, j) => value === hooks[i].deps[j])) return; effects.push(() => { hooks[i]?.dispose?.(); hooks[i] = { deps, dispose: effect() }; }); },
         useSyncExternalStore(_subscribe, snapshot) { cursor += 1; return snapshot(); },
-      };
+      });
       try { return fn(); }
-      finally { internals.ReactCurrentDispatcher.current = null; for (const effect of effects.splice(0)) effect(); }
+      finally { setDispatcher(null); for (const effect of effects.splice(0)) effect(); }
     },
     unmount() { for (const hook of hooks) hook?.dispose?.(); },
   };
