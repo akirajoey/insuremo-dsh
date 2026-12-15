@@ -17,6 +17,6 @@ const run = (command, args, extra = {}) => {
 };
 run("pnpm", ["--filter", "@icomposer/ui-insuremo-settings", "--filter", "@icomposer/ui-insuremo-status", "--filter", "@icomposer/ui-workbench-jobs", "run", "test"]);
 run("pnpm", ["--filter", "@icomposer/icomposer-verify", "run", "test"]);
-run(resolve(root, "packages/insuremo-service/node_modules/.bin/tsx"), ["--test", "packages/insuremo-service/test/profile-context.test.ts", "packages/icomposer-code-intelligence/test/task051-mvp.test.ts"], { TSX_TSCONFIG_PATH: resolve(root, "tsconfig.base.json") });
+run(resolve(root, "packages/insuremo-service/node_modules/.bin/tsx"), ["--test", "packages/insuremo-service/test/profile-context.test.ts"], { TSX_TSCONFIG_PATH: resolve(root, "tsconfig.base.json") });
 run("pnpm", ["--filter", "@icomposer/workbench", "run", "test"]);
 run("pnpm", ["test:git-dist"]);

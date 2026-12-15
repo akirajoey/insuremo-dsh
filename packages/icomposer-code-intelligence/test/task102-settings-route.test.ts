@@ -41,7 +41,7 @@ function req(method: string, url: string, body?: unknown, header = true): any {
 function response(): any { const value: any = { status: 0, body: "", headers: {}, destroyed: false, writableEnded: false, writeHead(status: number, headers: Record<string, string>) { value.status = status; value.headers = headers; }, end(body?: string) { value.body = body ?? ""; value.writableEnded = true; } }; return value; }
 function decode(value: any): any { return JSON.parse(value.body); }
 
-/** Route fixture with an injected config face; the real storage integration lives in task102-concurrency.test.ts. */
+/** Route fixture with an injected config face; the real storage integration is exercised separately. */
 async function routeFixture(config?: unknown, schedulerStatus?: () => { maxConcurrent: number; inFlight: number }) {
   const fx = await fixture();
   const routes: any[] = [];
